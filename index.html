@@ -6366,11 +6366,15 @@ function sheetLoad(src, quiet) {
     if (d.setup) { st.setup = true; st.error = null; renderSheetPage(src); return; }
     if (!d.ok) { st.error = d.error || '讀取失敗'; renderSheetPage(src); return; }
     st.setup = false; st.error = null;
-    st.data = prepareSheetData(d);
+    var sig = JSON.stringify([d.sheets, d.flags, d.version]), same = sig === st.sig;
+    var shown = !!document.getElementById('sheet-table-' + src);
+    st.sig = sig;
+    if (!same || !st.data) st.data = prepareSheetData(d);
     if (st.tab >= st.data.sheets.length) st.tab = 0;
     st.changes = c && c.ok ? c.changes : [];
     st.loadedAt = new Date();
-    if (sheetEditing && sheetEditing.src === src) { renderSheetFeed(src); renderSheetStatus(src); }
+    // Page already on screen: refresh in place so the reader keeps their place (never rebuild the page)
+    if (shown) sheetRefreshInPlace(src, same);
     else renderSheetPage(src);
     if (st.jumpTo && sheetActive === src) { var j = st.jumpTo; st.jumpTo = null; sheetJump(src, j.sheet, j.cell); }
   }).catch(function() {
@@ -6378,6 +6382,28 @@ function sheetLoad(src, quiet) {
     st.error = '連不上試算表，請稍後再試';
     renderSheetPage(src);
   });
+}
+/* Background refresh without losing the reader's place: keeps the page scroll anchored to the table,
+   the table's own scroll, an open column menu and a focused search box. The table is only redrawn
+   when the sheet itself changed, and never while a cell is being edited or a cell card is open. */
+function sheetRefreshInPlace(src, same) {
+  var wrap = document.getElementById('sheet-table-' + src);
+  var anchorTop = wrap ? wrap.getBoundingClientRect().top : 0;
+  var sTop = wrap ? wrap.scrollTop : 0, sLeft = wrap ? wrap.scrollLeft : 0;
+  var busy = (sheetEditing && sheetEditing.src === src) || !!sheetPeekEl;
+  var ctl = document.getElementById('sheet-controls-' + src);
+  var typing = ctl && ctl.contains(document.activeElement);
+  renderSheetStatus(src);
+  renderSheetFeed(src);
+  if (!same && !busy) {
+    if (!typing) renderSheetControls(src, true);
+    renderSheetTable(src);
+    wrap = document.getElementById('sheet-table-' + src);
+    if (wrap) { wrap.scrollTop = sTop; wrap.scrollLeft = sLeft; }
+  }
+  markRecentCells(src);
+  // The feed above the table may have grown or shrunk: hold the table where it was on screen
+  if (wrap) { var dy = wrap.getBoundingClientRect().top - anchorTop; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
 }
 function sheetReloadChanges(src) {
   var st = sheetState[src];
