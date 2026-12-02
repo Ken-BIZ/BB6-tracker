@@ -6658,6 +6658,29 @@ function sheetRangeStart(days) {
 }
 var SHEET_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 
+// The board shows what was added or changed, not what was removed: a cell whose newest edit cleared it drops out
+// with all its earlier edits, and so does a multi-cell edit whose range is blank now (rows or columns cleared)
+function sheetRangeBlank(st, x) {
+  var sheet = (st.data && st.data.sheets || []).find(function(s){ return s.name === x.sheet; });
+  var parts = String(x.cell).split(':'), a = sheetParseA1(parts[0]), b = sheetParseA1(parts[1]);
+  if (!sheet || !a || !b) return false;
+  for (var r = Math.min(a.r, b.r), r2 = Math.min(Math.max(a.r, b.r), sheet.grid.length); r <= r2; r++) {
+    for (var c = Math.min(a.c, b.c), c2 = Math.max(a.c, b.c); c <= c2; c++) if (sheetCellValue(sheet, r, c).trim()) return false;
+  }
+  return true;
+}
+function sheetKeptChanges(st, list) {
+  var gone = {}, seen = {};
+  (list || []).forEach(function(x) {
+    var k = x.sheet + '!' + x.cell;
+    if (seen[k]) return;
+    seen[k] = true;
+    var multi = String(x.cell).indexOf(':') >= 0;
+    if (multi ? sheetRangeBlank(st, x) : !String(x.to).trim()) gone[k] = true;
+  });
+  return (list || []).filter(function(x){ return !gone[x.sheet + '!' + x.cell]; });
+}
+
 // Edits in the window, newest first, folded into one entry per row; each column keeps its first "before" and latest "after"
 function sheetChangeGroups(st, list) {
   var groups = [], byKey = {};
@@ -6767,7 +6790,7 @@ function renderSheetFeed(src) {
 
   // 有變化
   var start = sheetRangeStart(st.range);
-  var inRange = (st.changes || []).filter(function(x){ return new Date(x.at).getTime() >= start; });
+  var inRange = sheetKeptChanges(st, st.changes).filter(function(x){ return new Date(x.at).getTime() >= start; });
   var byCol = {};
   inRange.forEach(function(x){ var k = x.column || '（未命名欄位）'; byCol[k] = (byCol[k] || 0) + 1; });
   var colList = Object.keys(byCol).sort(function(a, b){ return byCol[b] - byCol[a]; });
@@ -7930,7 +7953,7 @@ function navDotItems(p) {
     function fresh(at, by) { return new Date(at).getTime() > since && by !== currentMember; }
     var flags = (st.data.flags || []).filter(function(f){ return f.status === '待討論' && f.kind !== '自動' && fresh(f.at, f.by); })
       .map(function(f){ return '<b>待討論</b>・' + escHtml((f.row || f.cell) + ' ' + f.column) + (f.note ? '：' + escHtml(f.note) : '') + '（' + escHtml(f.by) + '）'; });
-    var edits = (st.changes || []).filter(function(c){ return fresh(c.at, c.by); })
+    var edits = sheetKeptChanges(st, st.changes).filter(function(c){ return fresh(c.at, c.by); })
       .map(function(c){ return '<b>' + escHtml(c.by) + '</b> 改了 ' + escHtml((c.row || c.cell) + ' ' + c.column) + (c.to ? '：' + escHtml(c.to) : ''); });
     return flags.concat(edits);
   }
