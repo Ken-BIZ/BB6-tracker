@@ -6447,6 +6447,43 @@ function prepareSheetData(d) {
    - leading sparse columns (模組、章節…) become group headings instead of table columns
    - 總數／總時長 rows fold into their group heading as stats
    - rows with nothing but an item number are 尚未填寫 placeholders, folded per group */
+/* 總數／總時長 rows without their labels: at the end of a group, one to three rows that hold a single
+   number each, all in the same column (not the group's first column, where unfilled rows such as 8.1 sit).
+   Two of them read as count then total; a lone one is the count when it matches the group's rows.
+   Returns { bodyRowIndex: { label, value } }, the label carrying the unit from the column name. */
+function unlabeledTotals(grid, body, hier, cols, has) {
+  var out = {};
+  if (!hier.length || !cols.length) return out;
+  var NUM = /^-?\d+(\.\d+)?$/, keyC = cols[0].c - 1, segs = [], seg = null;
+  body.forEach(function(i) {
+    if (has(i, hier[0])) { seg = []; segs.push(seg); return; }
+    if (seg) seg.push(i);
+  });
+  segs.forEach(function(rows) {
+    var run = [], runC = -1;
+    for (var k = rows.length - 1; k >= 0 && run.length < 3; k--) {
+      var i = rows[k], filled = [];
+      (grid[i] || []).forEach(function(v, c){ if (String(v).trim() !== '') filled.push(c); });
+      var c = filled[0];
+      if (filled.length !== 1 || hier.indexOf(c) >= 0 || c === keyC || !NUM.test(String(grid[i][c]).trim())) break;
+      if (runC >= 0 && c !== runC) break;
+      runC = c; run.unshift(i);
+    }
+    if (!run.length) return;
+    var col = cols.filter(function(x){ return x.c - 1 === runC; })[0];
+    var name = col ? col.name : '', m = /^(.*?)（([^）]+)）\s*$/.exec(name);
+    var base = m ? m[1] : name, unit = m ? m[2] : '';
+    var countLabel = (/影片/.test(name) ? '影片總數（支）' : '總數（項）');
+    var totalLabel = unit ? base + '合計（' + unit + '）' : name + '合計';
+    var dataRows = rows.length - run.length;
+    run.forEach(function(i, n) {
+      var v = String(grid[i][runC]).trim();
+      var isCount = run.length > 1 ? n === 0 : (/^\d+$/.test(v) && Number(v) === dataRows);
+      out[i] = { label: isCount ? countLabel : totalLabel, value: v };
+    });
+  });
+  return out;
+}
 function prepareOneSheet(sh) {
   var grid = sh.rows || [];
   var width = grid.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
@@ -6501,11 +6538,13 @@ function prepareOneSheet(sh) {
   });
   var chips = {};
   (sh.chips || []).forEach(function(rc){ chips[rc[0] + ',' + rc[1]] = true; });
+  var unlabeled = unlabeledTotals(grid, body, hier, cols, has);
   var items = [], groups = [], gid = 0, lastTop = null;
   body.forEach(function(i) {
     var r = i + 1, row = grid[i];
     var parts = hier.filter(function(c){ return has(i, c); }).map(function(c){ return { c: c + 1, v: String(row[c]) }; });
     var dataCount = cols.filter(function(col){ return has(i, col.c - 1); }).length;
+    if (unlabeled[i] && lastTop) { lastTop.stats.push(unlabeled[i]); return; }
     if (parts.length && lastTop && SHEET_SUMMARY_RE.test(parts.map(function(p){ return p.v; }).join(' '))) {
       // A module not filled in yet has 總數／總時長 rows with no numbers: leave them out of the heading
       if (!dataCount) return;
