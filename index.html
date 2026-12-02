@@ -6463,8 +6463,23 @@ function prepareOneSheet(sh) {
   function has(i, c) { return String((grid[i] || [])[c] || '').trim() !== ''; }
   var fill = [];
   for (var c = 0; c < width; c++) fill[c] = body.filter(function(i){ return has(i, c); }).length / Math.max(1, body.length);
+  // Leading columns that hold group headings (模組、章節…). Mostly empty ones always count. Small modules
+  // (TA: a few videos, plus empty modules that are only a heading and their 總數／總時長 rows) push a heading
+  // column past that, so a column up to 60% full also counts when it reads as headings: it holds only
+  // 總數／總時長 labels, or its other values never sit on two rows in a row (data columns run row after row).
+  function isSummaryRow(i) { for (var k = 0; k < 3; k++) if (SHEET_SUMMARY_RE.test(String((grid[i] || [])[k] || ''))) return true; return false; }
+  function headingLike(c) {
+    var pos = [], sums = 0;
+    body.forEach(function(i, k){ if (!has(i, c)) return; if (isSummaryRow(i)) sums++; else pos.push(k); });
+    if (!pos.length) return sums > 0;
+    if (pos.length < 2) return false;
+    for (var p = 1; p < pos.length; p++) if (pos[p] === pos[p - 1] + 1) return false;
+    return true;
+  }
   var hier = [];
-  if (body.length >= 6) for (var h = 0; h < Math.min(3, width - 1); h++) { if (fill[h] > 0 && fill[h] < 0.25) hier.push(h); else break; }
+  if (body.length >= 6) for (var h = 0; h < Math.min(3, width - 1); h++) {
+    if (fill[h] > 0 && (fill[h] < 0.25 || (fill[h] < 0.6 && headingLike(h)))) hier.push(h); else break;
+  }
   var cols = [];
   for (var c2 = 0; c2 < width; c2++) {
     if (hier.indexOf(c2) >= 0) continue;
@@ -6488,6 +6503,8 @@ function prepareOneSheet(sh) {
     var parts = hier.filter(function(c){ return has(i, c); }).map(function(c){ return { c: c + 1, v: String(row[c]) }; });
     var dataCount = cols.filter(function(col){ return has(i, col.c - 1); }).length;
     if (parts.length && lastTop && SHEET_SUMMARY_RE.test(parts.map(function(p){ return p.v; }).join(' '))) {
+      // A module not filled in yet has 總數／總時長 rows with no numbers: leave them out of the heading
+      if (!dataCount) return;
       lastTop.stats.push({ label: parts.map(function(p){ return p.v; }).join(' ').replace(/\s+/g, ' ').trim(),
         value: cols.filter(function(col){ return has(i, col.c - 1); }).map(function(col){ return String(row[col.c - 1]).trim(); }).join('、') });
       return;
