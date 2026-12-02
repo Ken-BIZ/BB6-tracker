@@ -6468,12 +6468,16 @@ function prepareOneSheet(sh) {
   // column past that, so a column up to 60% full also counts when it reads as headings: it holds only
   // 總數／總時長 labels, or its other values never sit on two rows in a row (data columns run row after row).
   function isSummaryRow(i) { for (var k = 0; k < 3; k++) if (SHEET_SUMMARY_RE.test(String((grid[i] || [])[k] || ''))) return true; return false; }
+  // A row holding nothing but its heading (a module not filled in yet) may sit right under another heading
+  function onlyCell(i, c) { return (grid[i] || []).every(function(v, k){ return k === c || String(v).trim() === ''; }); }
   function headingLike(c) {
     var pos = [], sums = 0;
     body.forEach(function(i, k){ if (!has(i, c)) return; if (isSummaryRow(i)) sums++; else pos.push(k); });
     if (!pos.length) return sums > 0;
     if (pos.length < 2) return false;
-    for (var p = 1; p < pos.length; p++) if (pos[p] === pos[p - 1] + 1) return false;
+    for (var p = 1; p < pos.length; p++) {
+      if (pos[p] === pos[p - 1] + 1 && !onlyCell(body[pos[p]], c) && !onlyCell(body[pos[p - 1]], c)) return false;
+    }
     return true;
   }
   var hier = [];
