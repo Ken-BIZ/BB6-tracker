@@ -2352,10 +2352,13 @@ body.modal-open { overflow: hidden; }
 .nav-hint:not(:popover-open):not(.open) { display: none; }
 .nav-hint-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; }
 .nav-hint-head::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; flex-shrink: 0; }
-.nav-hint ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.nav-hint li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: rgba(var(--fg-rgb),0.8); }
-.nav-hint li b { color: var(--text); font-weight: 700; }
-.nav-hint .nav-hint-more { margin-top: 6px; font-size: 13px; color: var(--grey-dark); }
+.nav-hint ul { margin: 0 -6px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.nav-hint-go { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; width: 100%; padding: 4px 6px; font: inherit; text-align: left; color: rgba(var(--fg-rgb),0.8); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.nav-hint-go:hover, .nav-hint-go:focus-visible { color: var(--text); background: rgba(var(--fg-rgb),0.07); }
+.nav-hint-go b { color: var(--text); font-weight: 700; }
+.nav-hint-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(var(--fg-rgb),0.1); font-size: 13px; color: var(--grey-dark); }
+.nav-hint-all { padding: 4px 10px; font: inherit; font-weight: 700; color: var(--text); background: rgba(var(--fg-rgb),0.07); border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.nav-hint-all:hover { background: rgba(var(--fg-rgb),0.12); }
 .sidebar .sb-item:disabled { cursor: progress; opacity: 0.7; }
 .reporter-title-row { scroll-margin-top: 24px; }
 @media (max-width: 900px) { .reporter-title-row { scroll-margin-top: 92px; } }
@@ -2665,7 +2668,7 @@ html[data-theme] .flap i.sp { background: none; }
         <div class="fx-sub">同時進行</div>
         <div class="fx-task"><span class="fx-id">A4-1</span><span class="fx-name">文字 QC・上架</span><span class="fx-owner owner-ken">Ken</span></div>
         <div class="fx-task"><span class="fx-id">A4-2</span><span class="fx-name">影片 QC・上架</span><span class="fx-owner owner-ellen">Ellen</span></div>
-        <div class="fx-task"><span class="fx-id">A4-3</span><span class="fx-name">逐字稿排版</span><span class="fx-owner owner-ellen">Ellen</span></div>
+        <div class="fx-task"><span class="fx-id">A4-3</span><span class="fx-name">學習目標、成果、重點</span><span class="fx-owner owner-ellen">Ellen</span></div>
         <div class="fx-task"><span class="fx-id">A4-4</span><span class="fx-name">重點整理</span><span class="fx-owner owner-ellen">Ellen</span></div>
       </div>
       <div class="fx-out">
@@ -2742,7 +2745,7 @@ html[data-theme] .flap i.sp { background: none; }
         <div class="fx-handoff"><span class="fx-handoff-label">前置</span><b class="owner-ai">AI</b><span class="fx-handoff-label">交付</span>上架完成</div>
       </div>
       <div class="fx-ptask g4">
-        <div class="fx-ptask-top"><span class="fx-id">A4-3</span><span class="fx-ptask-name">逐字稿排版</span></div>
+        <div class="fx-ptask-top"><span class="fx-id">A4-3</span><span class="fx-ptask-name">學習目標、成果、重點</span></div>
         <div class="fx-handoff"><span class="fx-handoff-label">前置</span><b class="owner-ai">AI</b><span class="fx-handoff-label">交付</span>上架完成</div>
       </div>
       <div class="fx-ptask g4">
@@ -3154,7 +3157,7 @@ const WORKFLOWS = {
       { id:'A3-1', gate:3, name:'AI 生成中文簡報、剪輯後影片、中英文 VTT 字幕', owners:['AI'],     prereqs:['A2-1'], moduleLevel:false, firstSectionOnly:false },
       { id:'A4-1', gate:4, name:'WU 上架・文字 QC',                            owners:['Ken'],    prereqs:['A3-1'], moduleLevel:false, firstSectionOnly:false },
       { id:'A4-2', gate:4, name:'WU 上架・影片 QC',                            owners:['Ellen'],  prereqs:['A3-1'], moduleLevel:false, firstSectionOnly:false },
-      { id:'A4-3', gate:4, name:'逐字稿排版',                                  owners:['Ellen'],  prereqs:['A3-1'], moduleLevel:false, firstSectionOnly:false },
+      { id:'A4-3', gate:4, name:'學習目標、成果、重點',                            owners:['Ellen'],  prereqs:['A3-1'], moduleLevel:false, firstSectionOnly:false },
       { id:'A4-4', gate:4, name:'重點整理',                                    owners:['Ellen'],  prereqs:['A3-1'], moduleLevel:false, firstSectionOnly:false },
     ],
     gates: [
@@ -3559,7 +3562,6 @@ function updateScore(taskId, val) {
    PAGE / MODULE / SECTION SWITCHING
 ═══════════════════════════════════════════════════════════ */
 function switchPage(page) {
-  var prevPage = navActivePage();
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   document.querySelectorAll('.page-tab').forEach(function(t){ t.classList.remove('active'); });
   document.getElementById('page-' + page).classList.add('active');
@@ -3576,8 +3578,8 @@ function switchPage(page) {
   tourMarkSoon();
   if (page === 'tracker') openTrackerOnMyWork();
   if (page === 'video' || page === 'material') sheetOpen(page); else sheetClose();
-  // The page being left and the page opened both count as seen: their dots clear
-  navMarkSeen(prevPage); navMarkSeen(page); navHintClose(); renderNavDots();
+  // Opening a page hides its dot; items only clear once you go to them (see 側邊欄紅點)
+  navHintClose(); renderNavDots();
   window.scrollTo({ top:0, behavior:'smooth' });
   if (page === 'overview') {
     MODULES.forEach(function(m){ subscribeModule(m); });
@@ -3625,9 +3627,11 @@ function switchRModule(mod) {
   subscribeModule(mod);
   renderGates();  // renderKey change triggers full rebuild automatically
   renderMembers();
+  navDotsSoon();
 }
 function switchSection(sec) {
   currentSection = sec;
+  navDotsSoon();
   updateReporterHeader();
   renderGates();  // renderKey change triggers full rebuild automatically
   renderMembers();
@@ -3828,6 +3832,7 @@ function goToTaskAndShow(mod, sec) {
 function goToTask(mod, sec) {
   if (mod !== currentModule) switchRModule(mod);
   if (sec !== currentSection) { currentSection = sec; document.getElementById('section-select').value = sec; switchSection(sec); }
+  navReadSection(mod, sec);
 }
 var myOpenAll = false;
 function renderTrackerAssist() {
@@ -7230,6 +7235,7 @@ function markRecentCells(src) {
 
 /* ── Jump from an edit in the feed to its cell: unfold its group, show its row and column ── */
 function sheetJump(src, sheetName, a1) {
+  navReadSheetRow(src, sheetName, a1);
   var st = sheetState[src];
   var i = st.data.sheets.findIndex(function(sh){ return sh.name === sheetName; });
   var pos = sheetParseA1(a1);
@@ -7923,67 +7929,118 @@ function ensureSheetData(src) {
   }).catch(function(){ weekSheetsLoading[src] = false; });
 }
 /* ═══ 側邊欄紅點：有更新或待查看的內容 ═══
-   Per browser, like the sheet pages' 新 marks: each page remembers when it was last open here.
-   影片清單／教材總表: edits by someone else and new 待討論 since then; OKR: KR updates by someone else;
-   進度填報: tasks that became ready for the signed-in member. Hover or focus the item to see the list. */
+   Per browser. Each item stays until you go to it: a sheet edit or 待討論 when you jump to its row,
+   a task that became ready when you open its 小節 on 進度填報, KR updates when you open OKR.
+   「全部標為已讀」 in the list clears a page at once. Reloading never clears anything, and the last
+   list shows right away while the data loads again. Hover or focus the item to see the list. */
 var NAV_DOT_PAGES = ['video', 'material', 'okr', 'tracker'];
 var NAV_DOT_NAMES = { video: '影片清單', material: '教材總表', okr: 'OKR', tracker: '進度填報' };
 var navDotLists = {}, navDotTimer = null, navHintFor = null, navHintHide = null;
 function navActivePage() { var p = document.querySelector('.page.active'); return p ? p.id.replace(/^page-/, '') : ''; }
 function navTaskKey(o) { return o.mod + '|' + o.sec + '|' + o.t.id; }
 function navReadyTasks() { return memberOpenTasks(currentMember).filter(function(o){ return !o.doing; }); }
-function navMarkSeen(p) {
-  if (NAV_DOT_PAGES.indexOf(p) < 0) return;
-  if (p === 'tracker') {
-    if (currentMember && boardDataReady()) storeSet('bb6-dot-tasks-' + currentMember, JSON.stringify(navReadyTasks().map(navTaskKey)));
-  } else storeSet('bb6-dot-seen-' + p, String(Date.now()));
-}
+function navJSON(k, dflt) { try { var v = JSON.parse(storeGet(k)); return v == null ? dflt : v; } catch (e) { return dflt; } }
+// Start counting from the first time this browser sees the page, so old history does not light up
 function navSeenAt(p) {
   var t = Number(storeGet('bb6-dot-seen-' + p)) || 0;
-  if (!t) navMarkSeen(p);   // first time in this browser: start counting from now
+  if (!t) storeSet('bb6-dot-seen-' + p, String(Date.now()));
   return t;
 }
+// Read sheet items: key -> when read; anything older than the 14-day log window is dropped
+function navReadSet(p) { return navJSON('bb6-dot-read-' + p, {}); }
+function navSaveRead(p, set) {
+  var cut = Date.now() - 15 * 86400000;
+  Object.keys(set).forEach(function(k){ if (set[k] < cut) delete set[k]; });
+  storeSet('bb6-dot-read-' + p, JSON.stringify(set));
+}
+// A sheet edit by the signed-in member, whether made here (name) or in the spreadsheet (email)
+function navIsMe(by) {
+  if (!currentMember) return false;
+  var me = currentMember.toLowerCase(), who = sheetWho(by).toLowerCase();
+  return who === me || who.split(/[._-]/)[0] === me;
+}
+function navSheetRow(x) { var pos = sheetParseA1(String(x.cell).split(':')[0]); return x.sheet + '!' + (pos ? pos.r : x.cell); }
+// Items for one page, or null while its data is not loaded yet
 function navDotItems(p) {
-  if (p === navActivePage()) return [];
   if (p === 'video' || p === 'material') {
     var st = sheetState[p];
-    if (!st || !st.data) return [];
+    if (!st || !st.data) return null;
     var since = navSeenAt(p);
     if (!since) return [];
-    function fresh(at, by) { return new Date(at).getTime() > since && by !== currentMember; }
-    var flags = (st.data.flags || []).filter(function(f){ return f.status === '待討論' && f.kind !== '自動' && fresh(f.at, f.by); })
-      .map(function(f){ return '<b>待討論</b>・' + escHtml((f.row || f.cell) + ' ' + f.column) + (f.note ? '：' + escHtml(f.note) : '') + '（' + escHtml(f.by) + '）'; });
-    var edits = sheetKeptChanges(st, st.changes).filter(function(c){ return fresh(c.at, c.by); })
-      .map(function(c){ return '<b>' + escHtml(c.by) + '</b> 改了 ' + escHtml((c.row || c.cell) + ' ' + c.column) + (c.to ? '：' + escHtml(c.to) : ''); });
+    var read = navReadSet(p);
+    function fresh(k, at, by) { return !read[k] && new Date(at).getTime() > since && !navIsMe(by); }
+    var flags = (st.data.flags || []).filter(function(f){ return f.status === '待討論' && f.kind !== '自動' && fresh('f|' + f.id, f.at, f.by); })
+      .map(function(f){ return { k: 'f|' + f.id, row: navSheetRow(f), go: { sheet: f.sheet, cell: f.cell },
+        html: '<b>待討論</b>・' + escHtml((f.row || f.cell) + ' ' + (f.column || '')) + (f.note ? '：' + escHtml(f.note) : '') + '（' + escHtml(sheetWho(f.by)) + '）' }; });
+    var edits = sheetKeptChanges(st, st.changes).filter(function(c){ return fresh('c|' + c.sheet + '!' + c.cell + '|' + c.at, c.at, c.by); })
+      .map(function(c){ return { k: 'c|' + c.sheet + '!' + c.cell + '|' + c.at, row: navSheetRow(c), go: { sheet: c.sheet, cell: c.cell },
+        html: '<b>' + escHtml(sheetWho(c.by)) + '</b> 改了 ' + escHtml((c.row || c.cell) + ' ' + (c.column || '')) + (c.to ? '：' + escHtml(c.to) : '') }; });
     return flags.concat(edits);
   }
   if (p === 'okr') {
-    if (!okr.loaded) return [];
+    if (!okr.loaded) return null;
     var since2 = navSeenAt('okr');
     if (!since2) return [];
     return okr.updates.filter(function(u){ return new Date(u.created_at).getTime() > since2 && u.member !== currentMember; })
       .map(function(u) {
         var kr = okr.krs.filter(function(k){ return k.id === u.kr_id; })[0];
-        return '<b>' + escHtml(u.member || '有人') + '</b> 更新 ' + escHtml(kr ? kr.title : 'KR') + '：' + fmtNum(Number(u.value)) + (u.note ? '・' + escHtml(u.note) : '');
+        return { k: 'u|' + u.id, html: '<b>' + escHtml(u.member || '有人') + '</b> 更新 ' + escHtml(kr ? kr.title : 'KR') + '：' + fmtNum(Number(u.value)) + (u.note ? '・' + escHtml(u.note) : '') };
       });
   }
   if (p === 'tracker') {
-    if (!currentMember || !boardDataReady()) return [];
-    var raw = storeGet('bb6-dot-tasks-' + currentMember);
-    if (raw === null) { navMarkSeen('tracker'); return []; }
+    if (!currentMember || !boardDataReady()) return null;
+    var key = 'bb6-dot-tasks-' + currentMember, ready = navReadyTasks();
+    if (storeGet(key) === null) { storeSet(key, JSON.stringify(ready.map(navTaskKey))); return []; }
     var known = {};
-    try { JSON.parse(raw).forEach(function(k){ known[k] = true; }); } catch (e) {}
-    return navReadyTasks().filter(function(o){ return !known[navTaskKey(o)]; })
-      .map(function(o){ return '<b>' + o.mod + ' ' + escHtml(o.sec) + '</b>・' + escHtml(o.t.name) + ' 可以開始了'; });
+    navJSON(key, []).forEach(function(k){ known[k] = true; });
+    return ready.filter(function(o){ return !known[navTaskKey(o)]; })
+      .map(function(o){ return { k: navTaskKey(o), go: { mod: o.mod, sec: o.sec }, html: '<b>' + o.mod + ' ' + escHtml(o.sec) + '</b>・' + escHtml(o.t.name) + ' 可以開始了' }; });
   }
   return [];
 }
+// Going to a row on a sheet page reads every item on that row
+function navReadSheetRow(src, sheetName, cell) {
+  if (NAV_DOT_PAGES.indexOf(src) < 0) return;
+  var row = navSheetRow({ sheet: sheetName, cell: cell }), read = navReadSet(src), now = Date.now(), hit = false;
+  (navDotLists[src] || []).forEach(function(it){ if (it.row === row) { read[it.k] = now; hit = true; } });
+  if (hit) { navSaveRead(src, read); navDotsSoon(); }
+}
+// Opening a 小節 on 進度填報 reads the tasks there that became ready
+function navReadSection(mod, sec) {
+  if (!currentMember || !boardDataReady()) return;
+  var key = 'bb6-dot-tasks-' + currentMember, known = navJSON(key, []), add = false;
+  navReadyTasks().forEach(function(o){ var k = navTaskKey(o); if (o.mod === mod && o.sec === sec && known.indexOf(k) < 0) { known.push(k); add = true; } });
+  if (add) { storeSet(key, JSON.stringify(known)); navDotsSoon(); }
+}
+function navReadAll(p) {
+  if (p === 'tracker') { if (currentMember && boardDataReady()) storeSet('bb6-dot-tasks-' + currentMember, JSON.stringify(navReadyTasks().map(navTaskKey))); }
+  else { storeSet('bb6-dot-seen-' + p, String(Date.now())); storeSet('bb6-dot-read-' + p, '{}'); }
+  storeSet('bb6-dot-cache-' + p, '[]');
+  navHintClose();
+  renderNavDots();
+}
+function navGo(p, i) {
+  var it = (navDotLists[p] || [])[i];
+  navHintClose();
+  if (!it) return;
+  if (p === 'video' || p === 'material') openSheetAt(p, it.go.sheet, it.go.cell);
+  else if (p === 'tracker') { switchPage('tracker'); goToTaskAndShow(it.go.mod, it.go.sec); }
+  else switchPage(p);
+}
 function renderNavDots() {
+  var active = navActivePage();
+  // On 進度填報 the 小節 on screen counts as seen; OKR counts as seen while it is open
+  if (active === 'tracker') navReadSection(currentModule, currentSection);
+  if (active === 'okr' && okr.loaded) { storeSet('bb6-dot-seen-okr', String(Date.now())); storeSet('bb6-dot-cache-okr', '[]'); }
   NAV_DOT_PAGES.forEach(function(p) {
     var tab = document.getElementById('tab-' + p);
     if (!tab) return;
     var items = navDotItems(p);
+    // Data still loading after a reload: keep showing the last list instead of dropping the dot
+    if (items === null) items = navJSON('bb6-dot-cache-' + p, []);
+    else storeSet('bb6-dot-cache-' + p, JSON.stringify(items));
     navDotLists[p] = items;
+    if (p === active) items = [];
     var box = tab.querySelector('.sb-ico-box');
     if (!box) {
       var ico = tab.querySelector('.sb-ico');
@@ -7996,7 +8053,7 @@ function renderNavDots() {
       tab.addEventListener('mouseenter', function(){ navHintShow(p); });
       tab.addEventListener('focus', function(){ navHintShow(p); });
       tab.addEventListener('mouseleave', navHintLater);
-      tab.addEventListener('blur', navHintClose);
+      tab.addEventListener('blur', navHintLater);
     }
     var on = items.length > 0;
     box.querySelector('.sb-dot').hidden = !on;
@@ -8014,23 +8071,28 @@ function navHintEl() {
   el = document.createElement('div');
   el.id = 'nav-hint';
   el.className = 'nav-hint';
-  el.setAttribute('role', 'tooltip');
+  el.setAttribute('role', 'group');
   if ('showPopover' in el) el.setAttribute('popover', 'manual');   // top layer: never clipped by the sidebar
   el.addEventListener('mouseenter', function(){ clearTimeout(navHintHide); });
   el.addEventListener('mouseleave', navHintLater);
+  el.addEventListener('focusin', function(){ clearTimeout(navHintHide); });
+  el.addEventListener('focusout', function(e){ if (!el.contains(e.relatedTarget)) navHintLater(); });
   document.body.appendChild(el);
   return el;
 }
 function navHintFill(p) {
-  var items = navDotLists[p] || [], MAX = 6;
-  navHintEl().innerHTML = '<div class="nav-hint-head">' + NAV_DOT_NAMES[p] + '・' + items.length + ' 項待查看</div>' +
-    '<ul>' + items.slice(0, MAX).map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-    (items.length > MAX ? '<div class="nav-hint-more">另外還有 ' + (items.length - MAX) + ' 項，打開頁面看全部</div>' : '');
+  var items = navDotLists[p] || [], MAX = 6, el = navHintEl();
+  el.setAttribute('aria-label', NAV_DOT_NAMES[p] + '待查看');
+  el.innerHTML = '<div class="nav-hint-head">' + NAV_DOT_NAMES[p] + '・' + items.length + ' 項待查看</div>' +
+    '<ul>' + items.slice(0, MAX).map(function(t, i){ return '<li><button type="button" class="nav-hint-go" onclick="navGo(\'' + p + '\',' + i + ')">' + t.html + '</button></li>'; }).join('') + '</ul>' +
+    '<div class="nav-hint-foot">' + (items.length > MAX ? '<span>另外還有 ' + (items.length - MAX) + ' 項</span>' : '<span>點一項就會帶你過去</span>') +
+      '<button type="button" class="nav-hint-all" onclick="navReadAll(\'' + p + '\')">全部標為已讀</button></div>';
 }
 function navHintShow(p) {
   clearTimeout(navHintHide);
   if (!(navDotLists[p] || []).length) { navHintClose(); return; }
   var el = navHintEl(), tab = document.getElementById('tab-' + p);
+  if (el.previousElementSibling !== tab) { navHintClose(); tab.after(el); }
   navHintFill(p);
   navHintFor = p;
   tab.setAttribute('aria-describedby', 'nav-hint');
@@ -8052,8 +8114,12 @@ function navHintClose() {
 }
 // A short grace period so the pointer can move onto the list (WCAG 1.4.13)
 function navHintLater() { clearTimeout(navHintHide); navHintHide = setTimeout(navHintClose, 250); }
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && navHintFor) navHintClose(); });
-window.addEventListener('pagehide', function(){ navMarkSeen(navActivePage()); });
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape' || !navHintFor) return;
+  var tab = document.getElementById('tab-' + navHintFor), inside = document.getElementById('nav-hint').contains(document.activeElement);
+  navHintClose();
+  if (inside && tab) tab.focus();
+});
 // Keep the sheet data fresh for the dots while working on other pages (ensureSheetData skips it when recent)
 setInterval(function() {
   if (document.hidden || !db) return;
