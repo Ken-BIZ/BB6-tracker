@@ -3522,9 +3522,15 @@ function selectMember(name, color) {
 /* ═══════════════════════════════════════════════════════════
    UPDATE SCORE
 ═══════════════════════════════════════════════════════════ */
+// Who a report counts for: the person filling it in when the task is theirs; when Ken or an admin
+// fills in someone else's task to help, the task's owner (AI tasks belong to Ken, who reports them)
+function scoreCreditTo(task) {
+  var owners = task.owners.map(function(o){ return o === 'AI' ? 'Ken' : o; });
+  return owners.indexOf(currentMember) >= 0 || !owners.length ? currentMember : owners[0];
+}
 function updateScore(taskId, val) {
   if (!currentMember) { showLogin(); return; }
-  const task    = TASKS.find(function(t){ return t.id === taskId; });
+  const task    = getTasks(currentModule).find(function(t){ return t.id === taskId; }) || TASKS.find(function(t){ return t.id === taskId; });
   const isOwner = task.owners.indexOf(currentMember) >= 0;
   if (!isOwner && !hasFullEditAccess(currentMember)) { showToast('這個任務不屬於你'); return; }
 
@@ -3542,7 +3548,7 @@ function updateScore(taskId, val) {
   refreshAll();
 
   setSyncStatus('syncing', '儲存中...');
-  writeScore(currentModule, sec, taskId, score, currentMember)
+  writeScore(currentModule, sec, taskId, score, scoreCreditTo(task))
     .then(function() {
       // Force full prereq re-evaluation after write
       refreshAll();
