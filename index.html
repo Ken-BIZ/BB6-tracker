@@ -1304,7 +1304,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 }
 body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif; letter-spacing: 0; }
 
-.app { display: grid; grid-template-columns: var(--sb-w, 248px) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.18s ease-out; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px; overflow-y: auto; scrollbar-width: none; }
 .sb-brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 16px; min-height: 52px; }
 .sb-logo { height: 30px; width: auto; flex-shrink: 0; }
@@ -1327,13 +1327,26 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
 .sidebar .login-name { font-size: 15px; font-weight: 700; color: var(--text); }
 .sidebar .login-switch { margin-left: auto; font-size: 14px; color: var(--grey-dark); }
 .sidebar .login-switch:hover { color: var(--text); }
+/* Desktop: an icon rail that opens to the right as a drawer while the pointer (or keyboard focus) is on it.
+   It slides over the page instead of pushing it, and every icon stays where it is while it opens. */
 @media (min-width: 901px) {
-  body.sb-collapsed { --sb-w: 80px; }
-  body.sb-collapsed .sb-label, body.sb-collapsed .sb-ext { display: none; }
-  body.sb-collapsed .sb-brand { justify-content: center; padding-left: 0; padding-right: 0; }
-  body.sb-collapsed .sidebar .sb-item, body.sb-collapsed .sidebar .login-chip { justify-content: center; padding: 0; }
-  body.sb-collapsed .sb-nav { gap: 0; }
-  body.sb-collapsed .sb-list + .sb-list, body.sb-collapsed .sb-list ~ .sb-list { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(var(--fg-rgb),0.08); }
+  .app { grid-template-columns: 80px minmax(0, 1fr); }
+  .sidebar { z-index: 400; width: 80px; overflow-x: hidden; background: var(--bg); transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s; }
+  .sidebar.open { width: 248px; box-shadow: 16px 0 40px rgba(0,0,0,0.28); }
+  .sb-brand { padding-left: 4px; padding-right: 0; }
+  html[data-theme="light"] .sb-brand { padding-left: 0; }
+  .sidebar .sb-item { padding: 0 16px; }
+  .sidebar .login-chip { padding-left: 11px; padding-right: 11px; }
+  .sidebar .sb-label, .sidebar .sb-ext { opacity: 0; transition: opacity 0.1s; }
+  .sidebar.open .sb-label, .sidebar.open .sb-ext { opacity: 1; transition: opacity 0.16s 0.06s; }
+  /* Closed, a group heading keeps its height and shows as a short rule */
+  .sidebar .sb-group { position: relative; }
+  .sidebar .sb-group::before { content: ''; position: absolute; left: 14px; width: 24px; bottom: 50%; height: 1px; background: rgba(var(--fg-rgb),0.14); transition: opacity 0.1s; }
+  .sidebar.open .sb-group::before { opacity: 0; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar .sb-label, .sidebar .sb-ext, .sidebar.open .sb-label, .sidebar.open .sb-ext { transition: none; }
+}
 }
 
 .panel { min-width: 0; margin: 16px 16px 16px 0; background: var(--panel); border-radius: 24px; overflow: clip; }
@@ -1387,7 +1400,6 @@ html[data-theme="light"] #panel .chart-card { box-shadow: 0 1px 2px rgba(24,24,2
 #panel .task-row-name { min-width: 7em; }
 #members .members-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 @media (max-width: 1280px) { #panel #tracker .gates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 900px) { #sb-collapse { display: none; } }
 #page-weekly .kr-tile-sub { text-wrap: pretty; }
 
 /* ── Finish-review fixes ── */
@@ -1453,8 +1465,12 @@ body.sb-menu-open .sb-menu-btn .ico-close { display: inline; }
   background: linear-gradient(to bottom, var(--flap-bg) calc(50% - 0.5px), rgba(0,0,0,0.38) calc(50% - 0.5px), rgba(0,0,0,0.38) calc(50% + 0.5px), var(--flap-bg) calc(50% + 0.5px)); }
 html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--flap-bg) calc(50% - 0.5px), rgba(11,13,16,0.16) calc(50% - 0.5px), rgba(11,13,16,0.16) calc(50% + 0.5px), var(--flap-bg) calc(50% + 0.5px)); }
 .flap i.sp { min-width: 0.32em; background: none; }
-.flap i.flip { animation: flapflip 0.24s steps(2, end) 1; transform-origin: 50% 50%; }
-@keyframes flapflip { 0% { transform: rotateX(0); opacity: 1; } 50% { transform: rotateX(-88deg); opacity: 0.4; } 100% { transform: rotateX(0); opacity: 1; } }
+/* A changing cell: leaves of the old and new character fold over the hinge (see flapRun) */
+.flap i { position: relative; }
+.flap-leaf { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: inherit; background: inherit; border-radius: inherit; backface-visibility: hidden; pointer-events: none; }
+.flap-leaf.top { clip-path: inset(0 0 50% 0); z-index: 3; }
+.flap-leaf.bot { clip-path: inset(50% 0 0 0); z-index: 1; }
+.flap-leaf.bot.next { z-index: 2; }
 
 /* ── 專案概況 ── */
 #page-weekly .weekly-topbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 16px; margin-bottom: 18px; }
@@ -1539,7 +1555,7 @@ html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--
   #page-weekly .kr-tile-val { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flap i.flip, .board-new { animation: none; }
+  .board-new { animation: none; }
   .sidebar .sb-item:hover, .board-row:not(.board-hd):hover, #page-weekly .kr-tile:hover, #page-weekly .bn-top-item:hover { transform: none; }
 }
 
@@ -1721,7 +1737,7 @@ html[data-theme="light"] .kr-tile-chip.ok { color: #166534; }
 /* ═══ Critique round 4 (2026-11-24): layout bugs at real viewports, board rules on every page ═══ */
 /* Boarding passes: the stub spans the full pass so the perforation and both punch holes sit on the edges */
 #page-weekly .bn-top-item { align-items: stretch; }
-/* Short laptop screens: the sidebar footer (theme, collapse) stays in view */
+/* Short laptop screens: the sidebar footer (account, theme) stays in view */
 @media (min-width: 901px) and (max-height: 820px) {
   .sidebar { gap: 2px; padding-top: 14px; padding-bottom: 14px; }
   .sb-brand { padding-bottom: 8px; min-height: 44px; }
@@ -2453,6 +2469,8 @@ body.modal-open { overflow: hidden; }
 .kr-pace b { font-family: var(--mono); font-stretch: 75%; font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
 .kr-pace em { font-style: normal; font-size: 12px; color: var(--grey-dark); }
 .kr-pace .warn b, .kr-pace .warn em { color: var(--alert-text); }
+.kr-pace b .flap i { color: var(--text); }
+.kr-pace .warn b .flap i { color: var(--alert-text); }
 /* 對焦看板: the three panels share one height; lists scroll inside */
 @media (min-width: 1101px) {
   .focus-board { height: 680px; align-items: stretch; }
@@ -2571,7 +2589,6 @@ html[data-theme] .flap i.sp { background: none; }
     </div>
     <button type="button" class="sb-item" id="snapshot-btn" onclick="downloadSnapshot()" hidden title="下載目前所有資料的快照（JSON），給本機測試用"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="sb-label">下載資料快照</span></button>
     <button type="button" class="sb-item" id="theme-toggle" onclick="togglePalettePicker()" aria-haspopup="dialog" aria-expanded="false"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.2a1.8 1.8 0 0 0-1.3 3.1A1.8 1.8 0 0 1 12 22Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/></svg><span class="sb-label" id="theme-toggle-label">配色</span></button>
-    <button type="button" class="sb-item" id="sb-collapse" onclick="toggleSidebar()" aria-expanded="true"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m15 9-3 3 3 3"/></svg><span class="sb-label">收合側邊欄</span></button>
   </div>
 </aside>
 
@@ -4908,6 +4925,7 @@ var palettePop = null;
 function closePalettePicker(focusBack) {
   if (!palettePop) return;
   palettePop.remove(); palettePop = null;
+  if (window.sidebarSettle) setTimeout(window.sidebarSettle, 0);
   var b = document.getElementById('theme-toggle');
   if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBack) b.focus(); }
 }
@@ -4956,20 +4974,6 @@ document.addEventListener('mousedown', function(e) {
   if (palettePop && !palettePop.contains(e.target) && !e.target.closest('#theme-toggle')) closePalettePicker(false);
 });
 window.addEventListener('resize', function(){ closePalettePicker(false); });
-function applySidebar(collapsed) {
-  document.body.classList.toggle('sb-collapsed', collapsed);
-  var btn = document.getElementById('sb-collapse');
-  if (btn) {
-    btn.setAttribute('aria-expanded', String(!collapsed));
-    btn.querySelector('.sb-label').textContent = collapsed ? '展開側邊欄' : '收合側邊欄';
-    btn.title = collapsed ? '展開側邊欄' : '收合側邊欄';
-  }
-}
-function toggleSidebar() {
-  var collapsed = !document.body.classList.contains('sb-collapsed');
-  storeSet('bb6-sidebar', collapsed ? 'collapsed' : 'open');
-  applySidebar(collapsed);
-}
 // Phone width: the sidebar becomes a menu sheet under the top bar
 function toggleSidebarMenu() {
   var open = !document.body.classList.contains('sb-menu-open');
@@ -4983,12 +4987,19 @@ function closeSidebarMenu() {
   if (b) b.setAttribute('aria-expanded', 'false');
 }
 applyPalette(document.documentElement.getAttribute('data-palette') || 'dark');
-// ≤1280px (projectors, small laptops) always start on the icon rail so the board fits beside the verdict
+// Desktop drawer: opens while the pointer rests on the rail or keyboard focus is in it, closes on the way out
 (function(){
-  var narrow = window.matchMedia('(max-width: 1280px)');
-  function fit() { applySidebar(narrow.matches || storeGet('bb6-sidebar') === 'collapsed'); }
-  fit();
-  if (narrow.addEventListener) narrow.addEventListener('change', fit);
+  var sb = document.getElementById('sidebar'), desk = window.matchMedia('(min-width: 901px)'), openT = null, closeT = null;
+  function set(open) { sb.classList.toggle('open', open && desk.matches); }
+  function keep() { return palettePop || sb.matches(':hover') || !!sb.querySelector(':focus-visible'); }
+  sb.addEventListener('mouseenter', function(){ clearTimeout(closeT); openT = setTimeout(function(){ set(true); }, 60); });
+  sb.addEventListener('mouseleave', function(){ clearTimeout(openT); closeT = setTimeout(function(){ if (!keep()) set(false); }, 220); });
+  sb.addEventListener('focusin', function(e){ if (e.target.matches(':focus-visible')) { clearTimeout(closeT); set(true); } });
+  sb.addEventListener('focusout', function(e){ if (!sb.contains(e.relatedTarget)) closeT = setTimeout(function(){ if (!keep()) set(false); }, 220); });
+  // Escape closes it from the keyboard (after the red-dot list or the palette, which close first)
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sb.classList.contains('open') && !palettePop && !navHintFor) set(false); });
+  window.sidebarSettle = function(){ if (!keep()) set(false); };
+  if (desk.addEventListener) desk.addEventListener('change', function(){ set(false); });
 })();
 
 // The gear next to the KR title: open the settings at the bottom of the page and go there
@@ -5420,9 +5431,9 @@ function renderKRPanel() {
   var slow = s.required !== null && s.rate < s.required;
   tiles.innerHTML =
     '<div class="kr-pace">' +
-      '<span><small>目標 ' + dueFull + '</small><b>' + fmtNum(s.k.target) + '%</b><em>' + (s.gap > 0 ? '還差 ' + fmtNum(s.gap) + ' 個百分點・約 ' + fmtNum(s.modulesEq) + ' 個模組' : '已達成') + '</em></span>' +
-      '<span><small>需要的週速度</small><b>' + (s.required === null ? '—' : signed(s.required) + '%') + '</b><em>' + (s.required === null ? '本季已結束' : '剩 ' + fmtNum(s.weeksLeft) + ' 週') + '</em></span>' +
-      '<span class="' + (slow ? 'warn' : '') + '"><small>近 4 週實際速度</small><b>' + signed(s.rate) + '%</b><em>' + (slow ? '低於所需速度' : '每週平均') + (s.spikes.length ? '・含 ' + s.spikes.length + ' 週特別高' : '') + '</em></span>' +
+      '<span><small>目標 ' + dueFull + '</small><b>' + flap(fmtNum(s.k.target) + '%', 'kr-target') + '</b><em>' + (s.gap > 0 ? '還差 ' + fmtNum(s.gap) + ' 個百分點・約 ' + fmtNum(s.modulesEq) + ' 個模組' : '已達成') + '</em></span>' +
+      '<span><small>需要的週速度</small><b>' + (s.required === null ? '—' : flap(signed(s.required) + '%', 'kr-req')) + '</b><em>' + (s.required === null ? '本季已結束' : '剩 ' + fmtNum(s.weeksLeft) + ' 週') + '</em></span>' +
+      '<span class="' + (slow ? 'warn' : '') + '"><small>近 4 週實際速度</small><b>' + flap(signed(s.rate) + '%', 'kr-rate') + '</b><em>' + (slow ? '低於所需速度' : '每週平均') + (s.spikes.length ? '・含 ' + s.spikes.length + ' 週特別高' : '') + '</em></span>' +
     '</div>';
   var noteEl = document.getElementById('kr-note');
   if (noteEl) noteEl.innerHTML =
@@ -5441,17 +5452,84 @@ function renderKRPanel() {
     (krMilestones(s.k.kr).length ? '<span><i class="kr-key ms"></i>里程碑</span>' : '');
 }
 function quarterDeadlineText(k) { return k.o.quarter + '・' + formatDay(k.dueStr) + ' 前達到 ' + fmtNum(k.target) + '%'; }
-// Split-flap characters: each character in its own cell; a cell whose character changed since the
-// last render under the same key flips once (CSS, off under reduced motion)
-var flapLast = {};
+// Split-flap characters: each character in its own cell. When the value under the same key changes,
+// the cells roll from the old characters to the new ones (digits count up through the drum, like a
+// station board), once the number is actually on screen: a change made while 專案概況 was hidden
+// still flips when you come back. Reduced motion shows the new value straight away.
+var flapLast = {}, flapFrom = {}, flapIO = null;
 function flap(str, key) {
   str = String(str);
-  var prev = key ? flapLast[key] : undefined;
-  if (key) flapLast[key] = str;
-  return '<span class="flap"><span class="sr-only">' + escHtml(str) + '</span>' + Array.from(str).map(function(ch, i) {
-    var flip = prev !== undefined && Array.from(prev)[i] !== ch ? ' flip' : '';
-    return ch === ' ' ? '<i class="sp" aria-hidden="true"></i>' : '<i class="' + flip.trim() + '" aria-hidden="true">' + escHtml(ch) + '</i>';
+  if (key) {
+    var prev = flapLast[key];
+    if (prev !== undefined && prev !== str && flapFrom[key] === undefined) flapFrom[key] = prev;
+    if (flapFrom[key] === str) delete flapFrom[key];
+    flapLast[key] = str;
+  }
+  var from = key && flapFrom[key] !== undefined ? Array.from(flapFrom[key]) : null;
+  if (from) flapSoon();
+  return '<span class="flap"' + (from ? ' data-flap="' + escHtml(key) + '"' : '') + '><span class="sr-only">' + escHtml(str) + '</span>' + Array.from(str).map(function(ch, i) {
+    if (ch === ' ') return '<i class="sp" aria-hidden="true"></i>';
+    var was = from ? (from[i] === undefined || from[i] === ' ' ? '' : from[i]) : ch;
+    return was !== ch ? '<i aria-hidden="true" data-to="' + escHtml(ch) + '">' + escHtml(was) + '</i>' : '<i aria-hidden="true">' + escHtml(ch) + '</i>';
   }).join('') + '</span>';
+}
+function flapReduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function flapSettle(el) { el.querySelectorAll('i[data-to]').forEach(function(c){ c.textContent = c.dataset.to; c.removeAttribute('data-to'); }); el.removeAttribute('data-flap'); }
+var flapTimer = null;
+function flapSoon() {
+  if (flapTimer) return;
+  flapTimer = requestAnimationFrame(function() {
+    flapTimer = null;
+    if (!flapIO && 'IntersectionObserver' in window) flapIO = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (!e.isIntersecting) return;
+        flapIO.unobserve(e.target);
+        flapRun(e.target);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.flap[data-flap]').forEach(function(el) {
+      if (!flapIO || flapReduced()) { delete flapFrom[el.dataset.flap]; flapSettle(el); return; }
+      flapIO.observe(el);
+    });
+  });
+}
+function flapRun(el) {
+  var key = el.dataset.flap;
+  if (!el.isConnected || key === undefined) return;
+  delete flapFrom[key];
+  el.removeAttribute('data-flap');
+  var cells = Array.from(el.querySelectorAll('i[data-to]'));
+  cells.forEach(function(c, n) {
+    var to = c.dataset.to, at = c.textContent;
+    c.removeAttribute('data-to');
+    // Digits turn forward through the drum (8 → 9 → 0 → 1); anything else flips straight to its new face
+    var seq = [];
+    if (/\d/.test(at) && /\d/.test(to)) { for (var d = (Number(at) + 1) % 10; ; d = (d + 1) % 10) { seq.push(String(d)); if (String(d) === to) break; } }
+    else seq.push(to);
+    var step = Math.max(70, Math.min(140, 900 / seq.length));
+    setTimeout(function next() {
+      if (!c.isConnected) return;
+      var b = seq.shift();
+      flapTurn(c, c.textContent, b, step).then(function(){ if (seq.length) next(); });
+    }, n * 90);
+  });
+}
+// One turn: the top half of the old face falls, then the bottom half of the new face lands
+function flapTurn(c, a, b, dur) {
+  function leaf(ch, cls) { var x = document.createElement('span'); x.className = 'flap-leaf ' + cls; x.textContent = ch; c.appendChild(x); return x; }
+  c.firstChild && c.firstChild.nodeType === 3 ? (c.firstChild.nodeValue = b) : c.insertBefore(document.createTextNode(b), c.firstChild);
+  var oldBot = leaf(a, 'bot'), top = leaf(a, 'top'), newBot = leaf(b, 'bot next');
+  newBot.style.transform = 'perspective(260px) rotateX(90deg)';
+  function done() { [oldBot, top, newBot].forEach(function(x){ x.remove(); }); }
+  if (!top.animate) { done(); return Promise.resolve(); }
+  return top.animate([{ transform: 'perspective(260px) rotateX(0)', filter: 'brightness(1)' }, { transform: 'perspective(260px) rotateX(-90deg)', filter: 'brightness(0.6)' }],
+    { duration: dur / 2, easing: 'ease-in', fill: 'forwards' }).finished
+    .then(function() {
+      top.remove();
+      return newBot.animate([{ transform: 'perspective(260px) rotateX(90deg)', filter: 'brightness(1.25)' }, { transform: 'perspective(260px) rotateX(0)', filter: 'brightness(1)' }],
+        { duration: dur / 2, easing: 'ease-out', fill: 'forwards' }).finished;
+    })
+    .then(done, done);
 }
 
 function renderKRBurnup(s) {
@@ -6312,7 +6390,6 @@ window.cheerNext = cheerNext; window.cheerHide = cheerHide;
 window.markBoardSeen     = markBoardSeen;
 window.goToBottleneck    = goToBottleneck;
 window.openSheetAt = openSheetAt;
-window.toggleSidebar     = toggleSidebar;
 window.toggleSidebarMenu = toggleSidebarMenu;
 window.enterViewOnly     = enterViewOnly;
 window.goToTaskAndShow = goToTaskAndShow;
@@ -8105,7 +8182,9 @@ function navHintShow(p) {
   if (el.showPopover) { if (!el.matches(':popover-open')) el.showPopover(); } else el.classList.add('open');
   // Beside the item; below it when the sidebar is the phone menu and there is no room on the right
   var r = tab.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
-  var left = r.right + 10, top = r.top;
+  // On desktop the drawer may still be opening: line up with where the item ends once it is open
+  var right = window.matchMedia('(min-width: 901px)').matches ? Math.max(r.right, document.getElementById('sidebar').getBoundingClientRect().left + 234) : r.right;
+  var left = right + 10, top = r.top;
   if (left + w > window.innerWidth - 12) { left = Math.max(12, r.left); top = r.bottom + 6; }
   top = Math.max(12, Math.min(top, window.innerHeight - h - 12));
   el.style.left = left + 'px';
