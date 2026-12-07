@@ -1331,21 +1331,25 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
    It slides over the page instead of pushing it, and every icon stays where it is while it opens. */
 @media (min-width: 901px) {
   .app { grid-template-columns: 80px minmax(0, 1fr); }
-  .sidebar { z-index: 400; width: 80px; overflow-x: hidden; background: var(--bg); transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s; }
-  .sidebar.open { width: 248px; box-shadow: 16px 0 40px rgba(0,0,0,0.28); }
+  /* Opening eases out over ~0.4s, closing a little quicker; open, the drawer is frosted so the page shows through */
+  .sidebar { z-index: 400; width: 80px; overflow-x: hidden; background-color: var(--bg); box-shadow: 0 0 0 rgba(0,0,0,0);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease, box-shadow 0.3s ease; }
+  .sidebar.open { width: 248px; background-color: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 18px 0 48px rgba(0,0,0,0.22); transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, box-shadow 0.42s ease; }
   .sb-brand { padding-left: 4px; padding-right: 0; }
   html[data-theme="light"] .sb-brand { padding-left: 0; }
   .sidebar .sb-item { padding: 0 16px; }
   .sidebar .login-chip { padding-left: 11px; padding-right: 11px; }
-  .sidebar .sb-label, .sidebar .sb-ext { opacity: 0; transition: opacity 0.1s; }
-  .sidebar.open .sb-label, .sidebar.open .sb-ext { opacity: 1; transition: opacity 0.16s 0.06s; }
+  /* Labels slide in a beat after the drawer starts opening, and fade out first when it closes */
+  .sidebar .sb-label, .sidebar .sb-ext { opacity: 0; translate: -8px 0; transition: opacity 0.14s ease, translate 0.2s ease; }
+  .sidebar.open .sb-label, .sidebar.open .sb-ext { opacity: 1; translate: 0 0; transition: opacity 0.26s ease 0.08s, translate 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.06s; }
   /* Closed, a group heading keeps its height and shows as a short rule */
   .sidebar .sb-group { position: relative; }
   .sidebar .sb-group::before { content: ''; position: absolute; left: 14px; width: 24px; bottom: 50%; height: 1px; background: rgba(var(--fg-rgb),0.14); transition: opacity 0.1s; }
   .sidebar.open .sb-group::before { opacity: 0; }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
-  .sidebar, .sidebar .sb-label, .sidebar .sb-ext, .sidebar.open .sb-label, .sidebar.open .sb-ext { transition: none; }
+  .sidebar, .sidebar.open, .sidebar .sb-label, .sidebar .sb-ext, .sidebar.open .sb-label, .sidebar.open .sb-ext { transition: none; translate: none; }
 }
 }
 
@@ -1451,8 +1455,8 @@ body.sb-menu-open .sb-menu-btn .ico-close { display: inline; }
 }
 .panel { border: 1px solid rgba(var(--fg-rgb),0.05); }
 .sb-brand-text { color: var(--accent-ink); }
-.sidebar .sb-item { transition: background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease); }
-.sidebar .sb-item:hover { transform: translateX(3px); }
+.sidebar .sb-item { transition: background-color .18s var(--ease), color .18s var(--ease), transform .22s var(--ease); }
+.sidebar .sb-item:hover { transform: translateX(5px); }
 .sidebar .sb-item:active { transform: scale(0.98); }
 .sidebar .sb-item.active, html[data-theme="light"] .sidebar .sb-item.active { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb),0.06); }
 .weekly-settings-btn, .board-seen-btn { transition: transform .18s var(--ease), border-color .18s, color .18s, background-color .18s; }
