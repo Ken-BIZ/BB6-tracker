@@ -180,7 +180,7 @@ components:
 
 BB6 reads as an airport departure board. Modules are departures, ranked by forecast completion; Gates 1 to 5 are the boarding sequence; codes, dates and figures are set as yellow split-flap characters on dark tiles, so the numbers that answer the KR question look like they were posted by the board itself. Late departures show their date in alert orange; a row whose gate or status changed since this browser last looked stays lit until someone clicks it. The bottleneck tasks are printed as boarding passes, stub and details either side of a perforation.
 
-The world sits inside the shell the team already knows and kept on purpose: a 248px sidebar that collapses to an 80px rail, and one inset rounded panel holding rounded cards. The board world replaced the previous yellow-tile world; the solid yellow colour tiles, their decorative circles and the greeting banner are gone. Yellow is now carried by characters and one header rule, not by large fills.
+The world sits inside the shell the team already knows and kept on purpose: an 80px icon rail that opens on hover into a 248px see-through drawer, and one inset rounded panel holding rounded cards. The board world replaced the previous yellow-tile world; the solid yellow colour tiles, their decorative circles and the greeting banner are gone. Yellow is now carried by characters and one header rule, not by large fills.
 
 Two themes ship as equals. Dark is the night board: board ink ground, slate panel and cards, yellow flap characters on graphite tiles. Light is the daytime board: pale grey ground, near-white panel, white cards, ink characters on light grey tiles, and a darker gold for yellow-family text. Density is moderate and projector-legible.
 
@@ -256,7 +256,7 @@ Board ink and slate at night, pale daylight greys by day; yellow speaks through 
 
 ## Layout
 
-A two-column app grid: sidebar (248px; 80px when collapsed, remembered per browser) and a fluid panel inset 16px top, right and bottom with 40px inner gutters. 專案概況 reads top to bottom: a section label with a flexible hairline and utilities on the right; the verdict card (sentence and sub-lines left, big flap figure right); four equal stat cards (16px gap); the departure-board card; then chart cards and the bottleneck passes, stacked with 24px gaps.
+A two-column app grid: an 80px icon rail (it opens over the page as a 248px drawer; see Motion) and a fluid panel inset 16px top, right and bottom with 40px inner gutters. 專案概況 reads top to bottom: a section label with a flexible hairline and utilities on the right; the verdict card (sentence and sub-lines left, big flap figure right); four equal stat cards (16px gap); the departure-board card; then chart cards and the bottleneck passes, stacked with 24px gaps.
 
 The board is a CSS grid row: code 88px, name 2fr, forecast 112px, gate 1.25fr, owner 112px, status 160px, with 18px column gaps. Spacing rhythm is 4 / 8 / 16 / 24 / 40px.
 
@@ -274,6 +274,33 @@ Tonal layering at rest, lift on hover. Dark steps ground (#0B0D10) → panel →
 ### Named Rules
 **The Lift-On-Hover Rule.** Surfaces are flat at rest in dark; a shadow appears only with hover, and goes with a lift.
 
+## Motion
+
+The sidebar drawer and the hover step-out are tuned from one token block in `index.html` (`/* ── Sidebar drawer + hover-nudge tokens ── */`, a `:root` rule). Colours stay with the palette (`--bg`, `--fg-rgb`), so every 配色 keeps working; change a value there and both the CSS and the drawer's JS follow.
+
+| Token | Value | What it controls |
+|---|---|---|
+| `--drawer-w-closed` | 80px | Icon rail width; also the page's left grid column |
+| `--drawer-w-open` | 248px | Open drawer width (slides over the page) |
+| `--drawer-pad` | 14px | Sidebar side padding; icons centre at half the closed width |
+| `--drawer-opacity` | 52% | Share of `--bg` the open drawer keeps; lower is more see-through |
+| `--drawer-blur` | 5px | Backdrop blur behind the open drawer |
+| `--drawer-saturate` | 1.15 | Backdrop saturation |
+| `--drawer-shadow` | 18px 0 48px rgba(0,0,0,0.2) | Shadow cast on the page while open |
+| `--drawer-open-delay` | 60ms | Pointer rest before opening (read by JS) |
+| `--drawer-close-delay` | 220ms | Grace after the pointer leaves (read by JS) |
+| `--drawer-open-dur` / `--drawer-open-ease` | 0.7s / cubic-bezier(0.22, 1, 0.36, 1) | Opening: fast start, long soft landing |
+| `--drawer-close-dur` / `--drawer-close-ease` | 0.5s / cubic-bezier(0.4, 0, 0.2, 1) | Closing |
+| `--drawer-label-shift` | -12px | Labels start this far left and slide in |
+| `--drawer-label-in-dur` / `--drawer-label-in-delay` | 0.6s / 0.1s | Label slide-in, a beat after the drawer starts |
+| `--drawer-label-out-dur` | 0.22s | Labels fade out first when closing |
+| `--nudge-x` | 10px | Hover step-out distance |
+| `--nudge-dur` / `--nudge-ease` | 0.32s / cubic-bezier(0.34, 1.56, 0.64, 1) | Step-out timing, with a slight overshoot |
+| `--nudge-icon-scale` | 1.12 | Icon growth on hover |
+| `--nudge-wash` | rgba(var(--fg-rgb), 0.09) | Hover background |
+
+Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視覺效果 › 動畫效果 off) the drawer snaps open and shut, labels don't slide, and items don't step out.
+
 ## Shapes
 
 Generous corners that step down with size: panel and verdict card 24px; stat, chart and OKR cards and modals 20px; boarding passes 18px; gate, flow and person cards 16px; nav pills, toasts and changed board rows 12px; small controls 10px; chips, status pills and the 有變動 pill fully round. Ordinary board rows are square and ruled by a 7% hairline. Flap tiles round at 0.14em with a 1px hinge line across the middle. Boarding passes split stub from details with a 2px dashed perforation and two half-circle notches (18px, card colour) bitten from top and bottom. Gate segments are 8px bars with 4px radius. Gate and member identity is a full 1px tinted border, never a bar on one edge.
@@ -281,13 +308,13 @@ Generous corners that step down with size: panel and verdict card 24px; stat, ch
 ## Components
 
 ### Sidebar navigation
-Calm and list-like. Items are 46px pills (12px radius), 16px / 600, foreground at 75%. Hover adds a 6% wash and nudges the item `translateX(3px)`; press scales to 0.98. Active takes the card colour with a 6% inset hairline, full text colour and an accent-ink icon. The brand name is in accent ink. Groups (BB6, 每週工具) are 13px / 700 steel. External tools open in a new tab and carry a small arrow at 55% opacity. The foot holds the member chip, theme toggle and collapse. Collapsed, labels hide and items centre in the 80px rail. Under 900px the sidebar becomes a top bar whose menu button opens the nav and foot as a sheet.
+Calm and list-like. Items are 46px pills (12px radius), 16px / 600, foreground at 75%. Hover steps the item out `translateX(var(--nudge-x))` (10px) with a slight overshoot, deepens the wash to 9% and scales the icon to 1.12; press scales to 0.98. Active takes the card colour with a 6% inset hairline, full text colour and an accent-ink icon. The brand name is in accent ink. Groups (BB6, 每週工具) are 13px / 700 steel. External tools open in a new tab and carry a small arrow at 55% opacity. The foot holds the member chip and theme toggle. On desktop the sidebar is an 80px rail with every icon centred at 40px; resting the pointer on it (or tabbing into it) opens a 248px drawer over the page, and it closes when the pointer leaves or on Escape. Closed, labels are hidden and group headings show as short rules; icons never move while it opens. There is no collapse button. Under 900px the sidebar becomes a top bar whose menu button opens the nav and foot as a sheet.
 
 ### Content panel
 The one big surface: panel colour, 24px radius, 5% hairline, clipped. The page footer sits inside it above a hairline, brand name in accent ink.
 
 ### Split-flap characters (signature)
-`flap(value, key)` renders each character as a tile: Martian Mono 600 at 75% width, tabular, flap ink on the flap tile with a hinge line at 50%; spaces become narrow empty cells. When a keyed value changes, only the changed tiles flip once (rotateX, `steps(2)`, 240ms).
+`flap(value, key)` renders each character as a tile: Martian Mono 600 at 75% width, tabular, flap ink on the flap tile with a hinge line at 50%; spaces become narrow empty cells. When a keyed value changes, the changed tiles roll to the new value once the figure is on screen: the old face's top half falls and the new face's bottom half lands, digits counting forward through the drum (7 → 8 → 9 → 0 → 1 → 2), tiles staggered 90ms left to right, each turn 70–140ms. Reduced motion shows the new value at once.
 
 ### Verdict card
 Card colour, 24px radius, 22px × 30px padding. Left: the state-coloured headline, sub-lines, then the greeting line (name in full text colour). Right: the big flap completion figure with a 14px steel caption.
@@ -322,7 +349,7 @@ Fully round, 13 to 14px / 700: status chips on a 14% wash of their state colour;
 - **Do** put black ink (#111214) on any yellow fill.
 - **Do** keep owner chips on the board, the bottleneck line and the boarding passes neutral, with a 7px identity dot; full member colour returns on the tracker, flow and login.
 - **Do** carry gate or member identity as a full 45% tinted 1px border or a 20% wash chip.
-- **Do** keep motion to 160 to 200ms transitions with `cubic-bezier(.2,.7,.2,1)`: lift `translateY(-3px)` for cards and passes, nudge `translateX(3px)` for rows and nav, flap flips only on value change; drop all of it under reduced motion.
+- **Do** keep motion to 160 to 200ms transitions with `cubic-bezier(.2,.7,.2,1)`: lift `translateY(-3px)` for cards and passes, nudge `translateX(3px)` for board rows, flap flips only on value change. The sidebar is the deliberate exception and takes its timing from the Motion tokens. Drop all of it under reduced motion.
 - **Do** open external tools in a new tab, marked with the small arrow.
 - **Do** re-colour charts from theme tokens when the theme changes.
 

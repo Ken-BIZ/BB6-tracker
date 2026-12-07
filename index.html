@@ -1327,25 +1327,60 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
 .sidebar .login-name { font-size: 15px; font-weight: 700; color: var(--text); }
 .sidebar .login-switch { margin-left: auto; font-size: 14px; color: var(--grey-dark); }
 .sidebar .login-switch:hover { color: var(--text); }
+/* ── Sidebar drawer + hover-nudge tokens ──
+   One place to tune the desktop drawer and the hover step-out. Colours come from the palette
+   (--bg, --fg-rgb), so every 配色 keeps working; only size, see-through, timing and motion live here.
+   The JS reads --drawer-open-delay, --drawer-close-delay and --drawer-w-open too. */
+:root {
+  /* Size */
+  --drawer-w-closed: 80px;                 /* icon rail; also the page's left column */
+  --drawer-w-open: 248px;                  /* open drawer, slides over the page */
+  --drawer-pad: 14px;                      /* sidebar side padding (icons centre at closed width / 2) */
+  /* See-through */
+  --drawer-opacity: 52%;                   /* how much of --bg the open drawer keeps; lower = more see-through */
+  --drawer-blur: 5px;                      /* backdrop blur behind the open drawer */
+  --drawer-saturate: 1.15;
+  --drawer-shadow: 18px 0 48px rgba(0,0,0,0.2);
+  /* Timing */
+  --drawer-open-delay: 60ms;               /* pointer rests this long before it opens */
+  --drawer-close-delay: 220ms;             /* grace after the pointer leaves */
+  --drawer-open-dur: 0.7s;
+  --drawer-close-dur: 0.5s;
+  --drawer-open-ease: cubic-bezier(0.22, 1, 0.36, 1);   /* fast start, long soft landing */
+  --drawer-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Labels inside the drawer */
+  --drawer-label-shift: -12px;             /* labels start this far left and slide in */
+  --drawer-label-in-dur: 0.6s;
+  --drawer-label-in-delay: 0.1s;
+  --drawer-label-out-dur: 0.22s;
+  /* Hover step-out (sidebar items; reuse for list rows) */
+  --nudge-x: 10px;
+  --nudge-dur: 0.32s;
+  --nudge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);      /* slight overshoot, then settles */
+  --nudge-icon-scale: 1.12;
+  --nudge-wash: rgba(var(--fg-rgb),0.09);
+}
+
 /* Desktop: an icon rail that opens to the right as a drawer while the pointer (or keyboard focus) is on it.
    It slides over the page instead of pushing it, and every icon stays where it is while it opens. */
 @media (min-width: 901px) {
-  .app { grid-template-columns: 80px minmax(0, 1fr); }
-  /* Opening eases out over 0.7s, closing over 0.5s; open, the drawer is see-through with a light blur */
-  .sidebar { z-index: 400; width: 80px; overflow-x: hidden; background-color: var(--bg); box-shadow: 0 0 0 rgba(0,0,0,0);
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease, box-shadow 0.5s ease; }
-  .sidebar.open { width: 248px; background-color: color-mix(in srgb, var(--bg) 52%, transparent); -webkit-backdrop-filter: blur(5px) saturate(1.15); backdrop-filter: blur(5px) saturate(1.15);
-    box-shadow: 18px 0 48px rgba(0,0,0,0.2); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s ease, box-shadow 0.7s ease; }
+  .app { grid-template-columns: var(--drawer-w-closed) minmax(0, 1fr); }
+  .sidebar { z-index: 400; width: var(--drawer-w-closed); padding-left: var(--drawer-pad); padding-right: var(--drawer-pad); overflow-x: hidden; background-color: var(--bg); box-shadow: 0 0 0 rgba(0,0,0,0);
+    transition: width var(--drawer-close-dur) var(--drawer-close-ease), background-color var(--drawer-close-dur) ease, box-shadow var(--drawer-close-dur) ease; }
+  .sidebar.open { width: var(--drawer-w-open); background-color: color-mix(in srgb, var(--bg) var(--drawer-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--drawer-blur)) saturate(var(--drawer-saturate)); backdrop-filter: blur(var(--drawer-blur)) saturate(var(--drawer-saturate));
+    box-shadow: var(--drawer-shadow); transition: width var(--drawer-open-dur) var(--drawer-open-ease), background-color var(--drawer-close-dur) ease, box-shadow var(--drawer-open-dur) ease; }
   .sb-brand { padding-left: 4px; padding-right: 0; }
   html[data-theme="light"] .sb-brand { padding-left: 0; }
   .sidebar .sb-item { padding: 0 16px; }
   .sidebar .login-chip { padding-left: 11px; padding-right: 11px; }
   /* Labels slide in a beat after the drawer starts opening, and fade out first when it closes */
-  .sidebar .sb-label, .sidebar .sb-ext { opacity: 0; translate: -12px 0; transition: opacity 0.22s ease, translate 0.3s ease; }
-  .sidebar.open .sb-label, .sidebar.open .sb-ext { opacity: 1; translate: 0 0; transition: opacity 0.45s ease 0.12s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
+  .sidebar .sb-label, .sidebar .sb-ext { opacity: 0; translate: var(--drawer-label-shift) 0; transition: opacity var(--drawer-label-out-dur) ease, translate var(--drawer-label-out-dur) ease; }
+  .sidebar.open .sb-label, .sidebar.open .sb-ext { opacity: 1; translate: 0 0;
+    transition: opacity calc(var(--drawer-label-in-dur) * 0.75) ease calc(var(--drawer-label-in-delay) + 0.02s), translate var(--drawer-label-in-dur) var(--drawer-open-ease) var(--drawer-label-in-delay); }
   /* Closed, a group heading keeps its height and shows as a short rule */
   .sidebar .sb-group { position: relative; }
-  .sidebar .sb-group::before { content: ''; position: absolute; left: 14px; width: 24px; bottom: 50%; height: 1px; background: rgba(var(--fg-rgb),0.14); transition: opacity 0.1s; }
+  .sidebar .sb-group::before { content: ''; position: absolute; left: var(--drawer-pad); width: 24px; bottom: 50%; height: 1px; background: rgba(var(--fg-rgb),0.14); transition: opacity 0.1s; }
   .sidebar.open .sb-group::before { opacity: 0; }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
@@ -1438,7 +1473,6 @@ html[data-theme="light"] .task-row.mine { background: color-mix(in srgb, var(--y
 .sb-menu-btn .ico-close { display: none; }
 body.sb-menu-open .sb-menu-btn .ico-open { display: none; }
 body.sb-menu-open .sb-menu-btn .ico-close { display: inline; }
-@media (prefers-reduced-motion: reduce) { .app { transition: none; } }
 /* ═══ Departure board world (palette, flap type, board rows) on the rounded card shell ═══ */
 :root, :root[data-theme="dark"] {
   --bg: #0B0D10; --panel: #121419; --card: #191C22; --raised: #1C2127; --raised-2: #232830; --pass: #20242B;
@@ -1456,10 +1490,10 @@ body.sb-menu-open .sb-menu-btn .ico-close { display: inline; }
 .panel { border: 1px solid rgba(var(--fg-rgb),0.05); }
 .sb-brand-text { color: var(--accent-ink); }
 /* Hover: the item steps out to the right with a little overshoot, and its icon leads */
-.sidebar .sb-item { transition: background-color .18s var(--ease), color .18s var(--ease), transform .32s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sidebar .sb-item:hover { transform: translateX(10px); background: rgba(var(--fg-rgb),0.09); }
-.sidebar .sb-item .sb-ico { transition: transform .32s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sidebar .sb-item:hover .sb-ico { transform: scale(1.12); }
+.sidebar .sb-item { transition: background-color .18s var(--ease), color .18s var(--ease), transform var(--nudge-dur) var(--nudge-ease); }
+.sidebar .sb-item:hover { transform: translateX(var(--nudge-x)); background: var(--nudge-wash); }
+.sidebar .sb-item .sb-ico { transition: transform var(--nudge-dur) var(--nudge-ease); }
+.sidebar .sb-item:hover .sb-ico { transform: scale(var(--nudge-icon-scale)); }
 .sidebar .sb-item:active { transform: scale(0.98); }
 .sidebar .sb-item.active, html[data-theme="light"] .sidebar .sb-item.active { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb),0.06); }
 .weekly-settings-btn, .board-seen-btn { transition: transform .18s var(--ease), border-color .18s, color .18s, background-color .18s; }
@@ -4997,12 +5031,15 @@ applyPalette(document.documentElement.getAttribute('data-palette') || 'dark');
 // Desktop drawer: opens while the pointer rests on the rail or keyboard focus is in it, closes on the way out
 (function(){
   var sb = document.getElementById('sidebar'), desk = window.matchMedia('(min-width: 901px)'), openT = null, closeT = null;
+  // Delays come from the design tokens (--drawer-open-delay / --drawer-close-delay)
+  function ms(name, dflt) { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); var n = parseFloat(v); return isNaN(n) ? dflt : /ms$/.test(v) ? n : n * 1000; }
+  var OPEN_DELAY = ms('--drawer-open-delay', 60), CLOSE_DELAY = ms('--drawer-close-delay', 220);
   function set(open) { sb.classList.toggle('open', open && desk.matches); }
   function keep() { return palettePop || sb.matches(':hover') || !!sb.querySelector(':focus-visible'); }
-  sb.addEventListener('mouseenter', function(){ clearTimeout(closeT); openT = setTimeout(function(){ set(true); }, 60); });
-  sb.addEventListener('mouseleave', function(){ clearTimeout(openT); closeT = setTimeout(function(){ if (!keep()) set(false); }, 220); });
+  sb.addEventListener('mouseenter', function(){ clearTimeout(closeT); openT = setTimeout(function(){ set(true); }, OPEN_DELAY); });
+  sb.addEventListener('mouseleave', function(){ clearTimeout(openT); closeT = setTimeout(function(){ if (!keep()) set(false); }, CLOSE_DELAY); });
   sb.addEventListener('focusin', function(e){ if (e.target.matches(':focus-visible')) { clearTimeout(closeT); set(true); } });
-  sb.addEventListener('focusout', function(e){ if (!sb.contains(e.relatedTarget)) closeT = setTimeout(function(){ if (!keep()) set(false); }, 220); });
+  sb.addEventListener('focusout', function(e){ if (!sb.contains(e.relatedTarget)) closeT = setTimeout(function(){ if (!keep()) set(false); }, CLOSE_DELAY); });
   // Escape closes it from the keyboard (after the red-dot list or the palette, which close first)
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sb.classList.contains('open') && !palettePop && !navHintFor) set(false); });
   window.sidebarSettle = function(){ if (!keep()) set(false); };
@@ -8190,7 +8227,7 @@ function navHintShow(p) {
   // Beside the item; below it when the sidebar is the phone menu and there is no room on the right
   var r = tab.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
   // On desktop the drawer may still be opening: line up with where the item ends once it is open
-  var right = window.matchMedia('(min-width: 901px)').matches ? Math.max(r.right, document.getElementById('sidebar').getBoundingClientRect().left + 234) : r.right;
+  var right = window.matchMedia('(min-width: 901px)').matches ? Math.max(r.right, document.getElementById('sidebar').getBoundingClientRect().left + parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--drawer-w-open')) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--drawer-pad'))) : r.right;
   var left = right + 10, top = r.top;
   if (left + w > window.innerWidth - 12) { left = Math.max(12, r.left); top = r.bottom + 6; }
   top = Math.max(12, Math.min(top, window.innerHeight - h - 12));
