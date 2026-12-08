@@ -1359,6 +1359,15 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
   --nudge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);      /* slight overshoot, then settles */
   --nudge-icon-scale: 1.12;
   --nudge-wash: rgba(var(--fg-rgb),0.09);
+  /* Hover on list rows: the row's content steps right (the row's own box stays put, so nothing scrolls sideways) */
+  --row-nudge-x: 6px;
+  --row-arrow-x: 4px;                       /* the → at a row's end travels a bit further */
+  --row-wash: rgba(var(--fg-rgb),0.07);
+  /* Hover lift: chips and small tiles rise a little, buttons rise less */
+  --lift-y: -2px;
+  --btn-lift-y: -1px;
+  --lift-dur: 0.22s;
+  --lift-ease: cubic-bezier(.2,.7,.2,1);
 }
 
 /* Desktop: an icon rail that opens to the right as a drawer while the pointer (or keyboard focus) is on it.
@@ -1619,7 +1628,6 @@ html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--
 .board { gap: 0; }
 .board-row { grid-template-columns: 88px minmax(0,2fr) 112px minmax(0,1.25fr) 112px 160px; border-radius: 0; border-bottom: 1px solid rgba(var(--fg-rgb),0.07); }
 .board-hd { border-top: 2px solid var(--accent-ink); border-bottom: 1px solid rgba(var(--fg-rgb),0.12); padding-top: 10px; }
-.board-row:not(.board-hd):hover { transform: translateX(3px); }
 .board-row.changed { border-radius: 12px; }
 .board-row.late .board-date .flap i { color: var(--alert); }
 .board-who .owner-chip { color: var(--text); background: rgba(var(--fg-rgb),0.08); }
@@ -2546,6 +2554,52 @@ body.modal-open { overflow: hidden; }
    so they read as tiles on any surface; the digits keep --flap-ink */
 html[data-theme] .flap i { background: linear-gradient(to bottom, rgba(var(--fg-rgb),0.07) calc(50% - 0.5px), rgba(var(--fg-rgb),0.16) calc(50% - 0.5px), rgba(var(--fg-rgb),0.16) calc(50% + 0.5px), rgba(var(--fg-rgb),0.07) calc(50% + 0.5px)); }
 html[data-theme] .flap i.sp { background: none; }
+/* ═══ Hover motion, shared (tokens: --row-*, --lift-*, --btn-lift-y, --nudge-*) ═══ */
+/* 1. List rows step right: 對焦看板, 本週變動, 趨勢細看, 紅點清單, 出發看板 */
+.chg-head > *, .chg-col-row > *, .flag-main > *, .miss-row > *, .wk-item > *, .trend-drilldown-row > * { transition: transform var(--nudge-dur) var(--nudge-ease); }
+.chg-head:hover > *, .chg-col-row:hover > *, .flag-main:hover > *, .miss-row:hover > *, .wk-item:hover > *, .trend-drilldown-row:hover > * { transform: translateX(var(--row-nudge-x)); }
+.chg-head, .chg-col-row, .flag-main, .miss-row, .wk-item, .trend-drilldown-row { transition: background-color .18s var(--ease); }
+.chg-head:hover, .chg-col-row:hover, .flag-main:hover, .miss-row:hover, .wk-item:hover, .trend-drilldown-row:hover { background: var(--row-wash); }
+.chg-head::after, .flag-main::after, .wk-item::after, .chg-col-row::after { transition: color .15s, opacity .15s, transform var(--nudge-dur) var(--nudge-ease); }
+.chg-head:hover::after, .flag-main:hover::after, .wk-item:hover::after, .chg-col-row:hover::after,
+.chg-head:focus-visible::after, .flag-main:focus-visible::after, .wk-item:focus-visible::after { transform: translateX(var(--row-arrow-x)); }
+.nav-hint-go { transition: color .15s, background-color .15s, transform var(--nudge-dur) var(--nudge-ease); }
+.nav-hint-go:hover { transform: translateX(calc(var(--row-nudge-x) * 0.67)); }
+.board-row:not(.board-hd) { transition: background-color .18s var(--ease), opacity .18s var(--ease), box-shadow .18s var(--ease), transform var(--nudge-dur) var(--nudge-ease); }
+.board-row:not(.board-hd):hover { transform: translateX(calc(var(--row-nudge-x) * 0.67)); }
+/* 我的待處理: pills in a row, so they step right less than full rows */
+.my-open-item { transition: transform var(--nudge-dur) var(--nudge-ease), border-color .18s, background-color .18s; }
+.my-open-item:hover { transform: translateX(calc(var(--row-nudge-x) * 0.67)); }
+/* 2. Expandable heads: a deeper wash, and the chevron dips toward where the content will open */
+.ov-module-head:hover { background: rgba(var(--fg-rgb),0.05); }
+.ov-accordion-head:hover { background: rgba(var(--fg-rgb),0.06); }
+.ov-module-chevron, .ov-accordion-chevron { transition: transform var(--nudge-dur) var(--nudge-ease); }
+.ov-module-card:not(.open) .ov-module-head:hover .ov-module-chevron, .ov-accordion-item:not(.open) .ov-accordion-head:hover .ov-accordion-chevron { transform: translateY(2px); }
+.ov-module-card.open .ov-module-head:hover .ov-module-chevron, .ov-accordion-item.open .ov-accordion-head:hover .ov-accordion-chevron { transform: rotate(180deg) translateY(2px); }
+/* 3. Chips and small tiles lift */
+.tsum-sec, .wk-chip, .sc-chip { transition: transform var(--lift-dur) var(--lift-ease), border-color .18s, background-color .18s, color .18s; }
+.tsum-sec:hover, .wk-chip:hover, .sc-chip:hover { transform: translateY(var(--lift-y)); }
+/* 4. Buttons lift by one step, all the same */
+.my-open-more, .cheer-btn, .login-viewonly, .okr-edit, .grp-fold, .section-select, .palette-opt,
+.weekly-settings-btn, .board-seen-btn, .reporter-tab, .ov-tab, .score-btn, .kr-stuck-link, .board-advice-btn, .member-select-btn {
+  transition: transform var(--lift-dur) var(--lift-ease), border-color .18s, background-color .18s, color .18s, box-shadow .18s; }
+.my-open-more:hover, .cheer-btn:hover, .login-viewonly:hover, .okr-edit:hover, .grp-fold:hover, .section-select:hover, .palette-opt:hover,
+.weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover {
+  transform: translateY(var(--btn-lift-y)); }
+@media (prefers-reduced-motion: reduce) {
+  .chg-head > *, .chg-col-row > *, .flag-main > *, .miss-row > *, .wk-item > *, .trend-drilldown-row > *,
+  .chg-head::after, .flag-main::after, .wk-item::after, .chg-col-row::after, .nav-hint-go, .board-row, .my-open-item,
+  .ov-module-chevron, .ov-accordion-chevron, .tsum-sec, .wk-chip, .sc-chip,
+  .my-open-more, .cheer-btn, .login-viewonly, .okr-edit, .grp-fold, .section-select, .palette-opt,
+  .weekly-settings-btn, .board-seen-btn, .reporter-tab, .ov-tab, .score-btn, .kr-stuck-link, .board-advice-btn, .member-select-btn { transition-property: background-color, border-color, color, opacity, box-shadow; }
+  .chg-head:hover > *, .chg-col-row:hover > *, .flag-main:hover > *, .miss-row:hover > *, .wk-item:hover > *, .trend-drilldown-row:hover > *,
+  .chg-head:hover::after, .flag-main:hover::after, .wk-item:hover::after, .chg-col-row:hover::after, .nav-hint-go:hover, .board-row:not(.board-hd):hover, .my-open-item:hover,
+  .ov-module-card:not(.open) .ov-module-head:hover .ov-module-chevron, .ov-accordion-item:not(.open) .ov-accordion-head:hover .ov-accordion-chevron,
+  .tsum-sec:hover, .wk-chip:hover, .sc-chip:hover,
+  .my-open-more:hover, .cheer-btn:hover, .login-viewonly:hover, .okr-edit:hover, .grp-fold:hover, .section-select:hover, .palette-opt:hover,
+  .weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover { transform: none; }
+  .ov-module-card.open .ov-module-head:hover .ov-module-chevron, .ov-accordion-item.open .ov-accordion-head:hover .ov-accordion-chevron { transform: rotate(180deg); }
+}
 </style>
 
 <body>

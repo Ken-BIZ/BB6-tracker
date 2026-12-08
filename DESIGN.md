@@ -298,6 +298,14 @@ The sidebar drawer and the hover step-out are tuned from one token block in `ind
 | `--nudge-dur` / `--nudge-ease` | 0.32s / cubic-bezier(0.34, 1.56, 0.64, 1) | Step-out timing, with a slight overshoot |
 | `--nudge-icon-scale` | 1.12 | Icon growth on hover |
 | `--nudge-wash` | rgba(var(--fg-rgb), 0.09) | Hover background |
+| `--row-nudge-x` | 6px | List rows (對焦看板, 本週變動, 趨勢細看): the row's content steps right; the row box stays put so lists never scroll sideways. 出發看板 rows, 紅點清單 items and 我的待處理 pills move ⅔ of it |
+| `--row-arrow-x` | 4px | Extra travel for the → at a row's end |
+| `--row-wash` | rgba(var(--fg-rgb), 0.07) | List row hover background |
+| `--lift-y` | -2px | Chips and small tiles (小節方格, 模組 chips, 教材晶片) rise on hover |
+| `--btn-lift-y` | -1px | Every outlined/quiet button rises by the same step |
+| `--lift-dur` / `--lift-ease` | 0.22s / cubic-bezier(.2,.7,.2,1) | Lift timing (no overshoot) |
+
+Hover vocabulary: **rows step right** (with the spring `--nudge-ease`), **chips and buttons lift** (calm `--lift-ease`), **cards lift with a shadow** (`--lift`). Expandable heads (整體專案進度) deepen their wash and dip the chevron 2px toward where the content opens. Table cells, tabs and text links only change colour. The shared rules sit at the end of the stylesheet under `Hover motion, shared`.
 
 Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視覺效果 › 動畫效果 off) the drawer snaps open and shut, labels don't slide, and items don't step out.
 
