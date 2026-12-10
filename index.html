@@ -1367,6 +1367,8 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
   --lift-y: -2px;
   --btn-lift-y: -1px;
   --card-lift-y: -3px; --card-lift-dur: 0.22s; --card-lift-shadow: var(--lift);
+  /* Split-flap roll: each turn takes between min and max; a long roll through the drum fits in --flap-roll */
+  --flap-turn-min: 160ms; --flap-turn-max: 300ms; --flap-roll: 2200ms; --flap-stagger: 160ms;
   --lift-dur: 0.22s;
   --lift-ease: cubic-bezier(.2,.7,.2,1);
 }
@@ -5591,12 +5593,19 @@ function flapSoon() {
     });
   });
 }
+// Timing comes from the --flap-* tokens in :root
+function flapTiming() {
+  var cs = getComputedStyle(document.documentElement);
+  function ms(name, dflt) { var v = parseFloat(cs.getPropertyValue(name)); return isNaN(v) ? dflt : v; }
+  return { min: ms('--flap-turn-min', 160), max: ms('--flap-turn-max', 300), roll: ms('--flap-roll', 2200), stagger: ms('--flap-stagger', 160) };
+}
 function flapRun(el) {
   var key = el.dataset.flap;
   if (!el.isConnected || key === undefined) return;
   delete flapFrom[key];
   el.removeAttribute('data-flap');
   var cells = Array.from(el.querySelectorAll('i[data-to]'));
+  var t = flapTiming();
   var live = flapLive[key] = { el: el, str: el.querySelector('.sr-only').textContent, left: cells.length };
   function cellDone() { if (--live.left <= 0 && flapLive[key] === live) delete flapLive[key]; flapKeepIdle(); }
   flapKeepWatch();
@@ -5607,12 +5616,12 @@ function flapRun(el) {
     var seq = [];
     if (/\d/.test(at) && /\d/.test(to)) { for (var d = (Number(at) + 1) % 10; ; d = (d + 1) % 10) { seq.push(String(d)); if (String(d) === to) break; } }
     else seq.push(to);
-    var step = Math.max(70, Math.min(140, 900 / seq.length));
+    var step = Math.max(t.min, Math.min(t.max, t.roll / seq.length));
     setTimeout(function next() {
       if (!c.isConnected) { cellDone(); return; }
       var b = seq.shift();
       flapTurn(c, c.textContent, b, step).then(function(){ if (seq.length) next(); else cellDone(); });
-    }, n * 90);
+    }, n * t.stagger);
   });
 }
 // Re-renders replace markup synchronously; the MutationObserver runs before any flap timer, so the

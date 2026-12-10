@@ -306,6 +306,8 @@ The sidebar drawer and the hover step-out are tuned from one token block in `ind
 | `--lift-dur` / `--lift-ease` | 0.22s / cubic-bezier(.2,.7,.2,1) | Lift timing (no overshoot) |
 | `--card-lift-y` | -3px | Cards (KR 卡、瓶頸、專案／模組卡、成員卡、產出流程) rise by one larger step |
 | `--card-lift-dur` / `--card-lift-shadow` | 0.22s / `var(--lift)` | Card lift timing and the shadow it casts (ease is `--lift-ease`) |
+| `--flap-turn-min` / `--flap-turn-max` | 160ms / 300ms | Duration of one split-flap turn |
+| `--flap-roll` / `--flap-stagger` | 2200ms / 160ms | Time budget for a cell rolling through the drum; delay between neighbouring cells |
 
 Hover vocabulary: **rows step right** (with the spring `--nudge-ease`), **chips and buttons lift** (calm `--lift-ease`), **cards lift with a shadow** (`--card-lift-y`, `--card-lift-shadow`). Expandable heads (整體專案進度) deepen their wash and dip the chevron 2px toward where the content opens. Table cells, tabs and text links only change colour. The shared rules sit at the end of the stylesheet under `Hover motion, shared`.
 
