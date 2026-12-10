@@ -34,6 +34,13 @@ colors:
   gate-4: "#0E9F8A"
   gate-5: "#BE185D"
 typography:
+  flap-display-cafe:
+    fontFamily: "Fraunces, Georgia, Noto Sans TC, serif"
+    fontSize: "56px"
+    fontWeight: 600
+    lineHeight: 1.15
+    fontFeature: "tnum"
+    fontVariation: "'SOFT' 100, 'WONK' 0"
   flap-display:
     fontFamily: "Martian Mono, ui-monospace, SF Mono, Menlo, monospace"
     fontSize: "56px"
@@ -233,6 +240,7 @@ Board ink and slate at night, pale daylight greys by day; yellow speaks through 
 
 **Display Font:** Martian Mono (Google Fonts, width axis 75 to 112.5; used at `font-stretch: 75%`, weight 600, tabular figures), falling back to ui-monospace / SF Mono / Menlo.
 **Body Font:** system sans (-apple-system / SF Pro Text, PingFang TC, Noto Sans TC, Microsoft JhengHei, Segoe UI).
+**World figure fonts:** a world may swap the figure face through `--mono`, `--num-stretch`, `--num-weight` and `--num-variation`. 喫茶 uses **Fraunces** (Google Fonts, variable: opsz, wght 400–700, SOFT 100, WONK 0) at weight 600. A world's faces load only when that world is picked (`WORLD_FONTS` in index.html); Chinese text always stays in the body sans.
 
 **Character:** A narrow mono does the board's job: every code, date and figure sits one glyph per tile, condensed, like a split-flap unit. Chinese stays in the plain sans at 0 tracking, so the board reads as a timetable rather than a terminal.
 
@@ -313,9 +321,32 @@ Hover vocabulary: **rows step right** (with the spring `--nudge-ease`), **chips 
 
 Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視覺效果 › 動畫效果 off) the drawer snaps open and shut, labels don't slide, and items don't step out.
 
+## Worlds (配色 × 世界)
+
+A palette (`data-palette`) supplies colour only. A world (`data-world`, set from the `world` field in `PALETTES`) is a bundle of non-colour tokens, so two worlds differ in shape, figure type, surface, texture, flap tile and motion, not just hue. Palettes without a world fall back to `board`, the Gate Board, whose values are the token defaults.
+
+| Token group | Tokens | Gate Board default |
+|---|---|---|
+| Shape | `--r-panel` `--r-card` `--r-pass` `--r-card-sm` `--r-inner` `--r-pill` `--r-control` `--r-tile` | 24 / 20 / 18 / 16 / 14 / 12 / 10px / 0.14em |
+| Figures | `--mono` `--num-stretch` `--num-weight` `--num-variation` | Martian Mono, 75%, 600, normal |
+| Flap tile | `--flap-tile` `--flap-hinge` `--flap-border` `--flap-shadow` | 7% foreground tile, 16% hinge, no border, no shadow |
+| Surface | `--rest-shadow` (light bases) `--lift` | soft neutral ambient; dark has none at rest |
+| Texture | `--texture` `--texture-size` | none |
+| Motion | the Motion tokens above (`--nudge-*`, `--lift-*`, `--card-lift-*`, `--flap-*`) | as listed |
+
+**喫茶 cafe** (奶茶 day, 可可 night) is the first world: a kissaten menu and its receipt. Corners one step softer (28 / 24 / 22 / 20 / 18 / 16 / 14px, tiles 0.3em); Fraunces soft-serif figures; paper grain at about 3%; by day letterpress tiles (inset shadow, no hinge line) and warm ambient card shadows, by night chalk tiles (cream digits in a 1px cream outline on the card). Motion is unhurried with no overshoot (turns 220–380ms, 200ms stagger, cards lift 2px).
+
+**Planned worlds:** 庭園 garden (抹茶 / 森林), 星空 sky (薰衣草 / 夜紫), 港灣 harbour (霧藍 / 深海), 漆器 lacquer (櫻花 / 酒紅).
+
+**Palette rules** (every palette and world):
+- Nothing a palette paints as a figure or fill sits in the alert band: keep ≥40° of hue from alert (11°) unless lightness differs by ≥30 L*.
+- Accents stay off gate and member hues (±20°) when used as fills, chips or borders.
+- The page ground is `--frame` and content sits on it directly (`#panel` is transparent), so `--frame` must be the same lightness family as `--bg`; a dark sidebar is set on `.sidebar` only.
+- No world overrides `--alert`, `--alert-text`, `--warn`, `--good`, or member and gate colours.
+
 ## Shapes
 
-Generous corners that step down with size: panel and verdict card 24px; stat, chart and OKR cards and modals 20px; boarding passes 18px; gate, flow and person cards 16px; nav pills, toasts and changed board rows 12px; small controls 10px; chips, status pills and the 有變動 pill fully round. Ordinary board rows are square and ruled by a 7% hairline. Flap tiles round at 0.14em with a 1px hinge line across the middle. Boarding passes split stub from details with a 2px dashed perforation and two half-circle notches (18px, card colour) bitten from top and bottom. Gate segments are 8px bars with 4px radius. Gate and member identity is a full 1px tinted border, never a bar on one edge.
+Generous corners that step down with size (Gate Board values; worlds rescale them through the `--r-*` tokens): panel and verdict card 24px; stat, chart and OKR cards and modals 20px; boarding passes 18px; gate, flow and person cards 16px; nav pills, toasts and changed board rows 12px; small controls 10px; chips, status pills and the 有變動 pill fully round. Ordinary board rows are square and ruled by a 7% hairline. Flap tiles round at 0.14em with a 1px hinge line across the middle. Boarding passes split stub from details with a 2px dashed perforation and two half-circle notches (18px, card colour) bitten from top and bottom. Gate segments are 8px bars with 4px radius. Gate and member identity is a full 1px tinted border, never a bar on one edge.
 
 ## Components
 
