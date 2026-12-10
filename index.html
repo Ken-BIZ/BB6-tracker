@@ -582,7 +582,7 @@ footer { padding: 28px 48px; border-top: 2px solid var(--yellow); display: flex;
 .login-box-sub { font-size: 15px; color: var(--grey-dark); margin-bottom: 32px; }
 .member-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .member-select-btn { padding: 20px; border-radius: 10px; border: 1px solid rgba(var(--fg-rgb),0.1); background: rgba(var(--fg-rgb),0.03); cursor: pointer; font-family: inherit; color: var(--text); transition: all 0.15s; text-align: left; display: flex; flex-direction: column; gap: 4px; }
-.member-select-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--sunken); }
+.member-select-btn:hover { box-shadow: 0 4px 16px var(--sunken); }
 .msb-initial { font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
 .msb-name { font-size: 17px; font-weight: 700; }
 .msb-role { font-size: 13px; font-weight: 500; color: var(--grey-dark); }
@@ -1366,6 +1366,7 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
   /* Hover lift: chips and small tiles rise a little, buttons rise less */
   --lift-y: -2px;
   --btn-lift-y: -1px;
+  --card-lift-y: -3px; --card-lift-dur: 0.22s; --card-lift-shadow: var(--lift);
   --lift-dur: 0.22s;
   --lift-ease: cubic-bezier(.2,.7,.2,1);
 }
@@ -1506,7 +1507,6 @@ body.sb-menu-open .sb-menu-btn .ico-close { display: inline; }
 .sidebar .sb-item:active { transform: scale(0.98); }
 .sidebar .sb-item.active, html[data-theme="light"] .sidebar .sb-item.active { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb),0.06); }
 .weekly-settings-btn, .board-seen-btn { transition: transform .18s var(--ease), border-color .18s, color .18s, background-color .18s; }
-.weekly-settings-btn:hover, .board-seen-btn:hover { transform: translateY(-1px); }
 .weekly-settings-btn:active, .board-seen-btn:active { transform: scale(0.97); }
 
 /* Split-flap characters */
@@ -1533,7 +1533,6 @@ html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--
 #page-weekly .kr-tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin: 16px 0 6px; }
 #page-weekly .kr-tile { min-height: 0; padding: 22px 24px; color: var(--text); background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.06); border-radius: 20px;
   transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
-#page-weekly .kr-tile:hover { transform: translateY(-3px); box-shadow: var(--lift); }
 #page-weekly .kr-tile.ok { border-color: color-mix(in srgb, var(--good) 40%, transparent); }
 #page-weekly .kr-tile.warn, #page-weekly .kr-tile.behind { border-color: color-mix(in srgb, var(--alert) 45%, transparent); }
 #page-weekly .kr-tile-label { font-size: 14px; font-weight: 700; color: var(--grey-dark); }
@@ -1577,7 +1576,6 @@ html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--
 #page-weekly .bn-top { gap: 16px; }
 #page-weekly .bn-top-item { position: relative; display: grid; grid-template-columns: 118px minmax(0,1fr); gap: 0; padding: 0; overflow: visible; background: var(--pass); border: 1px solid rgba(var(--fg-rgb),0.07); border-radius: 18px;
   transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-#page-weekly .bn-top-item:hover { transform: translateY(-3px); box-shadow: var(--lift); }
 #page-weekly .bn-top-item:first-child { border-color: color-mix(in srgb, var(--alert) 50%, transparent); }
 #page-weekly .bn-top-num { position: relative; align-items: center; justify-content: center; padding: 20px 10px; text-align: center; border-right: 2px dashed rgba(var(--fg-rgb),0.16); }
 #page-weekly .bn-top-num::before, #page-weekly .bn-top-num::after { content: ''; position: absolute; right: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); }
@@ -1652,17 +1650,13 @@ html[data-theme="light"] :focus-visible, html[data-theme="light"] input:focus-vi
 .ov-module-name .flap { font-size: 20px; }
 /* Tabs and controls: 10px controls with press/hover feedback */
 .reporter-tab, .ov-tab { border-radius: 10px; transition: background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease); }
-.reporter-tab:hover, .ov-tab:hover { transform: translateY(-1px); }
 .reporter-tab:active, .ov-tab:active { transform: scale(0.96); }
 .score-btn { transition: transform .16s var(--ease), background-color .18s, border-color .18s, color .18s; }
-.score-btn:not([disabled]):hover { transform: translateY(-1px); }
 .score-btn:not([disabled]):active { transform: scale(0.96); }
 .ov-gate-num { border-radius: 999px; padding: 1px 8px; }
 /* 整體專案進度: cards, not yellow washes */
 .ov-project-card { background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.06); border-radius: 20px; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-.ov-project-card:hover { transform: translateY(-3px); box-shadow: var(--lift); }
 .ov-module-card { background: var(--card); border-radius: 16px; transition: box-shadow .2s var(--ease), transform .2s var(--ease), border-color .2s; }
-.ov-module-card:hover { transform: translateY(-2px); box-shadow: var(--lift); }
 .ov-module-card.open:hover { transform: none; }
 .ov-module-head { transition: background-color .18s var(--ease); }
 /* 進度填報: "Gate n" and the gate name form one two-line heading at the same size and weight (no small label above) */
@@ -1672,7 +1666,6 @@ html[data-theme="light"] :focus-visible, html[data-theme="light"] input:focus-vi
 .task-row.mine, html[data-theme="light"] .task-row.mine { background: rgba(var(--fg-rgb),0.045); }
 .task-row { transition: background-color .18s var(--ease); }
 .member-card { border-radius: 16px; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-.member-card:hover { transform: translateY(-3px); box-shadow: var(--lift); }
 .member-card.ken { border-color: color-mix(in srgb, var(--ken) 45%, transparent); }
 .member-card.daniel { border-color: color-mix(in srgb, var(--daniel) 45%, transparent); }
 .member-card.ellen { border-color: color-mix(in srgb, var(--ellen) 45%, transparent); }
@@ -1682,7 +1675,6 @@ html[data-theme="light"] .member-card.daniel .member-name { color: var(--ink-gre
 .hero::before { display: none; }
 .fx-hero-note { background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.08); border-radius: 16px; }
 .fx-output { border: 1px solid color-mix(in srgb, var(--g) 45%, transparent); border-radius: 16px; padding-top: 18px; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-.fx-output:hover, .fx-gate:hover, .fx-person:hover { transform: translateY(-3px); box-shadow: var(--lift); }
 .fx-gate, .fx-person { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .fx-task { border-radius: 10px; align-items: flex-start; }
 .fx-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
@@ -1694,7 +1686,7 @@ html[data-theme="light"] .member-card.daniel .member-name { color: var(--ink-gre
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .scen-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; max-width: 640px; }
 .scen { display: grid; gap: 2px; padding: 10px 14px; background: rgba(var(--fg-rgb),0.05); border: 1px solid rgba(var(--fg-rgb),0.06); border-radius: 12px; transition: transform .18s var(--ease), background-color .18s; }
-.scen:hover { transform: translateY(-2px); background: rgba(var(--fg-rgb),0.07); }
+.scen:hover { background: rgba(var(--fg-rgb),0.07); }
 .scen-label { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
 .scen-val { font-family: var(--mono); font-stretch: 75%; font-size: 22px; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
 .scen:first-child .scen-val { color: var(--accent-ink); }
@@ -1713,7 +1705,7 @@ html[data-theme="light"] .member-card.daniel .member-name { color: var(--ink-gre
 .kr-stuck:empty { display: none; }
 .kr-stuck b { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); }
 .kr-stuck-link, .board-advice-btn { margin-left: 6px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.18); border-radius: 10px; cursor: pointer; transition: transform .18s var(--ease), border-color .18s; }
-.kr-stuck-link:hover, .board-advice-btn:hover { transform: translateY(-1px); border-color: rgba(var(--fg-rgb),0.4); }
+.kr-stuck-link:hover, .board-advice-btn:hover { border-color: rgba(var(--fg-rgb),0.4); }
 .board-advice { margin-top: 16px; }
 /* Members as a neutral chip with an identity dot wherever alert orange may sit nearby */
 #page-weekly .kr-stuck .owner-chip, #page-weekly .bn-top .owner-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text); background: rgba(var(--fg-rgb),0.08); }
@@ -1882,7 +1874,7 @@ html[data-theme="light"] .kr-tile-chip.ok { color: #166534; }
 .my-open-head b { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); margin-left: 4px; }
 .my-open-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .my-open-item { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: 10px; cursor: pointer; transition: transform .18s var(--ease), border-color .18s, background-color .18s; }
-.my-open-item:hover { transform: translateY(-1px); border-color: rgba(var(--fg-rgb),0.4); }
+.my-open-item:hover { border-color: rgba(var(--fg-rgb),0.4); }
 .my-open-item.here { background: rgba(var(--fg-rgb),0.08); border-color: var(--accent-ink); }
 .my-open-where { font-family: var(--mono); font-stretch: 75%; color: var(--accent-ink); }
 .my-open-st { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
@@ -2295,7 +2287,6 @@ body { background: var(--frame, var(--bg)); }
 @media (prefers-reduced-motion: reduce) { .palette-opt { transition: none; } }
 /* 使用說明導覽 */
 .tour-fab { position: fixed; right: 24px; bottom: 24px; z-index: 70; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px 0 12px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--on-accent); background: var(--yellow); border: 0; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; transition: transform .18s var(--ease); }
-.tour-fab:hover { transform: translateY(-2px); }
 .tour-fab:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .tour-fab[hidden], body.tour-on .tour-fab { display: none; }
 .toast { bottom: 80px; }
@@ -2577,25 +2568,32 @@ html[data-theme] .flap i.sp { background: none; }
 .ov-module-card:not(.open) .ov-module-head:hover .ov-module-chevron, .ov-accordion-item:not(.open) .ov-accordion-head:hover .ov-accordion-chevron { transform: translateY(2px); }
 .ov-module-card.open .ov-module-head:hover .ov-module-chevron, .ov-accordion-item.open .ov-accordion-head:hover .ov-accordion-chevron { transform: rotate(180deg) translateY(2px); }
 /* 3. Chips and small tiles lift */
-.tsum-sec, .wk-chip, .sc-chip { transition: transform var(--lift-dur) var(--lift-ease), border-color .18s, background-color .18s, color .18s; }
-.tsum-sec:hover, .wk-chip:hover, .sc-chip:hover { transform: translateY(var(--lift-y)); }
+.tsum-sec, .wk-chip, .sc-chip, .scen { transition: transform var(--lift-dur) var(--lift-ease), border-color .18s, background-color .18s, color .18s; }
+.tsum-sec:hover, .wk-chip:hover, .sc-chip:hover, .scen:hover { transform: translateY(var(--lift-y)); }
 /* 4. Buttons lift by one step, all the same */
 .my-open-more, .cheer-btn, .login-viewonly, .okr-edit, .grp-fold, .section-select, .palette-opt,
-.weekly-settings-btn, .board-seen-btn, .reporter-tab, .ov-tab, .score-btn, .kr-stuck-link, .board-advice-btn, .member-select-btn {
+.weekly-settings-btn, .board-seen-btn, .reporter-tab, .ov-tab, .score-btn, .kr-stuck-link, .board-advice-btn, .member-select-btn, .tour-fab {
   transition: transform var(--lift-dur) var(--lift-ease), border-color .18s, background-color .18s, color .18s, box-shadow .18s; }
 .my-open-more:hover, .cheer-btn:hover, .login-viewonly:hover, .okr-edit:hover, .grp-fold:hover, .section-select:hover, .palette-opt:hover,
-.weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover {
+.weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover, .tour-fab:hover {
   transform: translateY(var(--btn-lift-y)); }
+/* 5. Cards lift and cast a shadow: KR 卡、瓶頸、專案／模組卡、成員卡、產出流程 */
+#page-weekly .kr-tile, #page-weekly .bn-top-item, .ov-project-card, .ov-module-card, .member-card, .fx-output, .fx-gate, .fx-person {
+  transition: transform var(--card-lift-dur) var(--lift-ease), box-shadow var(--card-lift-dur) var(--lift-ease), border-color .2s; }
+#page-weekly .kr-tile:hover, #page-weekly .bn-top-item:hover, .ov-project-card:hover, .ov-module-card:hover, .member-card:hover, .fx-output:hover, .fx-gate:hover, .fx-person:hover {
+  transform: translateY(var(--card-lift-y)); box-shadow: var(--card-lift-shadow); }
 @media (prefers-reduced-motion: reduce) {
   .chg-head > *, .chg-col-row > *, .flag-main > *, .miss-row > *, .wk-item > *, .trend-drilldown-row > *,
   .chg-head::after, .flag-main::after, .wk-item::after, .chg-col-row::after, .nav-hint-go, .board-row, .my-open-item,
-  .ov-module-chevron, .ov-accordion-chevron, .tsum-sec, .wk-chip, .sc-chip,
+  .ov-module-chevron, .ov-accordion-chevron, .tsum-sec, .wk-chip, .sc-chip, .scen, .tour-fab,
+  #page-weekly .kr-tile, #page-weekly .bn-top-item, .ov-project-card, .ov-module-card, .member-card, .fx-output, .fx-gate, .fx-person,
   .my-open-more, .cheer-btn, .login-viewonly, .okr-edit, .grp-fold, .section-select, .palette-opt,
   .weekly-settings-btn, .board-seen-btn, .reporter-tab, .ov-tab, .score-btn, .kr-stuck-link, .board-advice-btn, .member-select-btn { transition-property: background-color, border-color, color, opacity, box-shadow; }
   .chg-head:hover > *, .chg-col-row:hover > *, .flag-main:hover > *, .miss-row:hover > *, .wk-item:hover > *, .trend-drilldown-row:hover > *,
   .chg-head:hover::after, .flag-main:hover::after, .wk-item:hover::after, .chg-col-row:hover::after, .nav-hint-go:hover, .board-row:not(.board-hd):hover, .my-open-item:hover,
   .ov-module-card:not(.open) .ov-module-head:hover .ov-module-chevron, .ov-accordion-item:not(.open) .ov-accordion-head:hover .ov-accordion-chevron,
-  .tsum-sec:hover, .wk-chip:hover, .sc-chip:hover,
+  .tsum-sec:hover, .wk-chip:hover, .sc-chip:hover, .scen:hover, .tour-fab:hover,
+  #page-weekly .kr-tile:hover, #page-weekly .bn-top-item:hover, .ov-project-card:hover, .ov-module-card:hover, .member-card:hover, .fx-output:hover, .fx-gate:hover, .fx-person:hover,
   .my-open-more:hover, .cheer-btn:hover, .login-viewonly:hover, .okr-edit:hover, .grp-fold:hover, .section-select:hover, .palette-opt:hover,
   .weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover { transform: none; }
   .ov-module-card.open .ov-module-head:hover .ov-module-chevron, .ov-accordion-item.open .ov-accordion-head:hover .ov-accordion-chevron { transform: rotate(180deg); }
@@ -5554,7 +5552,9 @@ function quarterDeadlineText(k) { return k.o.quarter + '・' + formatDay(k.dueSt
 // the cells roll from the old characters to the new ones (digits count up through the drum, like a
 // station board), once the number is actually on screen: a change made while 專案概況 was hidden
 // still flips when you come back. Reduced motion shows the new value straight away.
-var flapLast = {}, flapFrom = {}, flapIO = null;
+// A re-render while a figure is mid-turn (data arriving right after you come back) would swap in a
+// finished copy; flapKeep puts the turning cells back in its place so the roll plays to the end.
+var flapLast = {}, flapFrom = {}, flapIO = null, flapLive = {}, flapMO = null;
 function flap(str, key) {
   str = String(str);
   if (key) {
@@ -5565,7 +5565,7 @@ function flap(str, key) {
   }
   var from = key && flapFrom[key] !== undefined ? Array.from(flapFrom[key]) : null;
   if (from) flapSoon();
-  return '<span class="flap"' + (from ? ' data-flap="' + escHtml(key) + '"' : '') + '><span class="sr-only">' + escHtml(str) + '</span>' + Array.from(str).map(function(ch, i) {
+  return '<span class="flap"' + (key ? ' data-fk="' + escHtml(key) + '"' : '') + (from ? ' data-flap="' + escHtml(key) + '"' : '') + '><span class="sr-only">' + escHtml(str) + '</span>' + Array.from(str).map(function(ch, i) {
     if (ch === ' ') return '<i class="sp" aria-hidden="true"></i>';
     var was = from ? (from[i] === undefined || from[i] === ' ' ? '' : from[i]) : ch;
     return was !== ch ? '<i aria-hidden="true" data-to="' + escHtml(ch) + '">' + escHtml(was) + '</i>' : '<i aria-hidden="true">' + escHtml(ch) + '</i>';
@@ -5597,6 +5597,9 @@ function flapRun(el) {
   delete flapFrom[key];
   el.removeAttribute('data-flap');
   var cells = Array.from(el.querySelectorAll('i[data-to]'));
+  var live = flapLive[key] = { el: el, str: el.querySelector('.sr-only').textContent, left: cells.length };
+  function cellDone() { if (--live.left <= 0 && flapLive[key] === live) delete flapLive[key]; flapKeepIdle(); }
+  flapKeepWatch();
   cells.forEach(function(c, n) {
     var to = c.dataset.to, at = c.textContent;
     c.removeAttribute('data-to');
@@ -5606,12 +5609,30 @@ function flapRun(el) {
     else seq.push(to);
     var step = Math.max(70, Math.min(140, 900 / seq.length));
     setTimeout(function next() {
-      if (!c.isConnected) return;
+      if (!c.isConnected) { cellDone(); return; }
       var b = seq.shift();
-      flapTurn(c, c.textContent, b, step).then(function(){ if (seq.length) next(); });
+      flapTurn(c, c.textContent, b, step).then(function(){ if (seq.length) next(); else cellDone(); });
     }, n * 90);
   });
 }
+// Re-renders replace markup synchronously; the MutationObserver runs before any flap timer, so the
+// turning element is back in the page before its next step checks isConnected
+function flapKeep() {
+  Object.keys(flapLive).forEach(function(key) {
+    var live = flapLive[key];
+    if (live.el.isConnected) return;
+    var fresh = document.querySelector('.flap[data-fk="' + CSS.escape(key) + '"]:not([data-flap])');
+    if (fresh && fresh.querySelector('.sr-only').textContent === live.str) fresh.replaceWith(live.el);
+    else delete flapLive[key];
+  });
+  flapKeepIdle();
+}
+function flapKeepWatch() {
+  if (flapMO || !('MutationObserver' in window)) return;
+  flapMO = new MutationObserver(flapKeep);
+  flapMO.observe(document.body, { childList: true, subtree: true });
+}
+function flapKeepIdle() { if (flapMO && !Object.keys(flapLive).length) { flapMO.disconnect(); flapMO = null; } }
 // One turn: the top half of the old face falls, then the bottom half of the new face lands
 function flapTurn(c, a, b, dur) {
   function leaf(ch, cls) { var x = document.createElement('span'); x.className = 'flap-leaf ' + cls; x.textContent = ch; c.appendChild(x); return x; }

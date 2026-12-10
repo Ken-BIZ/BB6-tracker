@@ -304,8 +304,10 @@ The sidebar drawer and the hover step-out are tuned from one token block in `ind
 | `--lift-y` | -2px | Chips and small tiles (小節方格, 模組 chips, 教材晶片) rise on hover |
 | `--btn-lift-y` | -1px | Every outlined/quiet button rises by the same step |
 | `--lift-dur` / `--lift-ease` | 0.22s / cubic-bezier(.2,.7,.2,1) | Lift timing (no overshoot) |
+| `--card-lift-y` | -3px | Cards (KR 卡、瓶頸、專案／模組卡、成員卡、產出流程) rise by one larger step |
+| `--card-lift-dur` / `--card-lift-shadow` | 0.22s / `var(--lift)` | Card lift timing and the shadow it casts (ease is `--lift-ease`) |
 
-Hover vocabulary: **rows step right** (with the spring `--nudge-ease`), **chips and buttons lift** (calm `--lift-ease`), **cards lift with a shadow** (`--lift`). Expandable heads (整體專案進度) deepen their wash and dip the chevron 2px toward where the content opens. Table cells, tabs and text links only change colour. The shared rules sit at the end of the stylesheet under `Hover motion, shared`.
+Hover vocabulary: **rows step right** (with the spring `--nudge-ease`), **chips and buttons lift** (calm `--lift-ease`), **cards lift with a shadow** (`--card-lift-y`, `--card-lift-shadow`). Expandable heads (整體專案進度) deepen their wash and dip the chevron 2px toward where the content opens. Table cells, tabs and text links only change colour. The shared rules sit at the end of the stylesheet under `Hover motion, shared`.
 
 Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視覺效果 › 動畫效果 off) the drawer snaps open and shut, labels don't slide, and items don't step out.
 
