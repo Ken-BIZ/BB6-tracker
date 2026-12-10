@@ -34,6 +34,35 @@ colors:
   gate-4: "#0E9F8A"
   gate-5: "#BE185D"
 typography:
+  flap-display-garden:
+    fontFamily: "Spline Sans Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "56px"
+    fontWeight: 500
+    lineHeight: 1.15
+    fontFeature: "tnum"
+  flap-display-sky:
+    fontFamily: "Space Grotesk, system-ui, sans-serif"
+    fontSize: "56px"
+    fontWeight: 600
+    lineHeight: 1.15
+    fontFeature: "tnum"
+  flap-display-harbour:
+    fontFamily: "IBM Plex Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "56px"
+    fontWeight: 500
+    lineHeight: 1.15
+    fontFeature: "tnum"
+  flap-display-lacquer:
+    fontFamily: "Newsreader, Georgia, Noto Serif TC, serif"
+    fontSize: "56px"
+    fontWeight: 600
+    lineHeight: 1.15
+    fontFeature: "tnum"
+  headline-lacquer:
+    fontFamily: "Noto Serif TC, Noto Sans TC, serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.3
   flap-display-cafe:
     fontFamily: "Fraunces, Georgia, Noto Sans TC, serif"
     fontSize: "56px"
@@ -327,7 +356,7 @@ A palette (`data-palette`) supplies colour only. A world (`data-world`, set from
 
 | Token group | Tokens | Gate Board default |
 |---|---|---|
-| Shape | `--r-panel` `--r-card` `--r-pass` `--r-card-sm` `--r-inner` `--r-pill` `--r-control` `--r-tile` | 24 / 20 / 18 / 16 / 14 / 12 / 10px / 0.14em |
+| Shape | `--r-panel` `--r-card` `--r-pass` `--r-card-sm` `--r-inner` `--r-pill` `--r-control` `--r-tile` `--r-chip` | 24 / 20 / 18 / 16 / 14 / 12 / 10px / 0.14em / 999px |
 | Figures | `--mono` `--num-stretch` `--num-weight` `--num-variation` | Martian Mono, 75%, 600, normal |
 | Flap tile | `--flap-tile` `--flap-hinge` `--flap-border` `--flap-shadow` | 7% foreground tile, 16% hinge, no border, no shadow |
 | Surface | `--rest-shadow` (light bases) `--lift` | soft neutral ambient; dark has none at rest |
@@ -336,7 +365,13 @@ A palette (`data-palette`) supplies colour only. A world (`data-world`, set from
 
 **喫茶 cafe** (奶茶 day, 可可 night) is the first world: a kissaten menu and its receipt. Corners one step softer (28 / 24 / 22 / 20 / 18 / 16 / 14px, tiles 0.3em); Fraunces soft-serif figures; paper grain at about 3%; by day letterpress tiles (inset shadow, no hinge line) and warm ambient card shadows, by night chalk tiles (cream digits in a 1px cream outline on the card). Motion is unhurried with no overshoot (turns 220–380ms, 200ms stagger, cards lift 2px).
 
-**Planned worlds:** 庭園 garden (抹茶 / 森林), 星空 sky (薰衣草 / 夜紫), 港灣 harbour (霧藍 / 深海), 漆器 lacquer (櫻花 / 酒紅).
+**庭園 garden** (抹茶 day, 森林 night): a field notebook and its specimen labels. Corners 16 / 12 / 10 / 8px, tags 6px; Spline Sans Mono 500 figures; a 24px graph-paper ground; stamped tiles (1.5px outline in the figure ink, no fill, no hinge); flat cards with a firmer 16% pencil edge; a light organic spring (8px nudge).
+
+**星空 sky** (薰衣草 day, 夜紫 night): a planetarium. Corners 32 / 28 / 22px and pill-shaped pills and controls, tiles 0.4em; Space Grotesk 600 figures; a faint nebula glow over the ground; glassy tiles with a highlight seam; cards float on a soft glow at rest (the one world where dark carries a resting shadow); a floaty spring and 5px card lift.
+
+**港灣 harbour** (霧藍 day, 深海 night): a nautical chart and the instrument panel. Corners 12 / 8 / 6 / 4px, square 4px tags, 2px tiles; IBM Plex Mono 500 figures; a 20px dot-grid ground; readout tiles (deep inset well by night, ruled outline by day); hairline cards that outline in the accent ink instead of lifting; brisk mechanical motion with no overshoot (turns 100–180ms).
+
+**漆器 lacquer** (櫻花 day, 酒紅 night): a lacquer box and an invitation card. Corners 6 / 4 / 3px, 1px tiles, 3px tags; Noto Serif TC headings (section labels, card titles, the verdict) and Newsreader figures, body text stays sans; a fine inlay line inside every card (gold by night, plum by day); inlaid tiles; washi fibre under 櫻花; slow, ceremonial motion (turns 260–420ms).
 
 **Palette rules** (every palette and world):
 - Nothing a palette paints as a figure or fill sits in the alert band: keep ≥40° of hue from alert (11°) unless lightness differs by ≥30 L*.
