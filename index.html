@@ -414,8 +414,7 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 .task-row { padding: 14px 20px; border-bottom: 1px solid rgba(var(--fg-rgb),0.04); transition: background 0.15s; }
 .task-row:last-child { border-bottom: none; }
 .task-row:hover { background: rgba(var(--fg-rgb),0.025); }
-.task-row.blocked { opacity: 0.72; }
-.task-row.blocked .score-btn[disabled][aria-pressed="false"] { color: rgba(var(--fg-rgb),0.62); }
+.task-row.blocked .score-row { opacity: 0.6; }   /* only the locked controls fade; id, name and owner stay readable */
 .task-row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .task-id-badge { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 2px; flex-shrink: 0; }
 .task-row-name { font-size: 14px; font-weight: 600; flex: 1; line-height: 1.3; }
@@ -440,7 +439,7 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 .score-val { font-size: 16px; font-weight: 700; min-width: 22px; text-align: right; }
 .score-denom { font-size: 12px; color: rgba(var(--fg-rgb),0.5); }
 .prereq-hint { font-size: 12px; color: rgba(var(--fg-rgb),0.5); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
-.prereq-hint.ok { color: rgba(74,222,128,0.6); }
+.prereq-hint.ok { color: var(--ink-green); }
 .prereq-hint.blocked { color: var(--grey-dark); }
 
 /* MEMBER DASHBOARD */
@@ -1805,6 +1804,9 @@ html[data-theme="light"] .kr-tile-chip.ok { color: var(--ink-green); }
 .reporter-module-bar .tracker-csv { margin-left: auto; padding: 7px 14px; border-radius: var(--r-control); }
 .reporter-module-bar .sync-status { order: 0; }
 .sync-retry { padding: 3px 10px; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.2); border-radius: var(--r-chip); cursor: pointer; }
+.wk-fail { margin: 10px 0 0; font-size: 14px; color: var(--grey-dark); }
+.wk-retry { font: inherit; font-weight: 700; color: var(--text); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wk-retry:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
 .sync-retry:hover { border-color: rgba(var(--fg-rgb),0.45); }
 .sync-retry:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* Board names may take two lines before truncating on narrower panels */
@@ -1903,7 +1905,7 @@ html[data-theme="light"] .kr-tile-chip.ok { color: var(--ink-green); }
 /* ═══ Critique round 6 (2026-11-25): one pressed segment, names that fit the projector, no claims before data ═══ */
 /* Status control: a true segmented control. Only the current state is filled; gate identity sits on its border */
 .score-row .score-btn { flex: 1; min-width: 0; padding: 9px 4px; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.2; color: rgba(var(--fg-rgb),0.72); background: transparent; border: 1.5px solid rgba(var(--fg-rgb),0.16); border-radius: 8px; cursor: pointer; }
-.score-row .score-btn:not([disabled]):hover { border-color: rgba(var(--fg-rgb),0.45); color: var(--text); }
+.score-row .score-btn:not([disabled]):not([aria-pressed="true"]):hover { border-color: rgba(var(--fg-rgb),0.45); color: var(--text); }
 .score-row .score-btn[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--gate-c, var(--text)); box-shadow: 0 0 0 1.5px var(--gate-c, transparent); }
 .score-row .score-btn[disabled] { cursor: default; }
 .score-row .score-btn[disabled][aria-pressed="false"] { opacity: 1; color: rgba(var(--fg-rgb),0.38); border-style: dashed; border-color: rgba(var(--fg-rgb),0.14); }
@@ -2408,7 +2410,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
 .tsum-pct-label { margin-top: 4px; font-size: 13px; color: var(--grey-dark); }
 .tsum-gates { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 @media (max-width: 1180px) { .tsum-gates { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
-.tsum-gate { padding: 14px 16px; background: var(--sunken); border: 1px solid rgba(var(--fg-rgb),0.07); border-top: 3px solid var(--gc); border-radius: var(--r-pill); }
+.tsum-gate { padding: 14px 16px; background: var(--sunken); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent); border-radius: var(--r-pill); }
 .tsum-gname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 15px; font-weight: 700; }
 .tsum-gname span { color: var(--gt); }
 .tsum-gnum { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 14px; color: rgba(var(--fg-rgb),0.78); }
@@ -2594,8 +2596,20 @@ body.modal-open { overflow: hidden; }
 .bn-tip { position: absolute; z-index: 30; left: 96px; top: calc(100% + 8px); display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: 300px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: rgba(var(--fg-rgb),0.85); background: var(--raised); border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: var(--r-control); box-shadow: 0 10px 28px rgba(0,0,0,0.35); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s var(--ease), transform .15s var(--ease), visibility .15s; pointer-events: none; }
 .bn-tip b { color: var(--text); }
 .bn-tip-mods { font-family: var(--mono); font-stretch: 75%; color: var(--text); }
-#page-weekly .bn-top-item:hover .bn-tip, #page-weekly .bn-top-item:focus-visible .bn-tip { opacity: 1; visibility: visible; transform: none; }
-#page-weekly .bn-top-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+#page-weekly .bn-top-item:hover .bn-tip, #page-weekly .bn-top-item:focus-within .bn-tip { opacity: 1; visibility: visible; transform: none; }
+#page-weekly .bn-top-item:has(.bn-top-go) { cursor: pointer; }
+#page-weekly .bn-top-item:has(.bn-top-go:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.bn-top-go { align-self: flex-start; padding: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-ink); background: none; border: 0; cursor: pointer; }
+.bn-top-go::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }   /* stretch the hit area over the pass */
+.bn-top-go:focus-visible { outline: none; }
+#page-weekly .bn-top-item:hover .bn-top-go { text-decoration: underline; text-underline-offset: 3px; }
+.board-go { display: block; max-width: 100%; overflow: hidden; padding: 0; font: inherit; color: inherit; text-align: left; text-overflow: ellipsis; background: none; border: 0; cursor: pointer; }
+.board-go::after { content: ''; position: absolute; inset: 0; }   /* the whole row opens the module */
+.board-go:focus-visible { outline: none; }
+.board-row:has(.board-go:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.board-row:has(.board-go):hover .board-go { text-decoration: underline; text-underline-offset: 3px; }
+.board-row:has(.board-go) { position: relative; cursor: pointer; }
+.board-row .board-new { position: relative; z-index: 1; }   /* stays its own target above the row link */
 #page-weekly .bn-top-item:last-child .bn-tip { left: auto; right: 0; }
 @media (max-width: 1100px) { #page-weekly .bn-top { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .bn-tip { transition: none; } }
@@ -3930,16 +3944,12 @@ function renderGates() {
 
     getActiveTasks(sec, mod).filter(function(task){ return task.gate === gate.num; }).forEach(function(task) {
       const score    = getScore(task.id, mod, sec);
-      const prereqOk = isPrereqMet(task.id, mod, sec);
-      const ppct     = prereqPct(task.id, mod, sec);
-      const hasP     = task.prereqs.length > 0;
+      const pre      = prereqState(task, mod, sec, score);
       const isOwner  = currentMember && task.owners.indexOf(currentMember) >= 0;
-      const isBlocked= hasP && !prereqOk;
+      const isBlocked= pre.blocked;
       const canEdit  = (isOwner || hasFullEditAccess(currentMember)) && !isBlocked;
 
-      const prereqText = !hasP ? '' : prereqOk
-        ? '<div class="prereq-hint ok"'+(score===10?' hidden':'')+'>✓ 前置任務有產出，可進行</div>'
-        : '<div class="prereq-hint blocked">⬡ 等待前置：'+task.prereqs.join('、')+'（目前 '+ppct+'%）</div>';
+      const prereqText = prereqHintHTML(pre);
 
       const chips = task.owners.map(function(o){
         return '<span class="owner-chip '+CHIP_CLASS[o]+'">'+o+'</span>';
@@ -3957,7 +3967,7 @@ function renderGates() {
 
       row.innerHTML =
         '<div class="task-row-top" style="margin-bottom:10px">' +
-          '<div class="task-id-badge" style="background:'+gateColor+'22;color:'+gateColor+'">'+task.id+'</div>' +
+          '<div class="task-id-badge" style="background:color-mix(in srgb,'+gateColor+' 16%,transparent);color:'+GATE_TEXT[task.gate]+'">'+task.id+'</div>' +
           '<div class="task-row-name">'+task.name+'</div>' + chips +
         '</div>' +
         '<div class="score-row" style="align-items:stretch;gap:6px" id="nodebtn-'+task.id.replace('-','_')+'">' +
@@ -3972,6 +3982,19 @@ function renderGates() {
     col.appendChild(taskWrap);
     container.appendChild(col);
   });
+}
+
+// Prerequisite state for one task row. A task already marked stays editable even if a prerequisite
+// was later reopened, so its owner can correct it; the hint then says what is out of order.
+function prereqState(task, mod, sec, score) {
+  if (!task.prereqs.length) return { blocked: false, html: '' };
+  var ok = isPrereqMet(task.id, mod, sec), list = task.prereqs.join('、'), pct = prereqPct(task.id, mod, sec);
+  if (ok) return { blocked: false, cls: 'ok', text: '✓ 前置任務有產出，可進行', hidden: score === 10 };
+  if (score > 0) return { blocked: false, cls: 'blocked', text: '⬡ 前置 ' + list + ' 還在 ' + pct + '%，這項已先標「' + (score === 10 ? '完成' : '進行中') + '」', hidden: false };
+  return { blocked: true, cls: 'blocked', text: '⬡ 等待前置：' + list + '（目前 ' + pct + '%）', hidden: false };
+}
+function prereqHintHTML(st) {
+  return st.cls ? '<div class="prereq-hint ' + st.cls + '"' + (st.hidden ? ' hidden' : '') + '>' + st.text + '</div>' : '';
 }
 
 // One filled segment = the current state; the others stay outline-only. Gate colour lives on the pressed border.
@@ -4219,18 +4242,13 @@ function refreshAll() {
   TASKS.forEach(function(task) {
     var row = document.getElementById('task-row-'+task.id.replace('-','_'));
     if (!row) return;
-    const prereqOk = isPrereqMet(task.id, mod, sec);
-    const hasP     = task.prereqs.length > 0;
+    const sc       = getScore(task.id, mod, sec);
+    const pre      = prereqState(task, mod, sec, sc);
     const isOwner  = currentMember && task.owners.indexOf(currentMember) >= 0;
-    row.classList.toggle('blocked', hasP && !prereqOk);
+    row.classList.toggle('blocked', pre.blocked);
     var hint = row.querySelector('.prereq-hint');
-    if (hint) {
-      if (prereqOk) { hint.className='prereq-hint ok'; hint.textContent='✓ 前置任務有產出，可進行'; }
-      else { hint.className='prereq-hint blocked'; hint.textContent='⬡ 等待前置：'+task.prereqs.join('、')+'（'+prereqPct(task.id,mod,sec)+'%）'; }
-      hint.hidden = prereqOk && getScore(task.id, mod, sec) === 10;
-    }
-    const sc        = getScore(task.id, mod, sec);
-    const canEdit   = (isOwner || hasFullEditAccess(currentMember)) && !(hasP && !prereqOk);
+    if (hint) { hint.className = 'prereq-hint ' + pre.cls; hint.textContent = pre.text; hint.hidden = pre.hidden; }
+    const canEdit   = (isOwner || hasFullEditAccess(currentMember)) && !pre.blocked;
     const gateColor = GATE_COLORS[task.gate];
     // Rebuild node buttons in place (fast — just 3 buttons)
     var btnRow = document.getElementById('nodebtn-'+task.id.replace('-','_'));
@@ -4272,7 +4290,7 @@ function renderOverview() {
         '<div class="okr-track"><div class="okr-fill '+st[0]+'" style="width:'+Math.min(exact,100)+'%"></div>' +
           '<div class="okr-mark target" style="left:'+Math.min(k.target,100)+'%"></div>' +
           (pace === null ? '' : '<div class="okr-mark pace" style="left:'+Math.min(pace,100)+'%"></div>')+'</div>' +
-        '<div class="ov-project-sub">'+escHtml(k.o.quarter)+'・截止 '+formatDay(k.dueStr)+'・依時程今天應達 '+(pace === null ? '計算中' : fmtNum(pace)+'%')+'・還差 '+fmtNum(Math.max(0, k.target - exact))+' 個百分點</div>';
+        '<div class="ov-project-sub">'+escHtml(k.o.quarter)+'・截止 '+formatDay(k.dueStr)+'・依時程今天應達 '+(pace === null ? '計算中' : fmtNum(pace)+'%')+'・目前還差 '+fmtNum(Math.max(0, k.target - exact))+' 個百分點</div>';
     } else {
       krHtml =
         '<div class="ov-project-top"><div class="ov-project-label">本季 KR</div><div class="ov-project-pct">—</div></div>' +
@@ -4566,7 +4584,8 @@ function renderObjective(o) {
   var score   = krs.length ? krs.reduce(function(s,k){ return s + krRatio(k); }, 0) / krs.length : 0;
   var end     = parseDay(o.end_date);
   var daysLeft = Math.ceil((end - new Date()) / 86400000) + 1;
-  var timeText = elapsed <= 0 ? '尚未開始' : elapsed >= 1 ? '已結束' : '剩 ' + daysLeft + ' 天（約 ' + fmtNum(daysLeft / 7) + ' 週）';
+  // Weeks are counted to the end of the last day, the same way 專案概況 counts them
+  var timeText = elapsed <= 0 ? '尚未開始' : elapsed >= 1 ? '已結束' : '剩 ' + daysLeft + ' 天（約 ' + fmtNum(weeksUntilDayEnd(end)) + ' 週）';
   var canEdit  = canEditOKR(currentMember);
   return '<div class="okr-obj">' +
     '<div class="okr-obj-head">' +
@@ -5408,6 +5427,8 @@ function modulesByForecast() {
    以本季 OKR 中「自動：整體專案完成度」的 KR 為準（目標、期間都從 OKR 頁讀取）
 ═══════════════════════════════════════════════════════════ */
 var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// Weeks from now until the end of `day` (a local midnight). The one count every page shows.
+function weeksUntilDayEnd(day) { return Math.max(0, (day.getTime() + 86400000 - Date.now()) / WEEK_MS); }
 
 // The running quarter's KR measured by 整體專案完成度, with its objective
 function activeProjectKR() {
@@ -5490,7 +5511,7 @@ function computeKRStats(logData) {
   var snaps = replayProject(logData, times);
   var startVal  = snaps[0].project;
   var rate      = Math.max(0, (snaps[5].project - snaps[1].project) / 4);
-  var weeksLeft = Math.max(0, (k.endEx - now) / WEEK_MS);
+  var weeksLeft = Math.max(0, (k.endEx - now) / WEEK_MS);   // = weeksUntilDayEnd(due date)
   // Weeks inside the 4-week window that are far above the others inflate the rate
   var weeks = [2, 3, 4, 5].map(function(i){ return { end: snaps[i].t, delta: Math.max(0, snaps[i].project - snaps[i - 1].project) }; });
   var spikes = weeks.filter(function(wk) {
@@ -5532,16 +5553,19 @@ function renderScenarioRow() {
   var t = s.k.target, hasSpike = s.spikes.length && s.calmRate !== null;
   var sch = krScheduled;
   var wasOpen = el.querySelector('details') && el.querySelector('details').open;
+  // With no module scheduled this figure equals today's completion; say so rather than repeat the big number silently
+  var schNote = !sch || !sch.noForecast ? '' : (Math.abs(sch.pct - s.cur) < 0.05 ? '＝目前完成度・' : '低於目標・') + sch.noForecast + ' 個模組未設預測';
   el.innerHTML = '<div class="scen-row">' +
-      scenChip('速度預測', s.projected, t, '標題依據', 'sc-v') +
-      (hasSpike ? scenChip('保守估計（扣掉特別高的週）', s.calmProjected, t, '仍達標', 'sc-c') : '') +
-      scenChip('只計已排程模組', sch ? sch.pct : null, t, '可達標', 'sc-s', sch && sch.noForecast ? '低於目標・' + sch.noForecast + ' 個模組未設預測' : '') +
+      // Each label says what the figure is: where the project lands at the due date, under one assumption
+      scenChip('截止時・照近 4 週速度', s.projected, t, '標題依據', 'sc-v') +
+      (hasSpike ? scenChip('截止時・扣掉特別高的週', s.calmProjected, t, '仍達標', 'sc-c') : '') +
+      scenChip('截止時・只算已排程模組', sch ? sch.pct : null, t, '可達標', 'sc-s', schNote) +
     '</div>' +
     '<details class="kr-why"' + (wasOpen ? ' open' : '') + '><summary>這幾個數字怎麼來的？</summary><div class="kr-why-body">' +
-      '<p><b>速度預測</b>：用近 4 週全團隊的實際產出推估到 ' + formatDay(s.k.dueStr) + '，是本頁的結論。</p>' +
-      (hasSpike ? '<p><b>保守估計（扣掉特別高的週）</b>：近 4 週中 ' + s.spikes.map(function(wk){ return mdLabel(wk.end) + ' 那週（' + signed(fmtNum(wk.delta)) + '%）'; }).join('、') +
+      '<p><b>照近 4 週速度</b>：用近 4 週全團隊的實際產出推估到 ' + formatDay(s.k.dueStr) + '，是本頁的結論。</p>' +
+      (hasSpike ? '<p><b>扣掉特別高的週</b>：近 4 週中 ' + s.spikes.map(function(wk){ return mdLabel(wk.end) + ' 那週（' + signed(fmtNum(wk.delta)) + '%）'; }).join('、') +
         ' 增量特別大；不計' + (s.spikes.length > 1 ? '這幾週' : '這一週') + '，週速度約 ' + signed(fmtNum(s.calmRate)) + '%。</p>' : '') +
-      (sch ? '<p><b>只計已排程模組</b>：只有設定了完工預測的模組會前進' + (sch.noForecast ? '，其餘 ' + sch.noForecast + ' 個模組只算目前進度' : '') + '。設定更多模組的預測，這個數字就會更接近實際。</p>' : '') +
+      (sch ? '<p><b>只算已排程模組</b>：只有設定了完工預測的模組會前進' + (sch.noForecast ? '，其餘 ' + sch.noForecast + ' 個模組只算目前進度' : '') + '。設定更多模組的預測，這個數字就會更接近實際。</p>' : '') +
     '</div></details>';
 }
 
@@ -5594,7 +5618,7 @@ function renderKRPanel() {
     var margin = fmtNum(Math.abs(s.projected - s.k.target));
     verdict.innerHTML =
       '<div class="kr-verdict-main"><span>' + status[1] + (reach ? '' : '・') + '</span>' +
-        (reach ? '' : '<span>' + (onTrack ? '比目標高 ' : '比目標少 ') + margin + ' 個百分點</span>') + '</div>' +
+        (reach ? '' : '<span>' + (onTrack ? '截止時比目標高 ' : '截止時比目標少 ') + margin + ' 個百分點</span>') + '</div>' +
       '<div class="kr-verdict-sub">' + (reach
         ? '目前 ' + fmtNum(s.cur) + '%，已達到 ' + s.k.label + ' 目標 ' + fmtNum(s.k.target) + '%。'
         : '照近 4 週速度（每週 ' + signed(s.rate) + '%）推估到 ' + dueFull + '，目標 ' + fmtNum(s.k.target) + '%。') +
@@ -5605,7 +5629,7 @@ function renderKRPanel() {
   var slow = s.required !== null && s.rate < s.required;
   tiles.innerHTML =
     '<div class="kr-pace">' +
-      '<span><small>目標 ' + dueFull + '</small><b>' + flap(fmtNum(s.k.target) + '%', 'kr-target') + '</b><em>' + (s.gap > 0 ? '還差 ' + fmtNum(s.gap) + ' 個百分點・約 ' + fmtNum(s.modulesEq) + ' 個模組' : '已達成') + '</em></span>' +
+      '<span><small>目標 ' + dueFull + '</small><b>' + flap(fmtNum(s.k.target) + '%', 'kr-target') + '</b><em>' + (s.gap > 0 ? '目前還差 ' + fmtNum(s.gap) + ' 個百分點・約 ' + fmtNum(s.modulesEq) + ' 個模組' : '已達成') + '</em></span>' +
       '<span><small>需要的週速度</small><b>' + (s.required === null ? '—' : flap(signed(s.required) + '%', 'kr-req')) + '</b><em>' + (s.required === null ? '本季已結束' : '剩 ' + fmtNum(s.weeksLeft) + ' 週') + '</em></span>' +
       '<span class="' + (slow ? 'warn' : '') + '"><small>近 4 週實際速度</small><b>' + flap(signed(s.rate) + '%', 'kr-rate') + '</b><em>' + (slow ? '低於所需速度' : '每週平均') + (s.spikes.length ? '・含 ' + s.spikes.length + ' 週特別高' : '') + '</em></span>' +
     '</div>';
@@ -5821,6 +5845,30 @@ function renderKRBurnup(s) {
 }
 
 /* ── 關卡瓶頸：製作中模組各任務的小節狀態 ── */
+// The first 小節 still waiting on one task: in progress first, then the first that can start
+function firstPendingSection(taskId) {
+  var ready = null;
+  var mods = bottleneckModules();
+  for (var i = 0; i < mods.length; i++) {
+    var secs = getSections(mods[i]);
+    for (var j = 0; j < secs.length; j++) {
+      if (!getActiveTasks(secs[j], mods[i]).some(function(t){ return t.id === taskId; })) continue;
+      var sc = getScore(taskId, mods[i], secs[j]);
+      if (sc >= 10) continue;
+      if (sc > 0) return { mod: mods[i], sec: secs[j] };
+      if (!ready && isPrereqMet(taskId, mods[i], secs[j])) ready = { mod: mods[i], sec: secs[j] };
+    }
+  }
+  return ready;
+}
+// From 專案概況 to the place the work is: 進度填報 on that module (and 小節, when known)
+function openInTracker(mod, sec) {
+  switchPage('tracker');
+  if (sec) goToTaskAndShow(mod, sec);
+  else if (mod !== currentModule) switchRModule(mod);
+}
+window.openInTracker = openInTracker;
+
 function bottleneckModules() {
   var today = calKey(new Date());
   return MODULES.filter(function(mod) {
@@ -5975,11 +6023,14 @@ function renderBottleneck() {
         var load = p.c.ready + p.c.doing;
         var where = Object.keys(p.perMod).map(function(m){ return m + ' ' + p.perMod[m]; }).join('、');
         var tipId = 'bn-tip-' + p.t.id;
-        return '<li class="bn-top-item" tabindex="0" aria-describedby="' + tipId + '">' +
+        var go = firstPendingSection(p.t.id);
+        // The whole pass is one target: the button's ::after covers it, so the list stays a list
+        return '<li class="bn-top-item">' +
           '<div class="bn-top-num"><b>' + load + '</b><span>小節待處理</span></div>' +
           '<div class="bn-top-main">' +
             '<div class="bn-top-task">' + escHtml(p.t.name) + '</div>' +
             '<div class="bn-top-owners">' + p.t.owners.map(function(o){ return '<span class="owner-chip ' + CHIP_CLASS[o] + '">' + o + '</span>'; }).join('') + '</div>' +
+            (go ? '<button type="button" class="bn-top-go" aria-describedby="' + tipId + '" onclick="openInTracker(\'' + go.mod + '\',\'' + go.sec + '\')">從 ' + go.mod + '・' + go.sec + ' 開始 <span aria-hidden="true">→</span></button>' : '') +
           '</div>' +
           '<div class="bn-tip" role="tooltip" id="' + tipId + '">' +
             '<b>' + escHtml(p.t.name) + '</b>' +
@@ -6135,9 +6186,9 @@ function renderDepartureBoard(open, idle, done, share, k) {
       var st = BOARD_STATUS[r.state] || BOARD_STATUS.unknown;
       var owner = r.state === 'idle' ? null : moduleTopOwner(r.mod);
       var started = f.currentPct > 0;
-      return '<div class="board-row' + (changed ? ' changed' : '') + (st[0] === 'late' ? ' late' : '') + (r.state === 'idle' ? ' idle' : '') + '" role="row"' + (changed ? ' onclick="markBoardSeen(\'' + r.mod + '\')" title="點一下標為已看過"' : '') + '>' +
+      return '<div class="board-row' + (changed ? ' changed' : '') + (st[0] === 'late' ? ' late' : '') + (r.state === 'idle' ? ' idle' : '') + '" role="row">' +
         '<span class="board-code" role="cell">' + flap(r.mod, 'bc-' + r.mod) + '</span>' +
-        '<span class="board-name" role="cell"><b>' + (name ? escHtml(name) : '（未命名）') + '</b><small>' + f.currentPct + '%・剩餘可貢獻 +' + fmtNum(r.remain) + '%</small></span>' +
+        '<span class="board-name" role="cell"><b><button type="button" class="board-go" onclick="' + (changed ? 'markBoardSeen(\'' + r.mod + '\');' : '') + 'openInTracker(\'' + r.mod + '\')" aria-label="' + r.mod + (name ? ' ' + escHtml(name) : '') + '：到進度填報">' + (name ? escHtml(name) : '（未命名）') + '</button></b><small>' + f.currentPct + '%・剩餘可貢獻 +' + fmtNum(r.remain) + '%</small></span>' +
         '<span class="board-date" role="cell" title="' + (f.completionDate ? f.completionDate.getFullYear() + '/' + formatDate(f.completionDate) : (f.reason || '')) + '">' + (f.completionDate ? flap(date, 'bd-' + r.mod) : '<span class="board-dim">—</span>') + '</span>' +
         '<span class="board-gate" role="cell"><span class="gate-segs">' + gates.map(function(g, i) {
             return '<i class="' + (i < cur ? 'd' : i === cur && started ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + '"></i>'; }).join('') + '</span>' +
@@ -8234,6 +8285,7 @@ function logTime(ts) { return new Date(String(ts || '').replace(/\//g, '-').repl
 
 // Both sheets are read once in the background for this page; the sheet pages reuse what is loaded
 var weekSheetsLoading = {};
+var weekSheetsFailed = {};   // src → true when the last background read failed, so the panels stop waiting
 function ensureSheetData(src) {
   var st = sheetState[src];
   if (st && st.data && st.loadedAt && Date.now() - st.loadedAt.getTime() < 5 * 60000) return;
@@ -8242,7 +8294,8 @@ function ensureSheetData(src) {
   Promise.all([sheetFetch(src, '&action=read'), sheetFetch(src, '&action=changes&days=' + SHEET_DAYS)]).then(function(res) {
     weekSheetsLoading[src] = false;
     var d = res[0], c = res[1];
-    if (!d || !d.ok) return;
+    if (!d || !d.ok) { weekSheetsFailed[src] = true; renderWeekChanges(); return; }
+    weekSheetsFailed[src] = false;
     st = sheetState[src] || (sheetState[src] = sheetNewState(src));
     st.data = prepareSheetData(d);
     if (st.tab >= st.data.sheets.length) st.tab = 0;
@@ -8250,8 +8303,13 @@ function ensureSheetData(src) {
     st.loadedAt = new Date();
     renderWeekChanges();
     navDotsSoon();
-  }).catch(function(){ weekSheetsLoading[src] = false; });
+  }).catch(function(){ weekSheetsLoading[src] = false; weekSheetsFailed[src] = true; renderWeekChanges(); });
 }
+function weekSheetsRetry() {
+  ['video', 'material'].forEach(function(src){ if (weekSheetsFailed[src]) { weekSheetsFailed[src] = false; ensureSheetData(src); } });
+  renderWeekChanges();
+}
+window.weekSheetsRetry = weekSheetsRetry;
 /* ═══ 側邊欄紅點：有更新或待查看的內容 ═══
    Per browser. Each item stays until you go to it: a sheet edit or 待討論 when you jump to its row,
    a task that became ready when you open its 小節 on 進度填報, KR updates when you open OKR.
@@ -8472,7 +8530,7 @@ function openSheetAt(src, sheetName, cell) {
 
 function wkPanel(title, n, unit, body, emptyText) {
   return '<div class="wk-panel-head"><h4 class="wk-h">' + title + '</h4>' + (n === null ? '' : '<span class="focus-n">' + flap(String(n)) + '<small>' + unit + '</small></span>') + '</div>' +
-    (body ? '<div class="wk-list">' + body + '</div>' : '<p class="focus-empty">' + emptyText + '</p>');
+    (body ? '<div class="wk-list">' + body + '</div>' : emptyText ? '<p class="focus-empty">' + emptyText + '</p>' : '');
 }
 function renderWeekChanges() {
   var range = document.getElementById('wk-range');
@@ -8510,10 +8568,10 @@ function renderWeekChanges() {
 
   // 待討論 and 本週備註 from both sheets
   var dis = document.getElementById('wk-discuss'), notes = document.getElementById('wk-notes');
-  var items = [], noteRows = [], loaded = 0;
+  var items = [], noteRows = [], loaded = 0, failed = [];
   ['video', 'material'].forEach(function(src) {
     var st = sheetState[src];
-    if (!st || !st.data) return;
+    if (!st || !st.data) { if (weekSheetsFailed[src]) failed.push(SHEET_META[src].title); return; }
     loaded++;
     var title = SHEET_META[src].title, d = sheetDiscussItems(st);
     d.open.forEach(function(f) {
@@ -8535,15 +8593,19 @@ function renderWeekChanges() {
       '<span class="wk-item-text">' + escHtml(text) + '</span>' +
       '<span class="wk-item-meta">' + escHtml(meta) + '</span></button>';
   }
-  var waiting = loaded < 2;
-  if (dis) dis.innerHTML = wkPanel('待討論', waiting && !items.length ? null : items.length, '項',
+  // A failed sheet counts as settled: show what did load, and name the one that didn't with a retry
+  var waiting = loaded + failed.length < 2;
+  var failLine = failed.length ? '<p class="wk-fail" role="status">讀不到「' + failed.join('」「') + '」・' +
+    '<button type="button" class="wk-retry" onclick="weekSheetsRetry()">再試一次</button></p>' : '';
+  function emptyText(none) { return waiting ? '讀取試算表中…' : failed.length === 2 ? '' : none; }   // both failed: the retry line says it all
+  if (dis) dis.innerHTML = wkPanel('待討論', (waiting && !items.length) || failed.length === 2 ? null : items.length, '項',
     items.map(function(i){ return item(i.src, i.title, i.sheet, i.cell, i.where, i.col, i.text, i.meta); }).join(''),
-    waiting ? '讀取試算表中…' : '兩份試算表目前沒有待討論的項目。');
-  if (notes) notes.innerHTML = wkPanel('本週新備註', waiting && !noteRows.length ? null : noteRows.length, '筆',
+    emptyText(failed.length ? '讀到的試算表目前沒有待討論的項目。' : '兩份試算表目前沒有待討論的項目。')) + failLine;
+  if (notes) notes.innerHTML = wkPanel('本週新備註', (waiting && !noteRows.length) || failed.length === 2 ? null : noteRows.length, '筆',
     noteRows.slice(0, 40).map(function(r) {
       return item(r.src, r.title, r.x.sheet, r.x.cell, r.x.row || r.x.cell, r.x.column, r.x.to, sheetWho(r.x.by) + '・' + sheetWhen(r.x.at));
     }).join(''),
-    waiting ? '讀取試算表中…' : '本週試算表的備註欄沒有新內容。');
+    emptyText(failed.length ? '讀到的試算表本週備註欄沒有新內容。' : '本週試算表的備註欄沒有新內容。')) + failLine;
 }
 
 /* ── INIT ── */
