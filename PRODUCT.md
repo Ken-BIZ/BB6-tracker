@@ -41,7 +41,7 @@ Not a generic task tracker. Progress is computed from a fixed production pipelin
 
 ## Brand Commitments
 
-- Company identity: yellow `#FFEA41` on near-black, with the BC logo (`BC_logo.png`, `logo-mark.png`, `favicon.png`). This pairing is binding.
+- Company identity: the BC logo (`BC_logo.png`, `logo-mark.png`, `favicon.png`). The board's colours are not tied to a brand colour: the yellow of the default dark and light palettes is one accent among the 配色 palettes, and any palette may set its own accent and flap ink.
 - Each member has a fixed identifying colour used across pages (Ken, Daniel, Ellen).
 
 ## Evidence on Hand

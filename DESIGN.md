@@ -1,6 +1,6 @@
 ---
 name: BB6 課程製作
-description: Internal course-production tracker read as an airport departure board, split-flap yellow on board ink, inside a rounded sidebar-and-panel shell.
+description: Internal course-production tracker read as an airport departure board, split-flap characters on board tiles, inside a rounded sidebar-and-panel shell.
 colors:
   signal-yellow: "#FFEA41"
   accent-ink-light: "#6E5A00"
@@ -178,26 +178,26 @@ components:
 
 **Creative North Star: "The Gate Board"**
 
-BB6 reads as an airport departure board. Modules are departures, ranked by forecast completion; Gates 1 to 5 are the boarding sequence; codes, dates and figures are set as yellow split-flap characters on dark tiles, so the numbers that answer the KR question look like they were posted by the board itself. Late departures show their date in alert orange; a row whose gate or status changed since this browser last looked stays lit until someone clicks it. The bottleneck tasks are printed as boarding passes, stub and details either side of a perforation.
+BB6 reads as an airport departure board. Modules are departures, ranked by forecast completion; Gates 1 to 5 are the boarding sequence; codes, dates and figures are set as split-flap characters on tiles (yellow on graphite in the default dark palette), so the numbers that answer the KR question look like they were posted by the board itself. Late departures show their date in alert orange; a row whose gate or status changed since this browser last looked stays lit until someone clicks it. The bottleneck tasks are printed as boarding passes, stub and details either side of a perforation.
 
-The world sits inside the shell the team already knows and kept on purpose: an 80px icon rail that opens on hover into a 248px see-through drawer, and one inset rounded panel holding rounded cards. The board world replaced the previous yellow-tile world; the solid yellow colour tiles, their decorative circles and the greeting banner are gone. Yellow is now carried by characters and one header rule, not by large fills.
+The world sits inside the shell the team already knows and kept on purpose: an 80px icon rail that opens on hover into a 248px see-through drawer, and one inset rounded panel holding rounded cards. The board world replaced the previous yellow-tile world; the solid colour tiles and their decorative circles are gone. The accent is carried by characters and one header rule, not by large fills. The greeting banner stays as a card-coloured strip, and a palette may lay its illustration in it (see Palettes).
 
 Two themes ship as equals. Dark is the night board: board ink ground, slate panel and cards, yellow flap characters on graphite tiles. Light is the daytime board: pale grey ground, near-white panel, white cards, ink characters on light grey tiles, and a darker gold for yellow-family text. Density is moderate and projector-legible.
 
 **Key Characteristics:**
 - Sidebar (248px, 80px rail collapsed) + one inset rounded panel (24px).
 - Split-flap mono characters for codes, dates and figures; system sans for Chinese.
-- Yellow as characters and as the board's header rule; orange only for late and changed.
+- The palette accent as characters and as the board's header rule; orange only for late and changed.
 - Ruled board rows inside cards; boarding passes with a dashed perforation and notches.
 - Hover answers with lift (cards, passes) or a 3px nudge (rows, nav), 160 to 200ms.
 - Flaps flip once, two frames, only when their value changes.
 
 ## Colors
 
-Board ink and slate at night, pale daylight greys by day; yellow speaks through characters, orange is the alarm, and member and gate hues are fixed identities.
+Board ink and slate at night, pale daylight greys by day; the accent speaks through characters, orange is the alarm, and member and gate hues are fixed identities. Yellow is the default dark and light palettes' accent, not a brand constraint: each 配色 palette sets its own accent and flap ink.
 
 ### Primary
-- **Flap Yellow** (`signal-yellow`): flap characters in dark, the 2px board-header rule, the brand name and active nav icon in dark, the current-gate segment, chart actual-progress series, focus rings, selection. Anything filled with it carries black ink (`sign-black`).
+- **Flap Yellow** (`signal-yellow`, the default palettes' accent): flap characters in dark, the 2px board-header rule, the brand name and active nav icon in dark, the current-gate segment, chart actual-progress series, focus rings, selection. Anything filled with it carries black ink (`sign-black`).
 - **Daylight Gold Ink** (`accent-ink-light`): yellow-family text and the board-header rule in light theme, where #FFEA41 vanishes on white.
 - **Chart Gold** (`chart-accent-light`): light-theme chart series and current-gate segment; progress fills on pale tracks.
 
@@ -221,11 +221,11 @@ Board ink and slate at night, pale daylight greys by day; yellow speaks through 
 - **Gates 1 to 5** (`gate-1` … `gate-5`): a 45% tinted full border on gate and flow cards, with lighter text inks in dark (#E0B43A, #74A3DC, #A78BFA, #2FC0A8, #F07AAE) and darker in light (#8a6a00, #2f5f9e, #6d28d9, #0b7a68, #be185d). On the board, gate progress is the neutral segment strip, not gate hues.
 
 ### Named Rules
-**The Characters-Not-Fills Rule.** Yellow appears as flap characters, one 2px rule over the board's column heads, the current-gate segment, chart series and small active marks. It is never a large surface fill behind content.
+**The Characters-Not-Fills Rule.** The palette accent appears as flap characters, one 2px rule over the board's column heads, the current-gate segment, chart series and small active marks. It is never a large surface fill behind content.
 
 **The Alarm Rule.** Alert orange means late or changed and nothing else. If a row is neither, it carries no orange.
 
-**The Two-Ink Rule.** Every hue used as text has a dark-theme ink and a light-theme ink. Never set #FFEA41, a member or a gate base colour as text on the light panel.
+**The Two-Ink Rule.** Every hue used as text has a dark-theme ink and a light-theme ink. Never set a light-on-dark accent (such as #FFEA41), a member or a gate base colour as text on a light panel.
 
 **The Fixed Identity Rule.** Member and gate colours mean one person or one gate everywhere; never reuse them as decoration or status.
 
@@ -384,15 +384,15 @@ Quiet: transparent, 15% foreground border, 10px radius, 14px / 700; hover streng
 Fully round, 13 to 14px / 700: status chips on a 14% wash of their state colour; member chips on a 20% wash with the member ink (off the board).
 
 ### Focus
-2px yellow outline, 2px offset (inset −2px inside nav pills).
+2px accent outline, 2px offset (inset −2px inside nav pills).
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** render board values (codes, dates, KR figures) through `flap()` in Martian Mono at 75% width with tabular figures.
-- **Do** use the theme's accent ink for yellow-family text: #FFEA41 in dark, #6E5A00 in light.
+- **Do** use the palette's accent ink (`--accent-ink`) for accent-coloured text, e.g. #FFEA41 in dark, #6E5A00 in light.
 - **Do** keep alert orange for late and changed only, and keep a changed row lit until it is clicked.
-- **Do** put black ink (#111214) on any yellow fill.
+- **Do** put the palette's `--on-accent` ink on any accent fill.
 - **Do** keep owner chips on the board, the bottleneck line and the boarding passes neutral, with a 7px identity dot; full member colour returns on the tracker, flow and login.
 - **Do** carry gate or member identity as a full 45% tinted 1px border or a 20% wash chip.
 - **Do** keep motion to 160 to 200ms transitions with `cubic-bezier(.2,.7,.2,1)`: lift `translateY(-3px)` for cards and passes, nudge `translateX(3px)` for board rows, flap flips only on value change. The sidebar is the deliberate exception and takes its timing from the Motion tokens. Drop all of it under reduced motion.
@@ -400,9 +400,9 @@ Fully round, 13 to 14px / 700: status chips on a 14% wash of their state colour;
 - **Do** re-colour charts from theme tokens when the theme changes.
 
 ### Don't:
-- **Don't** bring back solid yellow colour tiles, their decorative circles, or the yellow-washed greeting banner.
+- **Don't** bring back solid accent-colour tiles, their decorative circles, or an accent-washed greeting banner.
 - **Don't** bring back the top tab bar; navigation lives in the sidebar.
-- **Don't** set #FFEA41, member or gate base colours as text on the light panel.
+- **Don't** set a light-on-dark accent, member or gate base colours as text on a light panel.
 - **Don't** use alert orange for decoration, emphasis or the top bottleneck; the top pass is marked in accent ink.
 - **Don't** mark gate or member identity with a coloured bar on one edge of a card.
 - **Don't** add resting shadows in dark theme; shadow arrives only with a hover lift.
