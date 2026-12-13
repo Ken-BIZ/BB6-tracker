@@ -414,7 +414,8 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 .task-row { padding: 14px 20px; border-bottom: 1px solid rgba(var(--fg-rgb),0.04); transition: background 0.15s; }
 .task-row:last-child { border-bottom: none; }
 .task-row:hover { background: rgba(var(--fg-rgb),0.025); }
-.task-row.blocked { opacity: 0.45; }
+.task-row.blocked { opacity: 0.72; }
+.task-row.blocked .score-btn[disabled][aria-pressed="false"] { color: rgba(var(--fg-rgb),0.62); }
 .task-row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .task-id-badge { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 2px; flex-shrink: 0; }
 .task-row-name { font-size: 14px; font-weight: 600; flex: 1; line-height: 1.3; }
@@ -779,7 +780,7 @@ footer { padding: 28px 48px; border-top: 2px solid var(--yellow); display: flex;
 .forecast-detail { font-size: 13px; color: rgba(var(--fg-rgb),0.5); margin-top: 4px; }
 .forecast-bar-wrap { margin-top: 10px; height: 4px; background: rgba(var(--fg-rgb),0.07); border-radius: 2px; overflow: hidden; }
 .forecast-bar { height: 100%; background: var(--yellow); border-radius: 2px; transition: width 0.5s; }
-.chart-empty { display: flex; align-items: center; justify-content: center; height: 200px; font-size: 13px; color: rgba(var(--fg-rgb),0.5); }
+.chart-empty { display: flex; align-items: center; justify-content: center; height: 200px; font-size: 14px; color: rgba(var(--fg-rgb),0.72); }
 .trend-select-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
 .trend-controls { display: flex; align-items: center; gap: 10px; }
 .trend-tabs { display: flex; background: rgba(var(--fg-rgb),0.04); border: 1px solid rgba(var(--fg-rgb),0.08); border-radius: 6px; padding: 3px; gap: 2px; }
@@ -828,6 +829,8 @@ footer { padding: 28px 48px; border-top: 2px solid var(--yellow); display: flex;
 .kr-verdict.ok .kr-verdict-main { color: var(--good); }
 .kr-verdict.behind .kr-verdict-main { color: var(--warn); }
 .kr-verdict.done .kr-verdict-main { color: var(--accent-ink); }
+.kr-verdict.unset .kr-verdict-main { color: var(--text); }
+.kr-unset-go { margin-top: 14px; }
 .kr-verdict-sub b { color: var(--text); }
 .weekly-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 32px; }
 #page-weekly .weekly-head .section-title { margin-bottom: 0; text-wrap: balance; }
@@ -1400,7 +1403,6 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar.open, .sidebar .sb-label, .sidebar .sb-ext, .sidebar.open .sb-label, .sidebar.open .sb-ext { transition: none; translate: none; }
 }
-}
 
 .panel { min-width: 0; margin: 16px 16px 16px 0; background: var(--panel); border-radius: var(--r-panel); overflow: clip; }
 .panel-top { align-items: center; justify-content: flex-end; gap: 10px; padding: 20px 40px 0; }
@@ -1720,7 +1722,7 @@ html[data-theme="light"] .member-card.daniel .member-name { color: var(--ink-gre
 #page-weekly .owner-chip.chip-ellen::before { background: var(--ellen); }
 #page-weekly .owner-chip.chip-ai::before { background: #14B8A6; }
 :root[data-theme="light"] { --ink-orange: #9a3412; --ink-green: #166534; --ink-teal: #115e59; --ink-blue: #1e40af; }
-html[data-theme="light"] .bn-top-tag { color: #9a3412; }
+html[data-theme="light"] .bn-top-tag { color: var(--ink-orange); }
 /* Not-started rows dim by colour, not opacity, so their text stays readable */
 .board-row.idle { opacity: 1; }
 .board-row.idle .flap i { color: var(--grey-dark); }
@@ -1771,7 +1773,7 @@ button.board-new { font-family: inherit; border: 0; cursor: pointer; line-height
 button.board-new:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .board-row.late .board-date .flap i, .board-status.late { color: var(--alert-text); }
 .board-row.idle .flap i, .board-idle-codes .flap i { color: rgba(var(--fg-rgb),0.72); }
-html[data-theme="light"] .kr-tile-chip.ok { color: #166534; }
+html[data-theme="light"] .kr-tile-chip.ok { color: var(--ink-green); }
 .kr-key.calm { border-top: 2px dotted var(--grey-dark); }
 @media (min-width: 1600px) { .scen-row { max-width: none; } }
 @media (max-width: 900px) {
@@ -1802,6 +1804,9 @@ html[data-theme="light"] .kr-tile-chip.ok { color: #166534; }
 .reporter-module-bar .section-picker { margin: 0; }
 .reporter-module-bar .tracker-csv { margin-left: auto; padding: 7px 14px; border-radius: var(--r-control); }
 .reporter-module-bar .sync-status { order: 0; }
+.sync-retry { padding: 3px 10px; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.2); border-radius: var(--r-chip); cursor: pointer; }
+.sync-retry:hover { border-color: rgba(var(--fg-rgb),0.45); }
+.sync-retry:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* Board names may take two lines before truncating on narrower panels */
 @media (max-width: 1400px) {
   .board-name b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
@@ -1831,10 +1836,10 @@ html[data-theme="light"] .kr-tile-chip.ok { color: #166534; }
 .score-btn[disabled] { cursor: default; }
 .score-btn[disabled][aria-pressed="false"] { opacity: 0.45; }
 .reporter-lock-badge[hidden] { display: none; }
-/* 整體專案進度: not-started modules dim like the board's idle rows; bars are ink, yellow stays on characters */
+/* 整體專案進度: not-started modules dim to the palette grey (kept ≥4.5:1) like the board's idle rows; bars are ink, the accent stays on characters */
 .ov-module-total-fill { background: rgba(var(--fg-rgb),0.7); }
 .ov-module-sub { min-width: 8em; font-variant-numeric: tabular-nums; }
-.ov-module-card.idle .ov-module-pct, .ov-module-card.idle .ov-module-name .flap i { color: rgba(var(--fg-rgb),0.55); }
+.ov-module-card.idle .ov-module-pct, .ov-module-card.idle .ov-module-name .flap i { color: var(--grey-dark); }
 .ov-module-card.idle .ov-module-name .flap i { background: rgba(var(--fg-rgb),0.05); }
 /* OKR figures are posted values: board flaps */
 .okr-score-val .flap { font-size: 40px; }
@@ -2162,7 +2167,7 @@ td.sc.editing { min-width: 320px; padding: 8px; background: var(--raised-2); }
   .chg-cols { padding-left: 0; }
 }
 /* ═══ 配色 palettes: each palette is the thing it is named after, in colour and in a public-domain illustration (assets/palettes, see CREDITS.md) laid in the greeting banner and, for some, on the page
-   ground (fixed to the viewport, so it shows between and around the cards; cards stay solid for the data).
+   ground (fixed to the viewport; it shows only in the frame around the opaque panel, never under the data).
    Shapes, type and motion are the Gate Board's for every palette. A palette's fills and figures stay out of
    the alert band, and its sidebar is the deepest note of the name. ═══ */
 body { background-color: var(--frame, var(--bg)); background-image: var(--texture, none); background-size: var(--texture-size, auto);
@@ -2176,7 +2181,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #3B2A1E; --fg-rgb: 59,42,30; --grey-dark: #6B5644; --sunken: rgba(59,42,30,0.04); --lift: 0 12px 28px rgba(59,42,30,0.12);
   --yellow: #4A2E1F; --on-accent: #FFF5E8; --accent-ink: #8A5226; --chart-accent: #B9773F; --chart-accent-2: #4A2E1F;
   --flap-bg: #EBDCC7; --flap-tile: #EBDCC7; --flap-ink: #4A2E1F;
-  --cheer-art: url("assets/palettes/milktea-teacup.svg"); --cheer-art-size: auto 86%; --cheer-art-pos: right 72px center;
+  --cheer-art: url("assets/palettes/milktea-glass.svg"); --cheer-art-size: auto 94%; --cheer-art-pos: right 72px center;
 }
 :root[data-palette="milktea"] .sidebar {
   --bg: #4A2E1F; --panel: #4A2E1F; --card: #5C3B29; --text: #F6E9D7; --fg-rgb: 246,233,215;
@@ -2189,7 +2194,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #F5EADF; --fg-rgb: 245,234,223; --grey-dark: #BBA58F;
   --yellow: #F3E2C4; --on-accent: #2A190E; --accent-ink: #EBD3B0; --chart-accent: #D8B08A; --chart-accent-2: #9CC9B4;
   --flap-bg: #3C2A1E; --flap-tile: #3C2A1E; --flap-ink: #F3E2C4;
-  --cheer-art: url("assets/palettes/cocoa-bar.svg"); --cheer-art-size: auto 118%; --cheer-art-pos: right 64px top 22px;
+  --cheer-art: url("assets/palettes/cocoa-chocolate.svg"); --cheer-art-size: auto 84%; --cheer-art-pos: right 64px center;
 }
 :root[data-palette="cocoa"] .sidebar {
   --bg: #140C08; --panel: #140C08; --card: #24170F; --text: #F3E6DA; --fg-rgb: 243,230,218;
@@ -2202,7 +2207,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #1F2B1B; --fg-rgb: 31,43,27; --grey-dark: #536140; --sunken: rgba(31,43,27,0.04); --lift: 0 12px 28px rgba(31,43,27,0.12);
   --yellow: #4F7A28; --on-accent: #FFFFFF; --accent-ink: #3F6B1D; --chart-accent: #7FA845; --chart-accent-2: #B58A2A;
   --flap-bg: #DDE8C5; --flap-tile: #DDE8C5; --flap-ink: #355E17;
-  --cheer-art: url("assets/palettes/matcha-bowl.svg"); --cheer-art-size: auto 92%; --cheer-art-pos: right 72px center;
+  --cheer-art: url("assets/palettes/matcha-cup.svg"); --cheer-art-size: auto 76%; --cheer-art-pos: right 72px center;
 }
 :root[data-palette="matcha"] .sidebar {
   --bg: #22341B; --panel: #22341B; --card: #2E4425; --text: #EEF4E2; --fg-rgb: 238,244,226;
@@ -2215,9 +2220,9 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #E8F0E6; --fg-rgb: 232,240,230; --grey-dark: #A0B7A3;
   --yellow: #E9D98A; --on-accent: #232005; --accent-ink: #B9DA8F; --chart-accent: #8FBF6A; --chart-accent-2: #E9D98A;
   --flap-bg: #22392A; --flap-tile: #22392A; --flap-ink: #CFE6A0;
-  --texture: url("assets/palettes/forest-trees.svg"), linear-gradient(112deg, transparent 8%, rgba(233,217,138,0.07) 8%, rgba(233,217,138,0.07) 13%, transparent 13%, transparent 19%, rgba(233,217,138,0.05) 19%, rgba(233,217,138,0.05) 22%, transparent 22%), radial-gradient(900px 500px at 12% -5%, rgba(233,217,138,0.10), transparent 60%);
-  --texture-size: 420px auto, 100% 100%, 100% 100%; --texture-repeat: repeat-x, no-repeat, no-repeat; --texture-pos: 0 101%, 0 0, 0 0;
-  --cheer-art: url("assets/palettes/forest-trees-banner.svg"); --cheer-art-size: auto 104%; --cheer-art-pos: right 56px bottom -6px;
+  --texture: linear-gradient(112deg, transparent 8%, rgba(233,217,138,0.07) 8%, rgba(233,217,138,0.07) 13%, transparent 13%, transparent 19%, rgba(233,217,138,0.05) 19%, rgba(233,217,138,0.05) 22%, transparent 22%), radial-gradient(900px 500px at 12% -5%, rgba(233,217,138,0.10), transparent 60%);
+  --texture-size: 100% 100%, 100% 100%; --texture-repeat: no-repeat, no-repeat; --texture-pos: 0 0, 0 0;
+  --cheer-art: url("assets/palettes/forest-trees.svg"); --cheer-art-size: auto 104%; --cheer-art-pos: right 56px bottom -6px;
 }
 :root[data-palette="forest"] .sidebar {
   --bg: #2A1F14; --panel: #2A1F14; --card: #3A2C1D; --text: #F3EADB; --fg-rgb: 243,234,219;
@@ -2230,7 +2235,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #2A2440; --fg-rgb: 42,36,64; --grey-dark: #5F5880; --sunken: rgba(42,36,64,0.04); --lift: 0 12px 28px rgba(42,36,64,0.12);
   --yellow: #5E5486; --on-accent: #FFFFFF; --accent-ink: #5A43A8; --chart-accent: #8E7AD6; --chart-accent-2: #7E9C6A;
   --flap-bg: #E6DFF6; --flap-tile: #E6DFF6; --flap-ink: #4B3699;
-  --cheer-art: url("assets/palettes/lavender-sprigs.svg"); --cheer-art-size: auto 125%; --cheer-art-pos: right 64px top 0;
+  --cheer-art: url("assets/palettes/lavender-sprigs.svg"); --cheer-art-size: auto 118%; --cheer-art-pos: right 64px bottom -2px;
 }
 :root[data-palette="lavender"] .sidebar {
   --bg: #3A2F5C; --panel: #3A2F5C; --card: #4A3E70; --text: #F1EDFB; --fg-rgb: 241,237,251;
@@ -2245,7 +2250,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --flap-bg: #2E2650; --flap-tile: #2E2650; --flap-ink: #F3DFA8;
   --texture: linear-gradient(to top, rgba(236,140,178,0.20), rgba(169,148,238,0.10) 22%, transparent 45%);
   --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
-  --cheer-art: url("assets/palettes/dusk-moon.svg"); --cheer-art-size: auto 150%; --cheer-art-pos: right 40px center;
+  --cheer-art: url("assets/palettes/dusk-moon.svg"); --cheer-art-size: auto 128%; --cheer-art-pos: right 76px center;
 }
 :root[data-palette="dusk"] .sidebar {
   --bg: #0E0B1F; --panel: #0E0B1F; --card: #1E1838; --text: #EDE8F8; --fg-rgb: 237,232,248;
@@ -2260,7 +2265,7 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --flap-bg: #DEE6EF; --flap-tile: #DEE6EF; --flap-ink: #2F4A6B;
   --texture: linear-gradient(to top, rgba(255,255,255,0.75), rgba(255,255,255,0.25) 30%, transparent 55%);
   --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
-  --cheer-art: url("assets/palettes/mist-mountain.svg"); --cheer-art-size: auto 120%; --cheer-art-pos: right 24px bottom -10px;
+  --cheer-art: url("assets/palettes/mist-mountain.svg"); --cheer-art-size: auto 96%; --cheer-art-pos: right 72px bottom 0;
 }
 :root[data-palette="mist"] .sidebar {
   --bg: #C2CFDD; --panel: #C2CFDD; --card: #DCE5EE; --text: #1E2E44; --fg-rgb: 30,46,68;
@@ -2273,8 +2278,8 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
   --text: #E6F0F6; --fg-rgb: 230,240,246; --grey-dark: #9DB3C7;
   --yellow: #F4D35E; --on-accent: #2A2205; --accent-ink: #7FDCD4; --chart-accent: #5CC8C0; --chart-accent-2: #F4D35E;
   --flap-bg: #0E2438; --flap-tile: #0E2438; --flap-ink: #8FE3D9;
-  --texture: url("assets/palettes/ocean-fish.svg"), radial-gradient(1200px 520px at 50% -10%, rgba(92,200,192,0.14), transparent 65%);
-  --texture-size: clamp(240px, 22vw, 360px) auto, 100% 100%; --texture-repeat: no-repeat, no-repeat; --texture-pos: right 4vw bottom 4vh, 0 0;
+  --texture: radial-gradient(1200px 520px at 50% -10%, rgba(92,200,192,0.14), transparent 65%);
+  --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
   --cheer-art: url("assets/palettes/ocean-whale.svg"); --cheer-art-size: auto 72%; --cheer-art-pos: right 64px center;
 }
 :root[data-palette="ocean"] .sidebar {
@@ -2358,7 +2363,9 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
 .cheer { position: relative; display: flex; align-items: center; gap: 22px; margin: 0 0 24px; padding: 12px 52px 12px 14px;
   background: var(--cheer-art, none) var(--cheer-art-pos, right center) / var(--cheer-art-size, auto 100%) no-repeat, var(--card); border: 1px solid rgba(var(--fg-rgb),0.08); border-radius: var(--r-pass); }
 /* a palette lays its illustration in the banner's empty right side; below 1200px the words need that room, so it goes */
-@media (max-width: 1200px) { .cheer { background: var(--card); } }
+/* a palette's own illustration replaces the generic spot drawing on the left, so the banner speaks in one style */
+:root[data-palette]:not([data-palette="dark"]):not([data-palette="light"]) .cheer-art { display: none; }
+@media (max-width: 1200px) { .cheer { background: var(--card); } :root[data-palette]:not([data-palette="dark"]):not([data-palette="light"]) .cheer-art { display: block; } }
 .cheer-art { flex-shrink: 0; width: 156px; }
 .cheer-art svg { display: block; width: 100%; height: auto; }
 .cheer-text { min-width: 0; }
@@ -2370,6 +2377,9 @@ body { background-color: var(--frame, var(--bg)); background-image: var(--textur
 .cheer-btn:focus-visible, .cheer-x:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .cheer-x { position: absolute; top: 10px; right: 10px; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--grey-dark); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
 .cheer-x:hover { color: var(--text); background: rgba(var(--fg-rgb),0.07); }
+.cheer-open { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 16px; padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--grey-dark); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.14); border-radius: var(--r-chip); cursor: pointer; }
+.cheer-open:hover { color: var(--text); border-color: rgba(var(--fg-rgb),0.35); }
+.cheer-open:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 @media (max-width: 640px) {
   .cheer { gap: 12px; padding: 10px 44px 12px 10px; }
   .cheer-art { width: 96px; }
@@ -2445,12 +2455,12 @@ body.modal-open { overflow: hidden; }
 .sidebar .sb-item[hidden] { display: none; }
 /* 有更新／待查看：icon gets a red dot; hovering or focusing the item lists what is new */
 .sb-ico-box { position: relative; display: inline-flex; flex-shrink: 0; }
-.sb-dot { position: absolute; top: -3px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
+.sb-dot { position: absolute; top: -3px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--alert); box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
 .sb-dot[hidden] { display: none; }
 .nav-hint { position: fixed; inset: auto; margin: 0; z-index: 1000; width: max-content; max-width: min(340px, calc(100vw - 24px)); padding: 12px 14px; color: var(--text); background: var(--raised); border: 1px solid rgba(var(--fg-rgb),0.12); border-radius: var(--r-pill); box-shadow: 0 12px 32px rgba(0,0,0,0.22); font-size: 14px; line-height: 1.5; }
 .nav-hint:not(:popover-open):not(.open) { display: none; }
 .nav-hint-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; }
-.nav-hint-head::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; flex-shrink: 0; }
+.nav-hint-head::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--alert); flex-shrink: 0; }
 .nav-hint ul { margin: 0 -6px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .nav-hint-go { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; width: 100%; padding: 4px 6px; font: inherit; text-align: left; color: rgba(var(--fg-rgb),0.8); background: none; border: 0; border-radius: 8px; cursor: pointer; }
 .nav-hint-go:hover, .nav-hint-go:focus-visible { color: var(--text); background: rgba(var(--fg-rgb),0.07); }
@@ -2515,16 +2525,21 @@ body.modal-open { overflow: hidden; }
 .section-select:hover { border-color: rgba(var(--fg-rgb),0.35); }
 @media (prefers-reduced-motion: reduce) { .kr-stuck-link::after, .board-advice-btn::after, .chg-head::after, .flag-main::after { transition: none; } }
 /* ═══ 本週變動 ═══ */
-.wk-card .board-title-row { align-items: baseline; }
+.wk-card .board-title-row { align-items: baseline; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
+.wk-card .board-title-row h3 { white-space: nowrap; }
 .wk-range { font-size: 14px; color: var(--grey-dark); font-variant-numeric: tabular-nums; }
 .wk-h { margin: 0; font-size: 16px; font-weight: 700; }
-.wk-stuck { margin-top: 14px; padding: 18px 20px; background: var(--sunken); border: 1px solid rgba(var(--fg-rgb),0.07); border-radius: var(--r-inner); }
+.wk-stuck { margin-top: 14px; padding: 18px 0 4px; border-top: 1px solid rgba(var(--fg-rgb),0.08); }
 .wk-stuck > .wk-h { margin-bottom: 10px; }
 .wk-stuck .kr-others:empty, .wk-stuck .kr-stuck:empty { display: none; }
 .wk-stuck .kr-stuck { margin: 4px 0 6px; }
 .wk-stuck #bottleneck { margin-top: 14px; }
-.wk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-.wk-panel { display: flex; flex-direction: column; min-width: 0; height: 380px; padding: 16px 18px; background: var(--sunken); border: 1px solid rgba(var(--fg-rgb),0.07); border-radius: var(--r-inner); }
+.wk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 14px; border-top: 1px solid rgba(var(--fg-rgb),0.08); }
+/* The three columns and the stuck list are sections of one card, split by hairlines rather than boxed again */
+.wk-panel { display: flex; flex-direction: column; min-width: 0; height: 380px; padding: 18px 20px 4px; }
+.wk-panel:first-child { padding-left: 0; }
+.wk-panel:last-child { padding-right: 0; }
+.wk-panel + .wk-panel { border-left: 1px solid rgba(var(--fg-rgb),0.08); }
 .wk-panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .wk-panel-head .focus-n .flap { font-size: 20px; }
 .wk-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; border-top: 1px solid rgba(var(--fg-rgb),0.08); }
@@ -2544,10 +2559,10 @@ body.modal-open { overflow: hidden; }
 .wk-item-where .chg-col { font-size: 12px; }
 .wk-item-text { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .wk-item-meta { font-size: 12px; color: var(--grey-dark); }
-@media (max-width: 1100px) { .wk-grid { grid-template-columns: minmax(0, 1fr); } .wk-panel { height: auto; max-height: 420px; } }
+@media (max-width: 1100px) { .wk-grid { grid-template-columns: minmax(0, 1fr); } .wk-panel { height: auto; max-height: 420px; padding-left: 0; padding-right: 0; } .wk-panel + .wk-panel { border-left: 0; border-top: 1px solid rgba(var(--fg-rgb),0.08); } }
 /* KR speed line above the chart (was three tiles) */
 .kr-pace { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 6px 0 14px; }
-.kr-pace span { display: grid; grid-template-columns: auto; gap: 1px; }
+.kr-pace > span { display: grid; grid-template-columns: auto; gap: 1px; }
 .kr-pace small { font-size: 12px; color: var(--grey-dark); }
 .kr-pace b { font-family: var(--mono); font-stretch: 75%; font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
 .kr-pace em { font-style: normal; font-size: 12px; color: var(--grey-dark); }
@@ -3440,6 +3455,7 @@ function getActiveTasks(sec, mod) {
 ═══════════════════════════════════════════════════════════ */
 function applyScoreRows(mod, rows) {
   let changed = false;
+  if (!Array.isArray(rows)) return changed;  // a failed read returns null; keep what is on screen
   rows.forEach(function(row) {
     const sec = row.section;
     if (!allScores[mod][sec]) allScores[mod][sec] = {};
@@ -3472,7 +3488,7 @@ function subscribeModule(mod) {
   moduleListeners[mod] = true;
   db.from('scores').select('section, task_id, score').eq('module', mod)
     .then(function(res) {
-      if (res.error) { setSyncStatus('error', '連線失敗：' + res.error.message); return; }
+      if (res.error) { setSyncStatus('error', '讀不到這個模組的進度，請重新整理', res.error.message); return; }
       moduleLoaded[mod] = true;
       applyScoreRows(mod, res.data);
       if (boardDataReady()) { renderForecastCards(); renderBottleneck(); }
@@ -3489,7 +3505,8 @@ function subscribeModule(mod) {
       updateLastSynced('ov-last-synced');
     })
     .subscribe(function(status, err) {
-      if (err) setSyncStatus('error', '連線失敗：' + err.message);
+      // Saving goes through its own request, so a dropped live channel only stops other people's updates arriving
+      if (err) setSyncStatus('error', '即時同步中斷・你的填報仍會儲存', err.message);
     });
 }
 
@@ -3512,12 +3529,20 @@ function writeScore(mod, sec, taskId, score, memberName) {
 /* ═══════════════════════════════════════════════════════════
    SYNC UI
 ═══════════════════════════════════════════════════════════ */
-function setSyncStatus(state, text) {
+// detail is the technical reason, kept out of the label and shown on hover; an error offers a reload to reconnect
+function setSyncStatus(state, text, detail) {
   const dot   = document.getElementById('sync-dot');
   const label = document.getElementById('sync-text');
+  const box   = document.getElementById('sync-status');
   if (!dot) return;
   dot.className = 'sync-dot ' + state;
   if (label) label.textContent = text;
+  if (box) {
+    if (detail) box.title = '技術細節：' + detail; else box.removeAttribute('title');
+    var retry = document.getElementById('sync-retry');
+    if (state === 'error' && !retry) box.insertAdjacentHTML('beforeend', '<button type="button" class="sync-retry" id="sync-retry" onclick="location.reload()">重新整理</button>');
+    if (state !== 'error' && retry) retry.remove();
+  }
 }
 function updateLastSynced(elId) {
   const now = new Date();
@@ -5019,20 +5044,20 @@ function resetBaseline() {
 /* ── 外觀：淺色／深色、側邊欄收合（每台瀏覽器各自記住） ── */
 function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-// 配色: name, base (light or dark), and the picker swatch: frame, card, accent fill, accent text
+// 配色: name, base (light or dark), the picker swatch (frame, card, accent fill, accent text) and the palette's illustration, shown on the swatch's card
 var PALETTES = [
   { id: 'dark',     name: '深色',   base: 'dark',  sw: ['#0B0D10', '#191C22', '#FFEA41', '#FFEA41'] },
   { id: 'light',    name: '淺色',   base: 'light', sw: ['#E6E8EB', '#FFFFFF', '#FFEA41', '#6E5A00'] },
-  { id: 'milktea',  name: '奶茶',   base: 'light', sw: ['#4A2E1F', '#F8F0E5', '#B9773F', '#8A5226'] },
-  { id: 'lavender', name: '薰衣草', base: 'light', sw: ['#3A2F5C', '#F5F2FC', '#8E7AD6', '#5A43A8'] },
-  { id: 'matcha',   name: '抹茶',   base: 'light', sw: ['#22341B', '#EEF4E2', '#7FA845', '#3F6B1D'] },
-  { id: 'mist',     name: '霧藍',   base: 'light', sw: ['#C2CFDD', '#F2F5F9', '#4A5D72', '#2F5F8F'] },
-  { id: 'sakura',   name: '櫻花',   base: 'light', sw: ['#F1C0CF', '#FDF5F8', '#F49DB7', '#A8335A'] },
-  { id: 'dusk',     name: '夜紫',   base: 'dark',  sw: ['#0E0B1F', '#1C1933', '#F0CF86', '#C9BBFF'] },
-  { id: 'cocoa',    name: '可可',   base: 'dark',  sw: ['#140C08', '#281B13', '#F3E2C4', '#9CC9B4'] },
-  { id: 'ocean',    name: '深海',   base: 'dark',  sw: ['#030B15', '#10223A', '#F4D35E', '#7FDCD4'] },
-  { id: 'forest',   name: '森林',   base: 'dark',  sw: ['#2A1F14', '#16291C', '#E9D98A', '#B9DA8F'] },
-  { id: 'wine',     name: '酒紅',   base: 'dark',  sw: ['#12050B', '#28101A', '#E8CF96', '#D9A0B4'] }
+  { id: 'milktea',  name: '奶茶',   base: 'light', sw: ['#4A2E1F', '#F8F0E5', '#B9773F', '#8A5226'], art: 'milktea-glass.svg' },
+  { id: 'lavender', name: '薰衣草', base: 'light', sw: ['#3A2F5C', '#F5F2FC', '#8E7AD6', '#5A43A8'], art: 'lavender-sprigs.svg' },
+  { id: 'matcha',   name: '抹茶',   base: 'light', sw: ['#22341B', '#EEF4E2', '#7FA845', '#3F6B1D'], art: 'matcha-cup.svg' },
+  { id: 'mist',     name: '霧藍',   base: 'light', sw: ['#C2CFDD', '#F2F5F9', '#4A5D72', '#2F5F8F'], art: 'mist-mountain.svg' },
+  { id: 'sakura',   name: '櫻花',   base: 'light', sw: ['#F1C0CF', '#FDF5F8', '#F49DB7', '#A8335A'], art: 'sakura-branch.svg' },
+  { id: 'dusk',     name: '夜紫',   base: 'dark',  sw: ['#0E0B1F', '#1C1933', '#F0CF86', '#C9BBFF'], art: 'dusk-moon.svg' },
+  { id: 'cocoa',    name: '可可',   base: 'dark',  sw: ['#140C08', '#281B13', '#F3E2C4', '#9CC9B4'], art: 'cocoa-chocolate.svg' },
+  { id: 'ocean',    name: '深海',   base: 'dark',  sw: ['#030B15', '#10223A', '#F4D35E', '#7FDCD4'], art: 'ocean-whale.svg' },
+  { id: 'forest',   name: '森林',   base: 'dark',  sw: ['#2A1F14', '#16291C', '#E9D98A', '#B9DA8F'], art: 'forest-trees.svg' },
+  { id: 'wine',     name: '酒紅',   base: 'dark',  sw: ['#12050B', '#28101A', '#E8CF96', '#D9A0B4'], art: 'wine-damask-banner.svg' }
 ];
 function currentPalette() {
   var id = document.documentElement.getAttribute('data-palette');
@@ -5074,7 +5099,7 @@ function togglePalettePicker() {
     return '<div class="palette-group"><div class="palette-group-title">' + title + '</div><div class="palette-grid">' +
       PALETTES.filter(function(p){ return p.base === base; }).map(function(p) {
         return '<button type="button" class="palette-opt" role="radio" data-id="' + p.id + '" aria-checked="' + (p.id === cur.id) + '">' +
-          '<span class="palette-sw" aria-hidden="true" style="background:' + p.sw[0] + '"><i style="background:' + p.sw[1] + '"><em style="background:' + p.sw[3] + '"></em></i><b style="background:' + p.sw[2] + '"></b></span>' +
+          '<span class="palette-sw" aria-hidden="true" style="background:' + p.sw[0] + '"><i style="background:' + (p.art ? 'url(assets/palettes/' + p.art + ') right 3px center / auto 90% no-repeat, ' : '') + p.sw[1] + '"><em style="background:' + p.sw[3] + '"></em></i><b style="background:' + p.sw[2] + '"></b></span>' +
           '<span class="palette-name">' + p.name + '</span></button>';
       }).join('') + '</div></div>';
   };
@@ -5537,7 +5562,16 @@ function renderKRPanel() {
   }
   if (!k) {
     krStats = null;
-    if (verdictEl) { verdictEl.className = ''; verdictEl.innerHTML = ''; }
+    // No KR to judge against yet: say so where the verdict goes, show today's overall figure, and point to where it is set
+    if (verdictEl) {
+      verdictEl.className = 'kr-verdict unset';
+      verdictEl.innerHTML =
+        '<div class="kr-verdict-main"><span>尚未設定 KR</span></div>' +
+        '<div class="kr-verdict-sub">本季還沒有以「自動：整體專案完成度」計算的 KR，所以無法判斷能否達標。' +
+          (canEditOKR(currentMember) ? '' : '由 Daniel 在 OKR 頁設定。') + '</div>' +
+        (canEditOKR(currentMember) ? '<button type="button" class="weekly-settings-btn kr-unset-go" onclick="switchPage(\'okr\')">到 OKR 頁設定</button>' : '');
+    }
+    if (bigEl) bigEl.innerHTML = '<div class="kr-big-val">' + flap(fmtNum(projectPctExact()) + '%', 'kr-big') + '</div><div class="kr-big-label">目前整體完成度</div>';
     if (title) title.textContent = 'KR 達成追蹤';
     tiles.innerHTML = '<div class="okr-empty">本季 OKR 尚未設定以「自動：整體專案完成度」計算的 KR（由 Daniel 在 OKR 頁設定）</div>';
     if (legend) legend.innerHTML = '';
@@ -6579,7 +6613,7 @@ window.openBaseline      = openBaseline;
 window.toggleTheme       = toggleTheme;
 window.togglePalettePicker = togglePalettePicker;
 window.startTour = startTour;
-window.cheerNext = cheerNext; window.cheerHide = cheerHide;
+window.cheerNext = cheerNext; window.cheerHide = cheerHide; window.cheerShow = cheerShow;
 window.markBoardSeen     = markBoardSeen;
 window.goToBottleneck    = goToBottleneck;
 window.openSheetAt = openSheetAt;
@@ -8103,8 +8137,16 @@ function cheerPick(page) {
   var st = cheerState[page] || (cheerState[page] = { shift: 0, hidden: false });
   return CHEER_LINES[(h + st.shift) % CHEER_LINES.length];
 }
+// The greeting lives on 專案概況 only, so every other page opens on its work. Collapsed, it leaves a small
+// button that brings it back; the choice is remembered on this browser until it is opened again.
+var CHEER_PAGE = 'weekly';
+function cheerCollapsed() { return storeGet('bb6-cheer-collapsed') === '1'; }
 function cheerHTML(page) {
-  if (!CHEER_ART[page] || (cheerState[page] && cheerState[page].hidden)) return '';
+  if (page !== CHEER_PAGE || !CHEER_ART[page]) return '';
+  if (cheerCollapsed()) {
+    return '<button type="button" class="cheer-open" onclick="cheerShow()" aria-expanded="false">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>顯示今日問候</button>';
+  }
   var line = cheerPick(page);
   return '<div class="cheer">' +
     '<div class="cheer-art">' + CHEER_ART[page] + '</div>' +
@@ -8113,7 +8155,7 @@ function cheerHTML(page) {
       '<p class="cheer-quote">' + escHtml(line) + '</p>' +
       '<div class="cheer-actions"><button type="button" class="cheer-btn" onclick="cheerNext(\'' + page + '\')">換一句</button></div>' +
     '</div>' +
-    '<button type="button" class="cheer-x" onclick="cheerHide(\'' + page + '\')" aria-label="先收起（重新整理後再出現）" title="先收起（重新整理後再出現）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+    '<button type="button" class="cheer-x" onclick="cheerHide()" aria-expanded="true" aria-label="收起問候（可再點「顯示今日問候」打開）" title="收起問候（可再點「顯示今日問候」打開）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
   '</div>';
 }
 function renderCheers() { Object.keys(CHEER_ART).forEach(renderCheer); }
@@ -8121,8 +8163,14 @@ function renderCheer(page) {
   document.querySelectorAll('[data-cheer="' + page + '"]').forEach(function(el){ el.innerHTML = cheerHTML(page); });
 }
 function cheerNext(page) { cheerState[page].shift++; renderCheer(page); }
-// Hidden until the page is reloaded
-function cheerHide(page) { cheerState[page].hidden = true; renderCheer(page); }
+function cheerToggle(collapsed, focusSel) {
+  storeSet('bb6-cheer-collapsed', collapsed ? '1' : '0');
+  renderCheer(CHEER_PAGE);
+  var f = document.querySelector('[data-cheer="' + CHEER_PAGE + '"] ' + focusSel);
+  if (f) f.focus();
+}
+function cheerHide() { cheerToggle(true, '.cheer-open'); }
+function cheerShow() { cheerToggle(false, '.cheer-btn'); }
 ['weekly', 'okr', 'overview', 'tracker', 'flow'].forEach(renderCheer);
 
 /* ── 資料快照 (Ken only): every table plus both sheets in one JSON file, for testing changes locally on real data.

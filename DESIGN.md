@@ -315,26 +315,26 @@ Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視
 
 ## Palettes (配色)
 
-Every palette keeps the Gate Board's shapes, type and motion. It changes colour and adds one illustration of the thing it is named after. The illustration sits in the empty right side of the greeting banner (`.cheer`) on every page, via `--cheer-art`, `--cheer-art-size` and `--cheer-art-pos`. Below 1200px it is dropped so the words keep the width.
+Every palette keeps the Gate Board's shapes, type and motion. It changes colour and adds one illustration of the thing it is named after. The illustration sits in the empty right side of the greeting banner (`.cheer`), via `--cheer-art`, `--cheer-art-size` and `--cheer-art-pos`. It replaces the generic spot drawing on the banner's left, so the banner speaks in one style. Below 1200px the illustration is dropped so the words keep the width, and the spot drawing returns. The same file shows on the palette's swatch in the 配色 picker (`art` in `PALETTES`).
 
 Some palettes also dress the page ground through `--texture`, `--texture-size`, `--texture-repeat` and `--texture-pos`:
-- a wallpaper or edge pattern (the forest treeline, the wine damask, a fish in the deep sea);
-- an ambient light (dusk glow, morning fog, light from the sea surface).
+- a wallpaper (the wine damask);
+- an ambient light (forest light shafts, dusk glow, morning fog, light from the sea surface).
 
-The ground is fixed to the viewport (`background-attachment: fixed`), so it shows between the cards while the cards stay solid for the data.
+The ground is fixed to the viewport (`background-attachment: fixed`) and shows only in the frame around the opaque content panel, never under the data.
 
 The illustrations are public-domain (CC0) drawings from freesvg.org and Openclipart, not generated shapes. They live in `assets/palettes/`, and their sources are listed in `assets/palettes/CREDITS.md`. Each file is recoloured to its palette with its opacity baked in, and is only fetched while its palette is in use.
 
 | Palette | Read as | Colour | Illustration (banner / ground) |
 |---|---|---|---|
-| 奶茶 milktea | milk tea | milk-tea ground, cream cards, brown-sugar fills and sidebar, caramel accents | caramel line-drawn teacup / plain |
-| 可可 cocoa | dark chocolate | chocolate ground, cream figures and fills, mint-chip second series | a scored chocolate bar / plain |
-| 抹茶 matcha | whisked matcha | pale tea ground, matcha fills, deep tea-bowl sidebar | matcha in a tea bowl / plain |
-| 森林 forest | pine forest, sun through trees | pine ground, moss figures, pale-gold fills, bark-brown sidebar | oak and pine silhouettes / treeline along the bottom, slanting light |
+| 奶茶 milktea | milk tea | milk-tea ground, cream cards, brown-sugar fills and sidebar, caramel accents | a layered milk drink in a tall glass / plain |
+| 可可 cocoa | dark chocolate | chocolate ground, cream figures and fills, mint-chip second series | a chocolate bar with hazelnuts / plain |
+| 抹茶 matcha | whisked matcha | pale tea ground, matcha fills, deep tea-bowl sidebar | a steaming green-tea cup / plain |
+| 森林 forest | pine forest, sun through trees | pine ground, moss figures, pale-gold fills, bark-brown sidebar | oak and pine silhouettes / slanting light |
 | 薰衣草 lavender | a lavender field | lilac ground, grey-violet fills, field-at-dusk sidebar | lavender sprigs / plain |
 | 夜紫 dusk | sky after sunset | indigo ground, evening-star gold fills and figures | moon behind clouds / last glow on the horizon |
 | 霧藍 mist | morning fog over a mountain | blue-grey ground, slate fills, light sidebar | a mountain wrapped in cloud / fog rising from the bottom |
-| 深海 ocean | the deep sea | deep-blue ground, sea-glass figures, buoy-yellow fills | sperm whale / a fish, light from the surface |
+| 深海 ocean | the deep sea | deep-blue ground, sea-glass figures, buoy-yellow fills | sperm whale / light from the surface |
 | 櫻花 sakura | cherry blossom | blush ground, blossom-pink sidebar, branch-brown fills | cherry-blossom branch / plain |
 | 酒紅 wine | burgundy velvet | burgundy ground, champagne figures and fills | damask medallion / champagne damask wallpaper, velvet sheen |
 
@@ -342,7 +342,7 @@ The illustrations are public-domain (CC0) drawings from freesvg.org and Openclip
 - Nothing a palette paints as a figure or fill sits in the alert band: keep ≥40° of hue from alert (11°) unless lightness differs by ≥30 L*.
 - Accents stay off gate and member hues (±20°) when used as fills, chips or borders.
 - Text, grey, accent ink, button text, flap ink and sidebar text each reach ≥4.5:1 on their own ground.
-- The page ground is `--frame` and content sits on it directly (`#panel` is transparent), so `--frame` must be the same lightness family as `--bg`; a dark sidebar is set on `.sidebar` only.
+- The page ground is `--frame` (plus `--texture`) and shows around the opaque content panel (`--panel`), so `--frame` must be the same lightness family as `--bg`; a dark sidebar is set on `.sidebar` only.
 - No palette overrides `--alert`, `--alert-text`, `--warn`, `--good`, or member and gate colours.
 
 The shape, figure and flap-tile tokens (`--r-*`, `--mono`, `--num-*`, `--flap-tile`, `--flap-hinge`, `--flap-border`, `--flap-shadow`, `--rest-shadow`) are kept as one place to retune the Gate Board; palettes set only `--flap-tile` (the tile colour).
@@ -359,11 +359,17 @@ Calm and list-like. Items are 46px pills (12px radius), 16px / 600, foreground a
 ### Content panel
 The one big surface: panel colour, 24px radius, 5% hairline, clipped. The page footer sits inside it above a hairline, brand name in accent ink.
 
+### Greeting banner
+On 專案概況 only, at the top of the panel: a card-coloured strip with the day's greeting, one encouraging line and 換一句. The × collapses it to a small 顯示今日問候 button that brings it back; the choice is remembered on this browser. Other pages open straight on their work.
+
+### Sign in with Google
+The Google button keeps Google's own white, #DADCE0 border and #1f1f1f text whatever the palette, as Google's branding asks.
+
 ### Split-flap characters (signature)
 `flap(value, key)` renders each character as a tile: Martian Mono 600 at 75% width, tabular, flap ink on the flap tile with a hinge line at 50%; spaces become narrow empty cells. When a keyed value changes, the changed tiles roll to the new value once the figure is on screen: the old face's top half falls and the new face's bottom half lands, digits counting forward through the drum (7 → 8 → 9 → 0 → 1 → 2), tiles staggered 90ms left to right, each turn 70–140ms. Reduced motion shows the new value at once.
 
 ### Verdict card
-Card colour, 24px radius, 22px × 30px padding. Left: the state-coloured headline, sub-lines, then the greeting line (name in full text colour). Right: the big flap completion figure with a 14px steel caption.
+Card colour, 24px radius, 22px × 30px padding. Left: the state-coloured headline, sub-lines, then the greeting line (name in full text colour). Right: the big flap completion figure with a 14px steel caption. With no KR set, the headline reads 尚未設定 KR in full text colour, the sub-line says why the verdict is missing and who sets it (with 到 OKR 頁設定 for whoever can), and the figure shows today's overall completion.
 
 ### Verdict scenarios
 The headline stays the velocity forecast stated against the target (「比目標高 N 個百分點」); the sub-line carries the one conservative figure (保守估計, without spike weeks). Under it, a row of up to three scenario figures (速度預測, 保守估計（不計暴衝）, 只計已排程模組): static 12px-radius tiles on a 5% wash (no hover), 14px steel label and note, values through `flap()` at 20px; a scenario within 5 points of the target notes 「只高 N 個百分點」 in accent ink; below target the value is plain text with the reason (e.g. how many modules lack a forecast), never alert. A `details` toggle 「這幾個數字怎麼來的？」 holds the explanation. Below it, the bottleneck line names the gate first and the person second: 「卡最多的關卡：Gate n・name（workflow） N 個小節待處理（可開始 a・進行中 b），主要等 [chip]」, with a 看關卡瓶頸 button that scrolls to and focuses the bottleneck card.
