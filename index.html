@@ -1633,7 +1633,7 @@ html[data-theme="light"] .flap i { background: linear-gradient(to bottom, var(--
 .board-row { grid-template-columns: 88px minmax(0,2fr) 112px minmax(0,1.25fr) 112px 160px; border-radius: 0; border-bottom: 1px solid rgba(var(--fg-rgb),0.07); }
 .board-hd { border-top: 2px solid var(--accent-ink); border-bottom: 1px solid rgba(var(--fg-rgb),0.12); padding-top: 10px; }
 .board-row.changed { border-radius: var(--r-pill); }
-.board-row.late .board-date .flap i { color: var(--alert); }
+.board-row.late .board-date .flap i { color: var(--alert-flap); }
 .board-who .owner-chip { color: var(--text); background: rgba(var(--fg-rgb),0.08); }
 .board-new { animation-iteration-count: 6; }
 /* Top bottleneck pass marked by yellow, not alert orange */
@@ -1743,8 +1743,8 @@ html[data-theme="light"] .sb-logo { padding: 4px 6px; background: #0B0D10; borde
 @media (prefers-reduced-motion: reduce) { .scen:hover, .kr-stuck-link:hover, .board-advice-btn:hover { transform: none; } }
 
 /* ═══ Critique round 3: three stat cards, gate-first bottleneck, conservative line, a11y, phone ═══ */
-:root, :root[data-theme="dark"] { --alert-text: #FF6A4A; }
-:root[data-theme="light"] { --alert-text: #A3290D; }
+:root, :root[data-theme="dark"] { --alert-text: #FF6A4A; --alert-flap: #FF9478; }   /* on a raised flap tile (#3E4045) the text ink only reaches 3.7:1; this one 4.8:1 */
+:root[data-theme="light"] { --alert-text: #A3290D; --alert-flap: #A3290D; }
 #page-weekly .kr-tiles { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .scen:hover { transform: none; background: rgba(var(--fg-rgb),0.05); }
 .scen-label, .scen-note { font-size: 14px; }
@@ -2570,7 +2570,7 @@ body.modal-open { overflow: hidden; }
 .kr-pace em { font-style: normal; font-size: 12px; color: var(--grey-dark); }
 .kr-pace .warn b, .kr-pace .warn em { color: var(--alert-text); }
 .kr-pace b .flap i { color: var(--text); }
-.kr-pace .warn b .flap i { color: var(--alert-text); }
+.kr-pace .warn b .flap i { color: var(--alert-flap); }
 /* 對焦看板: the three panels share one height; lists scroll inside */
 @media (min-width: 1101px) {
   .focus-board { height: 680px; align-items: stretch; }
@@ -2670,6 +2670,42 @@ html[data-theme] .flap i.sp { background: none; }
   .my-open-more:hover, .cheer-btn:hover, .login-viewonly:hover, .okr-edit:hover, .grp-fold:hover, .section-select:hover, .palette-opt:hover,
   .weekly-settings-btn:hover, .board-seen-btn:hover, .reporter-tab:hover, .ov-tab:hover, .score-btn:not([disabled]):hover, .kr-stuck-link:hover, .board-advice-btn:hover, .member-select-btn:hover { transform: none; }
   .ov-module-card.open .ov-module-head:hover .ov-module-chevron, .ov-accordion-item.open .ov-accordion-head:hover .ov-accordion-chevron { transform: rotate(180deg); }
+}
+/* ═══ Projector floor (2026-12-13): on 專案概況 nothing but chips and column heads goes below 14px ═══ */
+#page-weekly .bn-top-num span, #page-weekly .wk-sub, #page-weekly .kr-pace small, #page-weekly .kr-pace em,
+#page-weekly .board-gate small, #page-weekly .focus-n small, #page-weekly .wk-chip, #page-weekly .wk-chip b,
+#page-weekly .bn-tip, #page-weekly .bn-tip b, #page-weekly .bn-tip span, #page-weekly .cheer-open { font-size: 14px; }
+#page-weekly .bn-top-num span { line-height: 1.3; }
+/* ═══ 整體專案進度 as a board (2026-12-13): one card of ruled rows, gate segments instead of a bare bar ═══ */
+#ov-module-cards { display: block; background: var(--card); border-radius: var(--r-card); overflow: hidden; }
+#ov-module-cards .ov-module-card { background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid rgba(var(--fg-rgb),0.07); overflow: visible; }
+#ov-module-cards .ov-module-card:last-of-type { border-bottom: 0; }
+#ov-module-cards .ov-module-card:hover { transform: none; box-shadow: none; }
+#ov-module-cards .ov-module-head { display: grid; grid-template-columns: 72px minmax(0,1.3fr) minmax(160px,1fr) 64px 9.5em 20px; align-items: center; gap: 20px;
+  width: 100%; padding: 16px 28px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 0; cursor: pointer; }
+#ov-module-cards .ov-module-head:hover { background: rgba(var(--fg-rgb),0.035); }
+#ov-module-cards .ov-module-head:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+#ov-module-cards .ov-module-head[disabled] { cursor: default; }
+#ov-module-cards .ov-module-head[disabled] .ov-module-chevron { visibility: hidden; }
+#ov-module-cards .ov-module-card.open .ov-module-head { background: rgba(var(--fg-rgb),0.035); }
+.ov-module-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#ov-module-cards .ov-module-title { display: block; flex: none; -webkit-line-clamp: unset; line-clamp: none; overflow: hidden; font-size: 16px; font-weight: 700; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+#ov-module-cards .ov-module-title.unnamed { font-weight: 600; color: var(--grey-dark); }
+.ov-module-id small { overflow: hidden; font-size: 14px; color: var(--grey-dark); text-overflow: ellipsis; white-space: nowrap; }
+.ov-gsegs { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0,1fr)); gap: 4px; }
+.ov-gsegs i { height: 8px; overflow: hidden; border-radius: 4px; background: rgba(var(--fg-rgb),0.1); }
+.ov-gsegs i b { display: block; height: 100%; background: var(--chart-accent); border-radius: inherit; }
+.ov-gsegs i.d b { background: var(--text); }
+#ov-module-cards .ov-module-pct { min-width: 0; font-size: 24px; }
+#ov-module-cards .ov-module-sub { min-width: 0; font-size: 14px; }
+#ov-module-cards .ov-module-card.idle .ov-module-pct { color: var(--grey-dark); }
+#ov-module-cards .ov-module-body { padding: 4px 28px 24px; }
+#ov-module-cards .ov-done-toggle { display: block; width: 100%; margin: 0; border-radius: 0; border: 0; border-top: 1px solid rgba(var(--fg-rgb),0.07); }
+@media (max-width: 900px) {
+  #ov-module-cards .ov-module-head { grid-template-columns: auto minmax(0,1fr) auto 20px; grid-template-areas: "code id pct chev" "segs segs segs segs" "sub sub sub sub"; gap: 8px 14px; padding: 14px 18px; }
+  #ov-module-cards .ov-module-name { grid-area: code; } .ov-module-id { grid-area: id; } .ov-gsegs { grid-area: segs; }
+  #ov-module-cards .ov-module-pct { grid-area: pct; } #ov-module-cards .ov-module-sub { grid-area: sub; text-align: left; } #ov-module-cards .ov-module-chevron { grid-area: chev; }
+  #ov-module-cards .ov-module-body { padding: 4px 18px 20px; }
 }
 </style>
 
@@ -2998,7 +3034,7 @@ html[data-theme] .flap i.sp { background: none; }
 
   <section>
     <div class="cheer-slot" data-cheer="overview"></div>
-    <div class="section-title">各模組完成狀況</div>
+    <div class="section-title">整體專案進度</div>
 
     <!-- Whole-project completion (average of module completion) -->
     <div class="ov-project" id="ov-project"></div>
@@ -3842,6 +3878,8 @@ function toggleOvModule(mod) {
   ovOpen[mod] = !ovOpen[mod];
   var card = document.getElementById('ov-card-'+mod);
   if (card) card.classList.toggle('open', ovOpen[mod]);
+  var head = card && card.querySelector('.ov-module-head');
+  if (head) head.setAttribute('aria-expanded', String(!!ovOpen[mod]));
 }
 function toggleOvDone() {
   ovShowDone = !ovShowDone;
@@ -4356,15 +4394,23 @@ function renderOverview() {
         '<span class="ov-section-pill '+status+'">'+label+'</span>' +
       '</div>';
     }).join('');
+    // A board row, like 出發看板: where the module stands is read from its five gate segments, not a bare bar
+    const gatePcts = gates.map(function(g){ return Math.round(sections.reduce(function(s,sec){ return s+gatePct(g.num,mod,sec); },0) / (secCount || 1)); });
+    let curG = gatePcts.findIndex(function(p){ return p < 100; });
+    const where = pct === 0 ? '尚未開始' : curG < 0 ? '全部 Gate 完成' : '目前 Gate ' + gates[curG].num + '・' + gates[curG].name;
+    const segs = gates.map(function(g, i) {
+      var p = gatePcts[i];
+      return '<i class="' + (p >= 100 ? 'd' : p > 0 ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + ' ' + p + '%"><b style="width:' + p + '%"></b></i>';
+    }).join('');
     return '<div class="ov-module-card'+(isOpen?' open':'')+(pct===0?' idle':'')+'" id="ov-card-'+mod+'">' +
-      '<div class="ov-module-head" onclick="toggleOvModule(\''+mod+'\')">' +
-        '<div class="ov-module-name">'+flap(mod)+'</div>' +
-        '<div class="ov-module-title"></div>' +
-        '<div class="ov-module-total-track"><div class="ov-module-total-fill" style="width:'+pct+'%"></div></div>' +
-        '<div class="ov-module-pct">'+pct+'%</div>' +
-        '<div class="ov-module-sub" title="百分比算的是每個 Gate 的進度；這裡只數 5 個 Gate 都走完的小節">走完全部 Gate 的小節 '+doneSecs+'/'+secCount+'</div>' +
+      '<button type="button" class="ov-module-head" aria-expanded="'+isOpen+'"'+(single ? ' disabled' : ' onclick="toggleOvModule(\''+mod+'\')"')+'>' +
+        '<span class="ov-module-name">'+flap(mod)+'</span>' +
+        '<span class="ov-module-id"><span class="ov-module-title"></span><small>'+where+'</small></span>' +
+        '<span class="ov-gsegs" aria-hidden="true" style="--n:'+gates.length+'">'+segs+'</span>' +
+        '<span class="ov-module-pct">'+pct+'%</span>' +
+        '<span class="ov-module-sub" title="百分比算的是每個 Gate 的進度；這裡只數五個 Gate 都走完的小節">'+doneSecs+' / '+secCount+' 小節全部完成</span>' +
         '<span class="ov-module-chevron"><svg class=\"chev\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span>' +
-      '</div>' +
+      '</button>' +
       '<div class="ov-module-body">' +
         '<div class="ov-sections-label" style="margin-top:0">'+WORKFLOWS[getWorkflowKey(mod)].name+'</div>' +
         '<div class="ov-gates">'+gateRows+'</div>' +
@@ -4383,7 +4429,7 @@ function renderOverview() {
   shown.forEach(function(mod) {
     var el = document.querySelector('#ov-card-'+mod+' .ov-module-title');
     var name = (baseline.moduleNames[mod] || '').trim();
-    if (el) el.textContent = name === mod ? '' : name;
+    if (el) { el.textContent = name && name !== mod ? name : '（未命名）'; el.classList.toggle('unnamed', !name || name === mod); }
   });
 }
 
