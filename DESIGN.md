@@ -315,20 +315,28 @@ Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視
 
 ## Palettes (配色)
 
-Every palette keeps the Gate Board's shapes, type and motion; it changes colour, and it lays a motif on the page ground. The ground is fixed to the viewport (`background-attachment: fixed`), so the motif shows around and between the cards while the cards stay solid for the data. Motifs are inline SVG or gradients set through `--texture`, `--texture-size`, `--texture-repeat` and `--texture-pos` on the palette; a scattered motif is laid twice at two sizes so its repeat does not read as a grid.
+Every palette keeps the Gate Board's shapes, type and motion. It changes colour and adds one illustration of the thing it is named after. The illustration sits in the empty right side of the greeting banner (`.cheer`) on every page, via `--cheer-art`, `--cheer-art-size` and `--cheer-art-pos`. Below 1200px it is dropped so the words keep the width.
 
-| Palette | Read as | Colour | Motif |
+Some palettes also dress the page ground through `--texture`, `--texture-size`, `--texture-repeat` and `--texture-pos`:
+- a wallpaper or edge pattern (the forest treeline, the wine damask, a fish in the deep sea);
+- an ambient light (dusk glow, morning fog, light from the sea surface).
+
+The ground is fixed to the viewport (`background-attachment: fixed`), so it shows between the cards while the cards stay solid for the data.
+
+The illustrations are public-domain (CC0) drawings from freesvg.org and Openclipart, not generated shapes. They live in `assets/palettes/`, and their sources are listed in `assets/palettes/CREDITS.md`. Each file is recoloured to its palette with its opacity baked in, and is only fetched while its palette is in use.
+
+| Palette | Read as | Colour | Illustration (banner / ground) |
 |---|---|---|---|
-| 奶茶 milktea | milk tea, brown-sugar pearls | milk-tea ground, cream cards, brown-sugar fills and sidebar, caramel accents | pearls with a highlight, caramel drizzle |
-| 可可 cocoa | dark chocolate | chocolate ground, cream figures and fills, mint-chip second series | a chocolate-bar grid |
-| 抹茶 matcha | whisked matcha, tea leaves | pale tea ground, matcha fills, deep tea-bowl sidebar | scattered tea leaves |
-| 森林 forest | pine forest, sun through trees | pine ground, moss figures, pale-gold fills, bark-brown sidebar | treeline along the bottom, slanting light |
-| 薰衣草 lavender | a lavender field | lilac ground, grey-violet fills, field-at-dusk sidebar | lavender sprigs |
-| 夜紫 dusk | sky after sunset | indigo ground, evening-star gold fills and figures | stars, last glow on the horizon |
-| 霧藍 mist | morning fog over hills | blue-grey ground, slate fills, light sidebar | drifting fog bands, soft hills |
-| 深海 ocean | the deep sea | deep-blue ground, sea-glass figures, buoy-yellow fills | light falling from the surface, rising bubbles |
-| 櫻花 sakura | cherry blossom | blush ground, blossom-pink sidebar, branch-brown fills | blossoms and falling petals |
-| 酒紅 wine | burgundy velvet | burgundy ground, champagne figures and fills | champagne damask, a velvet sheen |
+| 奶茶 milktea | milk tea | milk-tea ground, cream cards, brown-sugar fills and sidebar, caramel accents | caramel line-drawn teacup / plain |
+| 可可 cocoa | dark chocolate | chocolate ground, cream figures and fills, mint-chip second series | a scored chocolate bar / plain |
+| 抹茶 matcha | whisked matcha | pale tea ground, matcha fills, deep tea-bowl sidebar | matcha in a tea bowl / plain |
+| 森林 forest | pine forest, sun through trees | pine ground, moss figures, pale-gold fills, bark-brown sidebar | oak and pine silhouettes / treeline along the bottom, slanting light |
+| 薰衣草 lavender | a lavender field | lilac ground, grey-violet fills, field-at-dusk sidebar | lavender sprigs / plain |
+| 夜紫 dusk | sky after sunset | indigo ground, evening-star gold fills and figures | moon behind clouds / last glow on the horizon |
+| 霧藍 mist | morning fog over a mountain | blue-grey ground, slate fills, light sidebar | a mountain wrapped in cloud / fog rising from the bottom |
+| 深海 ocean | the deep sea | deep-blue ground, sea-glass figures, buoy-yellow fills | sperm whale / a fish, light from the surface |
+| 櫻花 sakura | cherry blossom | blush ground, blossom-pink sidebar, branch-brown fills | cherry-blossom branch / plain |
+| 酒紅 wine | burgundy velvet | burgundy ground, champagne figures and fills | damask medallion / champagne damask wallpaper, velvet sheen |
 
 **Palette rules:**
 - Nothing a palette paints as a figure or fill sits in the alert band: keep ≥40° of hue from alert (11°) unless lightness differs by ≥30 L*.
