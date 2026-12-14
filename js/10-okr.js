@@ -37,22 +37,11 @@ function loadOKR() {
 }
 
 // Quarter labels, newest first (objectives are loaded by start_date desc)
-function okrQuarters() {
-  var seen = [];
-  okr.objectives.forEach(function(o){ if (seen.indexOf(o.quarter) < 0) seen.push(o.quarter); });
-  return seen;
-}
+function okrQuarters() { return KRCalc.quarters(okrData()); }
 // The quarter running today, else the newest one
-function defaultOKRQuarter() {
-  var today = calKey(new Date());
-  var running = okr.objectives.filter(function(o) {
-    return o.start_date.replace(/-/g,'') <= today && today <= o.end_date.replace(/-/g,'');
-  })[0];
-  return running ? running.quarter : (okrQuarters()[0] || null);
-}
+function defaultOKRQuarter() { return KRCalc.defaultQuarter(okrData(), new Date()); }
 function switchOKRQuarter(q) { okr.quarter = q; renderOKR(); }
 
-function parseDay(str) { var p = str.split('-'); return new Date(+p[0], p[1]-1, +p[2]); }
 function formatDay(str) { var p = str.split('-'); return p[0] + '/' + (+p[1]) + '/' + (+p[2]); }
 
 // Share of the objective's period already passed, 0–1
@@ -61,63 +50,22 @@ function okrElapsed(o) {
   end.setDate(end.getDate() + 1);
   return Math.max(0, Math.min(1, (new Date() - start) / (end - start)));
 }
-function krCurrent(kr) {
-  return kr.metric === 'project_completion' ? projectPctExact() : (parseFloat(kr.current_value) || 0);
-}
+function krCurrent(kr) { return KRCalc.current(calcState(), kr); }
 
 /* ── KR 時程：截止日＋里程碑（Daniel、Ken 設定）
    應達值 = 從季初實際值出發，依序直線連到每個里程碑，截止日達到目標值 ── */
 function canEditKRSchedule(member) { return ['Daniel','Ken'].indexOf(member) >= 0 || isAdmin(member); }
-function krObjective(kr) { return okr.objectives.filter(function(o){ return o.id === kr.objective_id; })[0]; }
-function krDueStr(kr) { var o = krObjective(kr); return kr.due_date || (o ? o.end_date : null); }
-function dayEnd(str) { var d = parseDay(str); d.setHours(23, 59, 59, 999); return d; }
-function krMilestones(kr) {
-  return (Array.isArray(kr.milestones) ? kr.milestones : [])
-    .filter(function(m){ return m && m.date && !isNaN(parseFloat(m.value)); })
-    .map(function(m){ return { date: m.date, value: parseFloat(m.value), note: m.note || '' }; })
-    .sort(function(a, b){ return a.date.localeCompare(b.date); });
-}
+function krObjective(kr) { return KRCalc.objective(okrData(), kr); }
+function krDueStr(kr) { return KRCalc.dueStr(okrData(), kr); }
+function krMilestones(kr) { return KRCalc.milestones(kr); }
 // The KR's value at a past moment: manual → last update at or before it;
 // 整體專案完成度 → log replay (null until the log has loaded)
-function krValueAt(kr, time) {
-  if (kr.metric === 'project_completion') return lastLogData ? replayProject(lastLogData, [time])[0].project : null;
-  var u = okr.updates.filter(function(x){ return x.kr_id === kr.id && new Date(x.created_at) <= time; })[0];
-  return u ? (parseFloat(u.value) || 0) : 0;
-}
+function krValueAt(kr, time) { return KRCalc.valueAt(calcState(), okrData(), kr, time); }
 // Pace path: [{ t, v }] from the objective start through the milestones to the deadline
-function krPacePoints(kr) {
-  var o = krObjective(kr), due = krDueStr(kr);
-  if (!o || !due) return null;
-  var start = parseDay(o.start_date);
-  var startVal = krValueAt(kr, start);
-  if (startVal === null) return null;
-  var pts = [{ t: start, v: startVal }];
-  krMilestones(kr).forEach(function(m){ pts.push({ t: dayEnd(m.date), v: m.value }); });
-  pts.push({ t: dayEnd(due), v: parseFloat(kr.target) || 0 });
-  return pts;
-}
-function krPaceAt(kr, time) {
-  var pts = krPacePoints(kr);
-  if (!pts) return null;
-  if (time <= pts[0].t) return pts[0].v;
-  for (var i = 1; i < pts.length; i++) {
-    if (time <= pts[i].t) {
-      var a = pts[i - 1], b = pts[i];
-      return a.v + (b.v - a.v) * (time - a.t) / (b.t - a.t);
-    }
-  }
-  return pts[pts.length - 1].v;
-}
+function krPacePoints(kr) { return KRCalc.pacePoints(calcState(), okrData(), kr); }
+function krPaceAt(kr, time) { return KRCalc.paceAt(calcState(), okrData(), kr, time); }
 // [class, label] — shared by the OKR page, 整體專案進度 and 專案概況
-function krStatus(kr) {
-  var cur = krCurrent(kr), target = parseFloat(kr.target) || 0, now = new Date();
-  if (cur >= target) return ['done', '已達成'];
-  var due = krDueStr(kr);
-  if (due && now > dayEnd(due)) return ['behind', '逾期未達成'];
-  var pace = krPaceAt(kr, now);
-  if (pace === null) return ['none', '計算中'];
-  return cur >= pace ? ['ok', '進度正常'] : ['behind', '落後時程'];
-}
+function krStatus(kr) { return KRCalc.status(calcState(), okrData(), kr, new Date()); }
 
 // Log rows for every page that needs history (專案概況, OKR, 整體專案進度)
 function loadLogData() {
@@ -129,10 +77,7 @@ function loadLogData() {
     return lastLogData;
   });
 }
-function krRatio(kr) {
-  var target = parseFloat(kr.target) || 0;
-  return target > 0 ? Math.min(1, krCurrent(kr) / target) : 0;
-}
+function krRatio(kr) { return KRCalc.ratio(calcState(), kr); }
 function fmtNum(n) { return Math.round(n * 10) / 10; }
 
 function renderOKR() {

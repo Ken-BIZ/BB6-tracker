@@ -5,22 +5,16 @@ function renderOverview() {
   // Whole project: plain average of every module's completion
   var projectEl = document.getElementById('ov-project');
   if (projectEl) {
-    var pcts      = MODULES.map(modulePct);
-    var projPct   = projectPct();
-    var doneMods  = pcts.filter(function(p){ return p >= 100; }).length;
-    var totalSecs = 0, doneSecsAll = 0;
-    MODULES.forEach(function(mod) {
-      getSections(mod).forEach(function(sec) {
-        totalSecs++;
-        if (sectionPct(mod, sec) >= 100) doneSecsAll++;
-      });
-    });
     var k = activeProjectKR();
+    var pm = Views.overviewProject(calcState(), okrData(), k, new Date());
+    var projPct   = pm.projPct;
+    var doneMods  = pm.doneMods;
+    var totalSecs = pm.totalSecs, doneSecsAll = pm.doneSecsAll;
     var krHtml;
     if (k) {
-      var pace    = krPaceAt(k.kr, new Date());   // same rule as the OKR page
-      var exact   = projectPctExact();
-      var st      = krStatus(k.kr);
+      var pace    = pm.pace;   // same rule as the OKR page
+      var exact   = pm.exact;
+      var st      = pm.status;
       krHtml =
         '<div class="ov-project-top">' +
           '<div class="ov-project-label">'+k.label+' '+escHtml(k.kr.title)+'・目標 '+fmtNum(k.target)+'% <span class="okr-status '+st[0]+'">'+st[1]+'</span></div>' +
@@ -45,7 +39,7 @@ function renderOverview() {
       '<div class="ov-project-card">' +
         '<div class="ov-project-top">' +
           '<div class="ov-project-label">整體專案完成度</div>' +
-          '<div class="ov-project-pct">'+fmtNum(projectPctExact())+'%</div>' +
+          '<div class="ov-project-pct">'+fmtNum(pm.exact)+'%</div>' +
         '</div>' +
         '<div class="ov-project-track"><div class="ov-project-fill" style="width:'+projPct+'%"></div></div>' +
         '<div class="ov-project-sub">已完成 '+doneMods+' / '+MODULES.length+' 個模組・'+doneSecsAll+' / '+totalSecs+' 小節</div>' +
@@ -61,16 +55,18 @@ function renderOverview() {
   const shown   = mods.filter(function(mod){ return single || ovShowDone || modulePct(mod) < 100; });
   const hidden  = mods.filter(function(mod){ return shown.indexOf(mod) < 0; });
 
+  const cst = calcState();
   cardsEl.innerHTML = shown.map(function(mod) {
-    const sections = getSections(mod);
-    const secCount = sections.length;
-    const pct      = modulePct(mod);
-    const doneSecs = sections.filter(function(sec){ return sectionPct(mod,sec) >= 100; }).length;
+    const mm       = Views.overviewModule(cst, mod);
+    const secCount = mm.secCount;
+    const pct      = mm.pct;
+    const doneSecs = mm.doneSecs;
     const isOpen   = single || !!ovOpen[mod];
-    const gates    = getGates(mod);
-    const gateRows = gates.map(function(g) {
-      const gp      = Math.round(sections.reduce(function(s,sec){ return s+gatePct(g.num,mod,sec); },0) / secCount);
-      const doneSec = sections.filter(function(sec){ return gatePct(g.num,mod,sec) >= 100; }).length;
+    const gates    = mm.gates;
+    const gateRows = mm.gateRows.map(function(gr) {
+      const g       = gr.g;
+      const gp      = gr.gp;
+      const doneSec = gr.doneSec;
       const color   = GATE_COLORS[g.num];
       return '<div class="ov-gate-row">' +
         '<div class="ov-gate-label"><span class="ov-gate-num">Gate '+g.num+'</span>'+g.name+'</div>' +
@@ -79,9 +75,10 @@ function renderOverview() {
         '<div class="ov-gate-sections">'+doneSec+'/'+secCount+' 節</div>' +
       '</div>';
     }).join('');
-    const sectionRows = sections.map(function(sec) {
-      var gPcts  = gates.map(function(g){ return gatePct(g.num,mod,sec); });
-      var total  = sectionPct(mod, sec);
+    const sectionRows = mm.sectionRows.map(function(sr) {
+      var sec    = sr.sec;
+      var gPcts  = sr.gPcts;
+      var total  = sr.total;
       var status = total>=100?'done':total>0?'active':'blocked';
       var label  = total>=100?'完成':total>0?'進行中':'未開始';
       var gatePills = gPcts.map(function(p,i){
@@ -96,8 +93,8 @@ function renderOverview() {
       '</div>';
     }).join('');
     // A board row, like 出發看板: where the module stands is read from its five gate segments, not a bare bar
-    const gatePcts = gates.map(function(g){ return Math.round(sections.reduce(function(s,sec){ return s+gatePct(g.num,mod,sec); },0) / (secCount || 1)); });
-    let curG = gatePcts.findIndex(function(p){ return p < 100; });
+    const gatePcts = mm.gatePcts;
+    let curG = mm.curG;
     const where = pct === 0 ? '尚未開始' : curG < 0 ? '全部 Gate 完成' : '目前 Gate ' + gates[curG].num + '・' + gates[curG].name;
     const segs = gates.map(function(g, i) {
       var p = gatePcts[i];
@@ -113,7 +110,7 @@ function renderOverview() {
         '<span class="ov-module-chevron"><svg class=\"chev\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span>' +
       '</button>' +
       '<div class="ov-module-body">' +
-        '<div class="ov-sections-label" style="margin-top:0">'+WORKFLOWS[getWorkflowKey(mod)].name+'</div>' +
+        '<div class="ov-sections-label" style="margin-top:0">'+mm.workflowName+'</div>' +
         '<div class="ov-gates">'+gateRows+'</div>' +
         '<div class="ov-sections-label">小節細項</div>' +
         '<div class="ov-sections">'+sectionRows+'</div>' +

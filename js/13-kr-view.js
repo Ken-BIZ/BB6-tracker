@@ -2,75 +2,22 @@
    KR 視角（專案概況）
    以本季 OKR 中「自動：整體專案完成度」的 KR 為準（目標、期間都從 OKR 頁讀取）
 ═══════════════════════════════════════════════════════════ */
-var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // Weeks from now until the end of `day` (a local midnight). The one count every page shows.
 function weeksUntilDayEnd(day) { return Math.max(0, (day.getTime() + 86400000 - Date.now()) / WEEK_MS); }
 
 // The running quarter's KR measured by 整體專案完成度, with its objective
 function activeProjectKR() {
   if (!okr.loaded) return null;
-  var q = defaultOKRQuarter();
-  var objs = okr.objectives.filter(function(o){ return o.quarter === q; });
-  for (var i = 0; i < objs.length; i++) {
-    var krs = okr.krs.filter(function(k){ return k.objective_id === objs[i].id; });
-    for (var j = 0; j < krs.length; j++) {
-      if (krs[j].metric === 'project_completion') {
-        var dueStr = krDueStr(krs[j]);
-        var start = parseDay(objs[i].start_date), endEx = parseDay(dueStr);
-        endEx.setDate(endEx.getDate() + 1);
-        return { o: objs[i], kr: krs[j], label: 'KR' + (j + 1), target: parseFloat(krs[j].target) || 0, start: start, endEx: endEx, dueStr: dueStr };
-      }
-    }
-  }
-  return null;
+  return KRCalc.activeProjectKR(okrData(), defaultOKRQuarter());
 }
 
 // Module completion from a { sec: { taskId: score } } map — same rounding as modulePct
-function modulePctFrom(mod, secScores) {
-  var secs = getSections(mod);
-  if (!secs.length) return 0;
-  var sum = 0;
-  secs.forEach(function(sec) {
-    var active = getActiveTasks(sec, mod);
-    if (!active.length) return;
-    var s = secScores[sec] || {};
-    sum += Math.round(active.reduce(function(a,t){ return a + (s[t.id] || 0); }, 0) / (active.length * 10) * 100);
-  });
-  return Math.round(sum / secs.length);
-}
-function avg1(arr) { return arr.length ? Math.round(arr.reduce(function(a,b){ return a+b; }, 0) / arr.length * 10) / 10 : 0; }
-
+function modulePctFrom(mod, secScores) { return Progress.modulePctFrom(calcState(), mod, secScores); }
 // 整體專案完成度 with one decimal (projectPct() rounds to an integer)
-function projectPctExact() { return avg1(MODULES.map(modulePct)); }
-
-var sortedLogCache = { src: null, list: [] };
-function sortedLog(logData) {
-  if (sortedLogCache.src !== logData) {
-    sortedLogCache.src  = logData;
-    sortedLogCache.list = (logData || []).map(function(e){ return { mod: e.mod, sec: e.sec, taskId: e.taskId, score: parseInt(e.score) || 0, t: new Date(e.ts) }; })
-      .sort(function(a,b){ return a.t - b.t; });
-  }
-  return sortedLogCache.list;
-}
-
+function projectPctExact() { return Progress.projectPctExact(calcState()); }
+function sortedLog(logData) { return Progress.sortedLog(logData); }
 // Replays the log and returns, for each time (ascending), every module's completion and the project average
-function replayProject(logData, times) {
-  var entries = sortedLog(logData);
-  var state = {};
-  MODULES.forEach(function(mod){ state[mod] = {}; });
-  var idx = 0;
-  return times.map(function(time) {
-    while (idx < entries.length && entries[idx].t <= time) {
-      var e = entries[idx++];
-      if (!state[e.mod]) continue;
-      if (!state[e.mod][e.sec]) state[e.mod][e.sec] = {};
-      state[e.mod][e.sec][e.taskId] = e.score;
-    }
-    var mods = {};
-    MODULES.forEach(function(mod){ mods[mod] = modulePctFrom(mod, state[mod]); });
-    return { t: time, mods: mods, project: avg1(MODULES.map(function(m){ return mods[m]; })) };
-  });
-}
+function replayProject(logData, times) { return Progress.replayProject(calcState(), logData, times); }
 
 function mdLabel(d) { return (d.getMonth()+1) + '/' + d.getDate(); }
 function signed(n) { return (n > 0 ? '+' : '') + fmtNum(n); }
@@ -79,39 +26,7 @@ function signed(n) { return (n > 0 ? '+' : '') + fmtNum(n); }
 function computeKRStats(logData) {
   var k = activeProjectKR();
   if (!k || !logData) return null;
-  var now  = new Date();
-  var cur  = projectPctExact();
-  var lastCut = getWeekCutoff(now);
-  var times = [k.start];
-  for (var w = 4; w >= 0; w--) times.push(new Date(lastCut.getTime() - w * WEEK_MS));
-  var snaps = replayProject(logData, times);
-  var startVal  = snaps[0].project;
-  var rate      = Math.max(0, (snaps[5].project - snaps[1].project) / 4);
-  var weeksLeft = Math.max(0, (k.endEx - now) / WEEK_MS);   // = weeksUntilDayEnd(due date)
-  // Weeks inside the 4-week window that are far above the others inflate the rate
-  var weeks = [2, 3, 4, 5].map(function(i){ return { end: snaps[i].t, delta: Math.max(0, snaps[i].project - snaps[i - 1].project) }; });
-  var spikes = weeks.filter(function(wk) {
-    var others = weeks.filter(function(o){ return o !== wk; });
-    var otherAvg = others.reduce(function(a, o){ return a + o.delta; }, 0) / others.length;
-    return wk.delta >= 1 && wk.delta > otherAvg * 1.5;
-  });
-  var calm = weeks.filter(function(wk){ return spikes.indexOf(wk) < 0; });
-  var calmRate = spikes.length && calm.length ? calm.reduce(function(a, wk){ return a + wk.delta; }, 0) / calm.length : null;
-  var elapsed   = Math.max(0, Math.min(1, (now - k.start) / (k.endEx - k.start)));
-  var gap       = Math.max(0, k.target - cur);
-  // Next milestone still ahead, with the weekly pace needed to reach it
-  var next = krMilestones(k.kr).filter(function(m){ return dayEnd(m.date) > now; })[0] || null;
-  var nextWeeks = next ? Math.max(0, (dayEnd(next.date) - now) / WEEK_MS) : 0;
-  return {
-    next: next, nextRequired: next && nextWeeks > 0 ? Math.max(0, next.value - cur) / nextWeeks : null,
-    k: k, now: now, cur: cur, startVal: startVal, rate: rate, weeksLeft: weeksLeft, elapsed: elapsed, gap: gap,
-    required:  weeksLeft > 0 ? gap / weeksLeft : null,
-    projected: Math.min(100, cur + rate * weeksLeft),
-    spikes: spikes, calmRate: calmRate,
-    calmProjected: calmRate === null ? null : Math.min(100, cur + calmRate * weeksLeft),
-    paceNow:   krPaceAt(k.kr, now),
-    modulesEq: gap / (100 / MODULES.length)
-  };
+  return KRCalc.stats(calcState(), okrData(), k, logData, new Date());
 }
 var krStats = null;
 var krScheduled = null;   // { pct, noForecast, ontime } from the departure board, for the scenario row
@@ -180,18 +95,15 @@ function renderKRPanel() {
   }
   var s = krStats = computeKRStats(lastLogData);
   if (title) title.textContent = s.k.label + ' ' + s.k.kr.title + '・' + quarterDeadlineText(s.k);
-  var reach   = s.cur >= s.k.target;
-  var onTrack = reach || s.projected >= s.k.target;
-  var status  = reach ? ['done', '已達成'] : onTrack ? ['ok', '預計達標'] : ['behind', '預計未達標'];
-  var paceOk  = s.cur >= s.paceNow;
+  var v       = KRCalc.verdict(s);
+  var reach   = v.reach, onTrack = v.onTrack, status = v.status;
   var dueFull = formatDay(s.k.dueStr);
-  var paceGap = fmtNum(Math.abs(s.cur - s.paceNow));
   var big = document.getElementById('kr-big');
   if (big) big.innerHTML = '<div class="kr-big-val">' + flap(fmtNum(s.cur) + '%', 'kr-big') + '</div><div class="kr-big-label">目前完成度</div>';
   var verdict = document.getElementById('kr-verdict');
   if (verdict) {
     verdict.className = 'kr-verdict ' + status[0];
-    var margin = fmtNum(Math.abs(s.projected - s.k.target));
+    var margin = fmtNum(v.margin);
     verdict.innerHTML =
       '<div class="kr-verdict-main"><span>' + status[1] + (reach ? '' : '・') + '</span>' +
         (reach ? '' : '<span>' + (onTrack ? '截止時比目標高 ' : '截止時比目標少 ') + margin + ' 個百分點</span>') + '</div>' +
@@ -202,7 +114,7 @@ function renderKRPanel() {
       (reach ? '' : '<div id="kr-scen"></div>');
     renderScenarioRow();
   }
-  var slow = s.required !== null && s.rate < s.required;
+  var slow = v.slow;
   tiles.innerHTML =
     '<div class="kr-pace">' +
       '<span><small>目標 ' + dueFull + '</small><b>' + flap(fmtNum(s.k.target) + '%', 'kr-target') + '</b><em>' + (s.gap > 0 ? '目前還差 ' + fmtNum(s.gap) + ' 個百分點・約 ' + fmtNum(s.modulesEq) + ' 個模組' : '已達成') + '</em></span>' +
@@ -422,21 +334,7 @@ function renderKRBurnup(s) {
 
 /* ── 關卡瓶頸：製作中模組各任務的小節狀態 ── */
 // The first 小節 still waiting on one task: in progress first, then the first that can start
-function firstPendingSection(taskId) {
-  var ready = null;
-  var mods = bottleneckModules();
-  for (var i = 0; i < mods.length; i++) {
-    var secs = getSections(mods[i]);
-    for (var j = 0; j < secs.length; j++) {
-      if (!getActiveTasks(secs[j], mods[i]).some(function(t){ return t.id === taskId; })) continue;
-      var sc = getScore(taskId, mods[i], secs[j]);
-      if (sc >= 10) continue;
-      if (sc > 0) return { mod: mods[i], sec: secs[j] };
-      if (!ready && isPrereqMet(taskId, mods[i], secs[j])) ready = { mod: mods[i], sec: secs[j] };
-    }
-  }
-  return ready;
-}
+function firstPendingSection(taskId) { return Progress.firstPendingSection(calcState(), bottleneckModules(), taskId); }
 // From 專案概況 to the place the work is: 進度填報 on that module (and 小節, when known)
 function openInTracker(mod, sec) {
   switchPage('tracker');
@@ -445,32 +343,9 @@ function openInTracker(mod, sec) {
 }
 window.openInTracker = openInTracker;
 
-function bottleneckModules() {
-  var today = calKey(new Date());
-  return MODULES.filter(function(mod) {
-    var pct = modulePct(mod);
-    if (pct >= 100) return false;
-    var start = baseline.moduleStart[mod];
-    return pct > 0 || (start && start.replace(/-/g,'') <= today);
-  });
-}
+function bottleneckModules() { return Progress.bottleneckModules(calcState(), calKey(new Date())); }
 // 專案概況 banner: time-of-day greeting plus the signed-in member's own pending sections
-function memberPending(member) {
-  var total = 0, byTask = {};
-  bottleneckModules().forEach(function(mod) {
-    getSections(mod).forEach(function(sec) {
-      getActiveTasks(sec, mod).forEach(function(t) {
-        if (t.owners.indexOf(member) < 0) return;
-        var sc = getScore(t.id, mod, sec);
-        if (sc >= 10 || (sc === 0 && !isPrereqMet(t.id, mod, sec))) return;
-        total++;
-        byTask[t.name] = (byTask[t.name] || 0) + 1;
-      });
-    });
-  });
-  var top = Object.keys(byTask).sort(function(a, b){ return byTask[b] - byTask[a]; })[0] || null;
-  return { total: total, top: top, topCount: top ? byTask[top] : 0 };
-}
+function memberPending(member) { return Progress.memberPending(calcState(), bottleneckModules(), member); }
 // Warnings the green headline must not hide: modules past their forecast, and the objective's other KRs
 var krOverdue = [];   // module codes past their forecast completion, set by renderForecastCards
 function renderOtherKRs() {
@@ -509,41 +384,11 @@ function renderBottleneck() {
   if (!boardDataReady()) { el.innerHTML = ''; renderWeeklyGreeting(); return; }
   var mods = bottleneckModules();
   if (!mods.length) { el.innerHTML = '<div class="okr-empty">目前沒有製作中的模組</div>'; return; }
-  var html = '';
-  var pending = [];   // every task with sections waiting on someone, across workflows
-  Object.keys(WORKFLOWS).forEach(function(key) {
-    var wfMods = mods.filter(function(m){ return getWorkflowKey(m) === key; });
-    if (!wfMods.length) return;
-    var wf = WORKFLOWS[key];
-    var byOwner = {};
-    var rows = wf.tasks.map(function(t) {
-      var c = { done: 0, doing: 0, ready: 0, waiting: 0, total: 0 };
-      var perMod = {};
-      wfMods.forEach(function(mod) {
-        getSections(mod).forEach(function(sec) {
-          if (getActiveTasks(sec, mod).indexOf(t) < 0) return;
-          var sc = getScore(t.id, mod, sec);
-          c.total++;
-          if (sc >= 10) c.done++;
-          else if (sc > 0) { c.doing++; perMod[mod] = (perMod[mod] || 0) + 1; }
-          else if (isPrereqMet(t.id, mod, sec)) { c.ready++; perMod[mod] = (perMod[mod] || 0) + 1; }
-          else c.waiting++;
-        });
-      });
-      if (c.ready + c.doing > 0) {
-        var gate = wf.gates.filter(function(g){ return g.num === t.gate; })[0];
-        pending.push({ t: t, c: c, wf: wf, gate: gate, perMod: perMod });
-      }
-      t.owners.forEach(function(o) {
-        byOwner[o] = byOwner[o] || { ready: 0, doing: 0 };
-        byOwner[o].ready += c.ready; byOwner[o].doing += c.doing;
-      });
-      return { t: t, c: c };
-    });
-    var owners = TASK_OWNERS.filter(function(o){ return byOwner[o]; });
-    var top = owners.slice().sort(function(a,b){ return (byOwner[b].ready + byOwner[b].doing) - (byOwner[a].ready + byOwner[a].doing); })[0];
-    html += '<div class="bn-wf">' +
-      '<div class="bn-wf-head"><span class="bn-wf-name">' + wf.name + '</span><span class="bn-wf-mods">' + wfMods.join('、') + '</span></div>' +
+  var m = Views.bottleneck(calcState(), mods);
+  var html = m.workflows.map(function(w) {
+    var wf = w.wf, byOwner = w.byOwner, owners = w.owners, top = w.top, rows = w.rows;
+    return '<div class="bn-wf">' +
+      '<div class="bn-wf-head"><span class="bn-wf-name">' + wf.name + '</span><span class="bn-wf-mods">' + w.mods.join('、') + '</span></div>' +
       '<div class="bn-owners">' + owners.map(function(o) {
         var b = byOwner[o], load = b.ready + b.doing;
         return '<div class="bn-owner' + (o === top && load > 0 ? ' top' : '') + '"><span class="owner-chip ' + CHIP_CLASS[o] + '">' + o + '</span>' +
@@ -567,18 +412,10 @@ function renderBottleneck() {
         '</div>';
       }).join('') + '</div>' +
     '</div>';
-  });
-  // The gate holding the most pending sections (ready + in progress), and who it waits on, for the verdict card
-  var gateLoad = {};
-  pending.forEach(function(p) {
-    var key = p.wf.name + '|' + p.t.gate;
-    var g = gateLoad[key] = gateLoad[key] || { wf: p.wf, num: p.t.gate, name: p.gate ? p.gate.name : '', ready: 0, doing: 0, owners: {} };
-    g.ready += p.c.ready; g.doing += p.c.doing;
-    p.t.owners.forEach(function(o){ g.owners[o] = (g.owners[o] || 0) + p.c.ready + p.c.doing; });
-  });
+  }).join('');
+  // The gate holding the most pending sections, and who it waits on, for the verdict card
   var stuckEl = document.getElementById('kr-stuck');
-  var topGate = Object.keys(gateLoad).map(function(k){ return gateLoad[k]; }).sort(function(a, b){ return (b.ready + b.doing) - (a.ready + a.doing); })[0];
-  var topOwner = topGate ? Object.keys(topGate.owners).sort(function(a, b){ return topGate.owners[b] - topGate.owners[a]; })[0] : null;
+  var topGate = m.topGate, topOwner = m.topOwner;
   krTopOwner = topOwner || null;
   if (stuckEl) {
     var isMe = topOwner && topOwner === currentMember;
@@ -591,15 +428,14 @@ function renderBottleneck() {
   }
   renderWeeklyGreeting();
   renderWeekChanges();
-  // Most pending sections first; ties go to the task with more not yet started
-  pending.sort(function(a, b){ return (b.c.ready + b.c.doing) - (a.c.ready + a.c.doing) || b.c.ready - a.c.ready; });
-  var top = pending.slice(0, 3);
+  // Most pending sections first (the model's order)
+  var top = m.top;
   var topHtml = top.length
     ? '<ol class="bn-top">' + top.map(function(p) {
-        var load = p.c.ready + p.c.doing;
-        var where = Object.keys(p.perMod).map(function(m){ return m + ' ' + p.perMod[m]; }).join('、');
+        var load = p.load;
+        var where = p.where;
         var tipId = 'bn-tip-' + p.t.id;
-        var go = firstPendingSection(p.t.id);
+        var go = p.go;
         // The whole pass is one target: the button's ::after covers it, so the list stays a list
         return '<li class="bn-top-item">' +
           '<div class="bn-top-num"><b>' + load + '</b><span>小節待處理</span></div>' +
@@ -652,30 +488,15 @@ function renderForecastCards() {
     return;
   }
   var k = activeProjectKR();
-  var N = MODULES.length;
-  var share = 100 / N;
   var today = new Date(); today.setHours(0, 0, 0, 0);
-  var rows = modulesByForecast().map(function(mod) {
-    var f = computeModuleForecast(mod);
-    var state = f.currentPct >= 100 ? 'done' : !f.completionDate ? 'unknown' : (k && f.completionDate >= k.endEx) ? 'late' : f.completionDate < today ? 'overdue' : 'ontime';
-    return { mod: mod, f: f, state: state, remain: (100 - f.currentPct) / N };
-  });
-  // Not started and no forecast yet: folded into one line instead of a row each
-  var idle = rows.filter(function(r){ return r.state === 'unknown' && r.f.currentPct === 0; });
-  var open = rows.filter(function(r){ return r.state !== 'done' && idle.indexOf(r) < 0; });
-  var done = rows.filter(function(r){ return r.state === 'done'; });
+  var m = Views.board(calcState(), k, today);
 
   if (summary) {
     if (k) {
-      // Past-due modules have already missed their own forecast, so only their current progress counts
-      var reachable = rows.reduce(function(s, r){ return s + (r.state === 'done' || r.state === 'ontime' ? 100 : r.f.currentPct); }, 0) / N;
-      var ontime  = rows.filter(function(r){ return r.state === 'ontime'; });
-      var overdue = rows.filter(function(r){ return r.state === 'overdue'; });
+      var overdue = m.overdue;
       krOverdue = overdue.map(function(r){ return r.mod; });
       renderOtherKRs();
-      var short  = k.target - reachable;
-      var noForecast = rows.filter(function(r){ return r.state === 'unknown'; });
-      krScheduled = { pct: reachable, noForecast: noForecast.length, ontime: ontime.length };
+      krScheduled = { pct: m.reachable, noForecast: m.noForecast.length, ontime: m.ontime.length };
       renderScenarioRow();
       summary.innerHTML = overdue.length
         ? '<div class="kr-note contrib-note board-advice">' + overdue.map(function(r){ return r.mod; }).join('、') + ' 已超過預計完工日仍未完成（看板上只算目前進度）。' +
@@ -686,7 +507,7 @@ function renderForecastCards() {
     }
   }
 
-  container.innerHTML = renderDepartureBoard(open, idle, done, share, k);
+  container.innerHTML = renderDepartureBoard(m, k);
 }
 
 /* ── 出發看板：模組依預計完工排序；Gate 或狀態變動的列持續亮起，直到在這台瀏覽器點過 ── */
@@ -695,24 +516,9 @@ var BOARD_STATUS = { ontime: ['ok', 'KR 期限前完成'], overdue: ['late', '�
 function boardSeen() { try { return JSON.parse(localStorage.getItem(BOARD_SEEN_KEY) || 'null'); } catch (e) { return null; } }
 function boardSeenSave(map) { try { localStorage.setItem(BOARD_SEEN_KEY, JSON.stringify(map)); } catch (e) {} }
 // Index of the gate the module is working in (first gate under 100%), or the gate count when all are done
-function moduleCurrentGate(mod) {
-  var gates = getGates(mod);
-  for (var i = 0; i < gates.length; i++) if (moduleGatePct(mod, gates[i].num) < 100) return i;
-  return gates.length;
-}
+function moduleCurrentGate(mod) { return Progress.moduleCurrentGate(calcState(), mod); }
 // Owner with the most sections ready or in progress inside one module
-function moduleTopOwner(mod) {
-  var load = {};
-  getSections(mod).forEach(function(sec) {
-    getActiveTasks(sec, mod).forEach(function(t) {
-      var sc = getScore(t.id, mod, sec);
-      if (sc >= 10 || (sc === 0 && !isPrereqMet(t.id, mod, sec))) return;
-      t.owners.forEach(function(o){ load[o] = (load[o] || 0) + 1; });
-    });
-  });
-  var top = Object.keys(load).sort(function(a, b){ return load[b] - load[a]; })[0];
-  return top ? { who: top, n: load[top] } : null;
-}
+function moduleTopOwner(mod) { return Progress.moduleTopOwner(calcState(), mod); }
 // 'idle' is only how a not-started row is shown; it is stored under its underlying state
 function boardSig(r) { return moduleCurrentGate(r.mod) + '|' + (r.state === 'idle' ? 'unknown' : r.state); }
 function goToBottleneck() {
@@ -735,10 +541,11 @@ function markBoardSeen(mod) {
 var boardRowsCache = [];
 // Change tracking compares like with like only once every module's scores and the settings have arrived
 function boardDataReady() { return baselineReady && MODULES.every(function(m){ return moduleLoaded[m]; }); }
-function renderDepartureBoard(open, idle, done, share, k) {
-  var shownIdle = idle.slice(0, 2);
-  var rows = open.concat(shownIdle.map(function(r){ return { mod: r.mod, f: r.f, state: 'idle', remain: r.remain }; }));
-  boardRowsCache = open.concat(idle).concat(done);
+// m = Views.board(…): the rows to show, plus every module for change tracking
+function renderDepartureBoard(m, k) {
+  var idle = m.idle, done = m.done, share = m.share;
+  var rows = m.shown;
+  boardRowsCache = m.open.concat(idle).concat(done);
   var ready = boardDataReady();
   var seen = ready ? boardSeen() : {};
   if (ready && !seen) { seen = {}; boardRowsCache.forEach(function(r){ seen[r.mod] = boardSig(r); }); boardSeenSave(seen); }
@@ -748,19 +555,18 @@ function renderDepartureBoard(open, idle, done, share, k) {
     if (added) boardSeenSave(seen);
   }
   var changedCount = 0;
-  var whos = rows.map(function(r){ var o = r.state === 'idle' ? null : moduleTopOwner(r.mod); return o ? o.who : null; }).filter(Boolean);
-  var oneWho = whos.length > 1 && whos.every(function(w){ return w === whos[0]; }) ? whos[0] : null;
+  var oneWho = m.oneWho;
   var html = (oneWho ? '<div class="board-owner-note">各製作中模組待處理最多的都是 <span class="owner-chip neutral ' + CHIP_CLASS[oneWho] + '">' + oneWho + '</span>，所以看板不另列負責人。</div>' : '') +
     '<div class="board' + (oneWho ? ' no-who' : '') + '" role="table" aria-label="出發看板">' +
     '<div class="board-row board-hd" role="row"><span role="columnheader">模組</span><span role="columnheader">名稱・完成度</span><span role="columnheader">預計完工</span><span role="columnheader">目前 Gate</span><span role="columnheader">待處理最多</span><span role="columnheader">狀態' + (k ? '（' + formatDay(k.dueStr) + ' 前）' : '') + '</span></div>' +
     rows.map(function(r) {
-      var f = r.f, gates = getGates(r.mod), cur = moduleCurrentGate(r.mod);
+      var f = r.f, gates = r.gates, cur = r.cur;
       var changed = seen[r.mod] !== undefined && seen[r.mod] !== boardSig(r);
       if (changed) changedCount++;
-      var name = (baseline.moduleNames[r.mod] || '').trim();
+      var name = r.name;
       var date = f.completionDate ? (f.completionDate.getMonth() + 1 + '/' + String(f.completionDate.getDate()).padStart(2, '0')) : '—';
       var st = BOARD_STATUS[r.state] || BOARD_STATUS.unknown;
-      var owner = r.state === 'idle' ? null : moduleTopOwner(r.mod);
+      var owner = r.owner;
       var started = f.currentPct > 0;
       return '<div class="board-row' + (changed ? ' changed' : '') + (st[0] === 'late' ? ' late' : '') + (r.state === 'idle' ? ' idle' : '') + '" role="row">' +
         '<span class="board-code" role="cell">' + flap(r.mod, 'bc-' + r.mod) + '</span>' +
@@ -773,9 +579,9 @@ function renderDepartureBoard(open, idle, done, share, k) {
         '<span class="board-status ' + st[0] + '" role="cell">' + st[1] + (changed ? '<button type="button" class="board-new" onclick="event.stopPropagation();markBoardSeen(\'' + r.mod + '\')" aria-label="' + r.mod + ' 有變動，標為已看過">有變動</button>' : '') + '</span>' +
       '</div>';
     }).join('') + '</div>';
-  var more = idle.length - shownIdle.length;
+  var more = m.moreIdle.length;
   if (more > 0) html += '<div class="board-idle-strip"><span class="board-idle-label">另有 ' + more + ' 個模組尚未開始・各可貢獻 ' + fmtNum(share) + '%</span><span class="board-idle-codes">' +
-    idle.slice(2).map(function(r){ return flap(r.mod); }).join('') + '</span></div>';
+    m.moreIdle.map(function(r){ return flap(r.mod); }).join('') + '</span></div>';
   if (done.length) html += '<div class="contrib-done">已完成 ' + done.length + ' 個模組：' + done.map(function(r){ return r.mod; }).join('、') + '（已貢獻 ' + fmtNum(done.length * share) + '%）</div>';
   var btn = document.getElementById('board-seen-btn');
   if (btn) btn.hidden = changedCount === 0;

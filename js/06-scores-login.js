@@ -3,65 +3,20 @@
 ═══════════════════════════════════════════════════════════ */
 function getScore(taskId, mod, sec) {
   mod = mod || currentModule; sec = sec || currentSection;
-  const task = TASKS.find(function(t){ return t.id === taskId; });
-  if (task && task.moduleLevel) return (allScores[mod] && allScores[mod]['__module__'] && allScores[mod]['__module__'][taskId]) || 0;
-  return (allScores[mod] && allScores[mod][sec] && allScores[mod][sec][taskId]) || 0;
+  return Progress.score(calcState(), taskId, mod, sec);
 }
 function isPrereqMet(taskId, mod, sec) {
   mod = mod || currentModule; sec = sec || currentSection;
-  var task = TASKS.find(function(t){ return t.id === taskId; });
-  // lastSectionOnly tasks require ALL sections' prereqs to be complete
-  var checkAllSections = task.lastSectionOnly || false;
-  return task.prereqs.every(function(p) {
-    var pt = TASKS.find(function(t){ return t.id === p; });
-    if (pt && pt.moduleLevel) {
-      return ((allScores[mod] && allScores[mod]['__module__'] && allScores[mod]['__module__'][p]) || 0) >= 10;
-    }
-    if (checkAllSections) {
-      // All sections must have this prereq completed
-      return getSections(mod).every(function(s) {
-        // Skip sections where this prereq task doesn't apply
-        var activeTasks = getActiveTasks(s, mod);
-        var taskExists  = activeTasks.some(function(t){ return t.id === p; });
-        if (!taskExists) return true; // not applicable — skip
-        return getScore(p, mod, s) >= 10;
-      });
-    }
-    return getScore(p, mod, sec) >= 10;
-  });
+  return Progress.isPrereqMet(calcState(), taskId, mod, sec);
 }
-function prereqPct(taskId, mod, sec) {
-  const task = TASKS.find(function(t){ return t.id === taskId; });
-  if (!task.prereqs.length) return 100;
-  return Math.round(task.prereqs.reduce(function(s,p){ return s+getScore(p,mod,sec); },0) / task.prereqs.length * 10);
-}
-function gatePct(n, mod, sec) {
-  var ts = getActiveTasks(sec, mod).filter(function(t){ return t.gate === n; });
-  if (!ts.length) return 0;
-  return Math.round(ts.reduce(function(s,t){ return s+getScore(t.id,mod,sec); },0) / (ts.length*10) * 100);
-}
-function sectionPct(mod, sec) {
-  var active = getActiveTasks(sec, mod);
-  if (!active.length) return 0;
-  return Math.round(active.reduce(function(s,t){ return s+getScore(t.id,mod,sec); },0) / (active.length*10) * 100);
-}
-function modulePct(mod) {
-  const secs = getSections(mod);
-  return Math.round(secs.reduce(function(s,sec){ return s+sectionPct(mod,sec); },0) / secs.length);
-}
+function prereqPct(taskId, mod, sec) { return Progress.prereqPct(calcState(), taskId, mod, sec); }
+function gatePct(n, mod, sec) { return Progress.gatePct(calcState(), n, mod, sec); }
+function sectionPct(mod, sec) { return Progress.sectionPct(calcState(), mod, sec); }
+function modulePct(mod) { return Progress.modulePct(calcState(), mod); }
 // Whole project: plain average of every module's completion
-function projectPct() {
-  return Math.round(MODULES.map(modulePct).reduce(function(a,b){ return a+b; },0) / MODULES.length);
-}
-function moduleGatePct(mod, gateNum) {
-  const secs = getSections(mod);
-  if (!secs.length) return 0;
-  return Math.round(secs.reduce(function(s,sec){ return s+gatePct(gateNum,mod,sec); },0) / secs.length);
-}
-function isGateDone(n, mod, sec) {
-  var ts = getActiveTasks(sec, mod).filter(function(t){ return t.gate === n; });
-  return ts.length > 0 && ts.every(function(t){ return getScore(t.id,mod,sec) >= 10; });
-}
+function projectPct() { return Progress.projectPct(calcState()); }
+function moduleGatePct(mod, gateNum) { return Progress.moduleGatePct(calcState(), mod, gateNum); }
+function isGateDone(n, mod, sec) { return Progress.isGateDone(calcState(), n, mod, sec); }
 
 /* ═══════════════════════════════════════════════════════════
    LOGIN

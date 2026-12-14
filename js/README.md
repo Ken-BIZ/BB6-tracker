@@ -9,6 +9,7 @@ every file and to the inline `onclick` handlers, exactly as before.
 | `01-supabase-auth` | Supabase client, Google sign-in (company domain only) |
 | `02-sheets-backup` | silent backup to Google Sheets |
 | `03-config` | members, workflows, tasks, gates, modules |
+| `calc/*` | the calculation layer (below) |
 | `04-state` | scores, current page / module / section |
 | `05-db-sync` | Supabase reads and writes, sync status |
 | `06-scores-login` | score helpers, name picker, updateScore |
@@ -34,3 +35,25 @@ Rules while this structure stands:
 - The `window.*` export block moved from the end of the charts section to `99-init.js` for that reason; it
   references functions from later files. Top-level functions are already globals, so this changes nothing.
 - Start-up code stays in `99-init.js`, loaded last.
+
+## Calculation layer (`calc/`, refactor phase 4)
+
+Every formula lives here as a pure function: no DOM, no globals that change at run time. Data comes in as
+arguments, so the same code runs in Node (`node tools/regression/calc-node.js` checks it against the
+browser's golden figures).
+
+| File | Holds |
+|---|---|
+| `calc/dates.js` | `calKey`, `getWeekCutoff` (Wed 18:30), `parseDay`, `dayEnd`, `avg1`, `WEEK_MS` |
+| `calc/progress.js` | `Progress`: score → gate → section → module → project %, prerequisites, log replay, open nodes, bottleneck modules |
+| `calc/forecast.js` | `Forecast`: working-week maths over the holiday calendar, module completion forecast, forecast order |
+| `calc/kr.js` | `KRCalc`: due dates, milestones, the pace line, KR status, the 專案概況 KR statistics and verdict |
+| `calc/views.js` | `Views`: the data behind 卡關, 出發看板 and 整體專案進度, so their render functions only build HTML |
+
+Inputs:
+- `st` = `calcState()` (in `04-state.js`): `{ scores, baseline, holidays }`
+- `od` = `okrData()`: `{ objectives, krs, updates, log }`
+- "now" is always passed in.
+
+The old global names (`getScore`, `modulePct`, `computeKRStats`, `krStatus`, …) remain as one-line wrappers
+that pass the live state, so callers and inline handlers did not change.

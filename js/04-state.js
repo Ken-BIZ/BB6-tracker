@@ -29,32 +29,14 @@ initScores();
 function hasFullEditAccess(member) { return member === 'Ken' || isAdmin(member); }
 function canEditBaseline(member) { return ['Ken','Daniel'].indexOf(member) >= 0 || isAdmin(member); }
 
-function getModuleSectionCount(mod) {
-  var total = parseInt(baseline.videoSections[mod]) || 0;
-  return total > 0 ? total : SECTIONS_PER_MODULE; // default 20
-}
+// Everything the calc layer (js/calc/) needs from the live app state, read fresh on every call
+function calcState() { return { scores: allScores, baseline: baseline, holidays: holidayCal }; }
+// The OKR data the KR maths reads (log = score history, null until loaded)
+function okrData() { return { objectives: okr.objectives, krs: okr.krs, updates: okr.updates, log: lastLogData }; }
 
-function getSections(mod) {
-  var prefix = mod.replace('C','');
-  var count  = getModuleSectionCount(mod);
-  var result = [];
-  for (var i = 1; i <= count; i++) result.push(prefix + '.' + i);
-  return result;
-}
-
-function isLastSection(mod, sec) {
-  var total = getModuleSectionCount(mod);
-  var num   = parseInt(sec.split('.')[1]);
-  return num === total;
-}
+function getModuleSectionCount(mod) { return Progress.sectionCount(calcState(), mod); }
+function getSections(mod) { return Progress.sections(calcState(), mod); }
+function isLastSection(mod, sec) { return Progress.isLastSection(calcState(), mod, sec); }
 // Returns the module's workflow tasks visible for a given section (filters firstSectionOnly)
-function getActiveTasks(sec, mod) {
-  var isFirst  = sec && sec.endsWith('.1');
-  var isLast   = isLastSection(mod, sec);
-  return getTasks(mod).filter(function(t) {
-    if (t.firstSectionOnly  && !isFirst) return false;
-    if (t.lastSectionOnly   && !isLast)  return false;
-    return true;
-  });
-}
+function getActiveTasks(sec, mod) { return Progress.activeTasks(calcState(), sec, mod); }
 

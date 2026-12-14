@@ -3,18 +3,7 @@
    週期：週四 00:00 → 週三 18:30
    快照：每週三 18:30 的整體完成百分比
 ═══════════════════════════════════════════════════════════ */
-function getWeekCutoff(date) {
-  // Returns the most recent Wednesday 18:30 cutoff before or equal to date
-  var d = new Date(date);
-  // day: 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
-  var day = d.getDay();
-  // Days since last Wednesday
-  var daysBack = day >= 3 ? day - 3 : day + 4;
-  d.setDate(d.getDate() - daysBack);
-  d.setHours(18, 30, 0, 0);
-  if (d > date) d.setDate(d.getDate() - 7);
-  return d;
-}
+// getWeekCutoff(date) lives in calc/dates.js
 
 var WEEKDAY_ZH = ['日','一','二','三','四','五','六'];
 function formatDateLabel(date) {

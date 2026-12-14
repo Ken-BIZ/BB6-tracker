@@ -59,13 +59,10 @@ const WORKFLOWS = {
 const LEGACY_WORKFLOW_MODULES = ['C1','C2','C3','C4','C5','TA1','TA4'];
 const TASKS = WORKFLOWS.legacy.tasks.concat(WORKFLOWS.ai.tasks);  // every task, for lookups by id
 
-function getWorkflowKey(mod) {
-  var key = baseline.moduleWorkflow[mod];
-  if (WORKFLOWS[key]) return key;
-  return LEGACY_WORKFLOW_MODULES.indexOf(mod) >= 0 ? 'legacy' : 'ai';
-}
-function getTasks(mod) { return WORKFLOWS[getWorkflowKey(mod)].tasks; }
-function getGates(mod) { return WORKFLOWS[getWorkflowKey(mod)].gates; }
+// Which workflow a module uses (完工預測設定, else its default); the rule lives in calc/progress.js
+function getWorkflowKey(mod) { return Progress.workflowKey(calcState(), mod); }
+function getTasks(mod) { return Progress.tasks(calcState(), mod); }
+function getGates(mod) { return Progress.gates(calcState(), mod); }
 
 const MEMBERS       = ['Daniel','Ken','Ellen'];
 const TASK_OWNERS   = ['Daniel','Ken','Ellen','AI'];  // who tasks are assigned to; AI tasks are reported by Ken

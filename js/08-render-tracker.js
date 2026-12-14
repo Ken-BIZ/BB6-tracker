@@ -110,21 +110,7 @@ function scoreBtnsHTML(task, sc, canEdit) {
    RENDER MEMBERS
 ═══════════════════════════════════════════════════════════ */
 // 進度填報 for the person reporting: their open tasks across sections, or a hint when only viewing
-function memberOpenTasks(member) {
-  var out = [];
-  bottleneckModules().forEach(function(mod) {
-    getSections(mod).forEach(function(sec) {
-      getActiveTasks(sec, mod).forEach(function(t) {
-        if (t.owners.indexOf(member) < 0) return;
-        var sc = getScore(t.id, mod, sec);
-        if (sc >= 10 || (sc === 0 && !isPrereqMet(t.id, mod, sec))) return;
-        out.push({ mod: mod, sec: sec, t: t, doing: sc > 0 });
-      });
-    });
-  });
-  // In progress first, then the order modules and sections appear
-  return out.sort(function(a, b){ return (b.doing ? 1 : 0) - (a.doing ? 1 : 0); });
-}
+function memberOpenTasks(member) { return Progress.memberOpenTasks(calcState(), bottleneckModules(), member); }
 // From a summary chip or 我的待處理: open that 小節 and bring its reporting area into view
 function goToTaskAndShow(mod, sec) {
   goToTask(mod, sec);
@@ -189,26 +175,7 @@ function openTrackerOnMyWork() {
 
 /* ── 進度填報: the chosen module at a glance — completion, and where nodes are still open per Gate ──
    A node is one task in one 小節; module-level tasks count once. */
-function moduleOpenNodes(mod) {
-  var gates = getGates(mod).map(function(g){ return { g: g, left: 0, doing: 0, secs: [] }; });
-  var once = {};
-  getSections(mod).forEach(function(sec) {
-    getActiveTasks(sec, mod).forEach(function(t) {
-      if (t.moduleLevel) { if (once[t.id]) return; once[t.id] = true; }
-      var sc = getScore(t.id, mod, sec);
-      if (sc >= 10) return;
-      var row = gates.find(function(x){ return x.g.num === t.gate; });
-      if (!row) return;
-      row.left++;
-      if (sc > 0) row.doing++;
-      var e = row.secs.find(function(x){ return x.sec === sec; });
-      if (!e) { e = { sec: sec, n: 0, steps: [] }; row.secs.push(e); }
-      e.n++;
-      e.steps.push({ name: t.name, doing: sc > 0, who: (t.owners || []).join('、') });
-    });
-  });
-  return gates;
-}
+function moduleOpenNodes(mod) { return Progress.moduleOpenNodes(calcState(), mod); }
 function renderModuleSummary() {
   var el = document.getElementById('tracker-summary');
   if (!el) return;
