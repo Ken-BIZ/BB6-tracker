@@ -6,3 +6,6 @@ node_modules
 
 # Data snapshots downloaded from BB6 (real team data, for local testing only)
 bb6-snapshot-*.json
+
+# regression runs (the reference lives in tools/regression/baseline)
+tools/regression/run/
