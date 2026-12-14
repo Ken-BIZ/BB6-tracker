@@ -107,7 +107,7 @@ function cheerCollapsed() { return storeGet('bb6-cheer-collapsed') === '1'; }
 function cheerHTML(page) {
   if (page !== CHEER_PAGE || !CHEER_ART[page]) return '';
   if (cheerCollapsed()) {
-    return '<button type="button" class="cheer-open" onclick="cheerShow()" aria-expanded="false">' +
+    return '<button type="button" class="cheer-open"' + act('cheerShow') + ' aria-expanded="false">' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>顯示今日問候</button>';
   }
   var line = cheerPick(page);
@@ -116,9 +116,9 @@ function cheerHTML(page) {
     '<div class="cheer-text" aria-live="polite">' +
       '<p class="cheer-line">' + escHtml(cheerGreeting()) + '</p>' +
       '<p class="cheer-quote">' + escHtml(line) + '</p>' +
-      '<div class="cheer-actions"><button type="button" class="cheer-btn" onclick="cheerNext(\'' + page + '\')">換一句</button></div>' +
+      '<div class="cheer-actions"><button type="button" class="cheer-btn"' + act('cheerNext', page) + '>換一句</button></div>' +
     '</div>' +
-    '<button type="button" class="cheer-x" onclick="cheerHide()" aria-expanded="true" aria-label="收起問候（可再點「顯示今日問候」打開）" title="收起問候（可再點「顯示今日問候」打開）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+    '<button type="button" class="cheer-x"' + act('cheerHide') + ' aria-expanded="true" aria-label="收起問候（可再點「顯示今日問候」打開）" title="收起問候（可再點「顯示今日問候」打開）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
   '</div>';
 }
 function renderCheers() { Object.keys(CHEER_ART).forEach(renderCheer); }

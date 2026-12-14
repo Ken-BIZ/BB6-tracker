@@ -82,7 +82,7 @@ function renderKRPanel() {
         '<div class="kr-verdict-main"><span>尚未設定 KR</span></div>' +
         '<div class="kr-verdict-sub">本季還沒有以「自動：整體專案完成度」計算的 KR，所以無法判斷能否達標。' +
           (canEditOKR(currentMember) ? '' : '由 Daniel 在 OKR 頁設定。') + '</div>' +
-        (canEditOKR(currentMember) ? '<button type="button" class="weekly-settings-btn kr-unset-go" onclick="switchPage(\'okr\')">到 OKR 頁設定</button>' : '');
+        (canEditOKR(currentMember) ? '<button type="button" class="weekly-settings-btn kr-unset-go"' + act('switchPage', 'okr') + '>到 OKR 頁設定</button>' : '');
     }
     if (bigEl) bigEl.innerHTML = '<div class="kr-big-val">' + flap(fmtNum(projectPctExact()) + '%', 'kr-big') + '</div><div class="kr-big-label">目前整體完成度</div>';
     if (title) title.textContent = 'KR 達成追蹤';
@@ -339,7 +339,6 @@ function openInTracker(mod, sec) {
   if (sec) goToTaskAndShow(mod, sec);
   else if (mod !== currentModule) switchRModule(mod);
 }
-window.openInTracker = openInTracker;
 
 function bottleneckModules() { return Progress.bottleneckModules(calcState(), calKey(new Date())); }
 // 專案概況 banner: time-of-day greeting plus the signed-in member's own pending sections
@@ -355,11 +354,11 @@ function renderOtherKRs() {
     var st = krStatus(k);
     return '<span class="kr-other"><span class="kr-other-num">KR' + (i + 1) + '</span>' + escHtml(k.title) +
       ' <b class="kr-other-cur">' + fmtNum(krCurrent(k)) + '%</b><span class="kr-other-st ' + st[0] + '">' + st[1] + '</span>' +
-      '<button type="button" class="kr-stuck-link" onclick="switchPage(\'okr\')">看 OKR</button></span>';
+      '<button type="button" class="kr-stuck-link"' + act('switchPage', 'okr') + '>看 OKR</button></span>';
   }).join('');
   var late = krOverdue.length
     ? '<span class="kr-other kr-late"><b class="kr-late-n">' + krOverdue.length + '</b> 個模組已逾預計完工（' + krOverdue.join('、') + '）' +
-      '<button type="button" class="kr-stuck-link" onclick="goToBoard()">看看板</button></span>'
+      '<button type="button" class="kr-stuck-link"' + act('goToBoard') + '>看看板</button></span>'
     : '';
   el.innerHTML = late + rows;
 }
@@ -438,7 +437,7 @@ function renderBottleneck() {
           '<div class="bn-top-main">' +
             '<div class="bn-top-task">' + escHtml(p.t.name) + '</div>' +
             '<div class="bn-top-owners">' + p.t.owners.map(function(o){ return '<span class="owner-chip ' + CHIP_CLASS[o] + '">' + o + '</span>'; }).join('') + '</div>' +
-            (go ? '<button type="button" class="bn-top-go" aria-describedby="' + tipId + '" onclick="openInTracker(\'' + go.mod + '\',\'' + go.sec + '\')">從 ' + go.mod + '・' + go.sec + ' 開始 <span aria-hidden="true">→</span></button>' : '') +
+            (go ? '<button type="button" class="bn-top-go" aria-describedby="' + tipId + '"' + act('openInTracker', go.mod, go.sec) + '>從 ' + go.mod + '・' + go.sec + ' 開始 <span aria-hidden="true">→</span></button>' : '') +
           '</div>' +
           '<div class="bn-tip" role="tooltip" id="' + tipId + '">' +
             '<b>' + escHtml(p.t.name) + '</b>' +
@@ -496,7 +495,7 @@ function renderForecastCards() {
       renderScenarioRow();
       summary.innerHTML = overdue.length
         ? '<div class="kr-note contrib-note board-advice">' + overdue.map(function(r){ return r.mod; }).join('、') + ' 已超過預計完工日仍未完成（看板上只算目前進度）。' +
-            '<button type="button" class="board-advice-btn" onclick="openBaseline()">更新完工預測設定</button></div>'
+            '<button type="button" class="board-advice-btn"' + act('openBaseline') + '>更新完工預測設定</button></div>'
         : '';
     } else {
       summary.innerHTML = '';
@@ -565,13 +564,13 @@ function renderDepartureBoard(m, k) {
       var started = f.currentPct > 0;
       return '<div class="board-row' + (changed ? ' changed' : '') + (st[0] === 'late' ? ' late' : '') + (r.state === 'idle' ? ' idle' : '') + '" role="row">' +
         '<span class="board-code" role="cell">' + flap(r.mod, 'bc-' + r.mod) + '</span>' +
-        '<span class="board-name" role="cell"><b><button type="button" class="board-go" onclick="' + (changed ? 'markBoardSeen(\'' + r.mod + '\');' : '') + 'openInTracker(\'' + r.mod + '\')" aria-label="' + r.mod + (name ? ' ' + escHtml(name) : '') + '：到進度填報">' + (name ? escHtml(name) : '（未命名）') + '</button></b><small>' + f.currentPct + '%・剩餘可貢獻 +' + fmtNum(r.remain) + '%</small></span>' +
+        '<span class="board-name" role="cell"><b><button type="button" class="board-go"' + act('boardGo', r.mod, !!changed) + ' aria-label="' + r.mod + (name ? ' ' + escHtml(name) : '') + '：到進度填報">' + (name ? escHtml(name) : '（未命名）') + '</button></b><small>' + f.currentPct + '%・剩餘可貢獻 +' + fmtNum(r.remain) + '%</small></span>' +
         '<span class="board-date" role="cell" title="' + (f.completionDate ? f.completionDate.getFullYear() + '/' + formatDate(f.completionDate) : (f.reason || '')) + '">' + (f.completionDate ? flap(date, 'bd-' + r.mod) : '<span class="board-dim">—</span>') + '</span>' +
         '<span class="board-gate" role="cell"><span class="gate-segs">' + gates.map(function(g, i) {
             return '<i class="' + (i < cur ? 'd' : i === cur && started ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + '"></i>'; }).join('') + '</span>' +
           '<small>' + (cur >= gates.length ? '全部完成' : started ? 'Gate ' + gates[cur].num + '・' + gates[cur].name : '尚未開始') + '</small></span>' +
         '<span class="board-who" role="cell">' + (owner ? '<span class="owner-chip ' + CHIP_CLASS[owner.who] + '">' + owner.who + '</span> ' + flap(String(owner.n), 'bw-' + r.mod) : '<span class="board-dim">—</span>') + '</span>' +
-        '<span class="board-status ' + st[0] + '" role="cell">' + st[1] + (changed ? '<button type="button" class="board-new" onclick="event.stopPropagation();markBoardSeen(\'' + r.mod + '\')" aria-label="' + r.mod + ' 有變動，標為已看過">有變動</button>' : '') + '</span>' +
+        '<span class="board-status ' + st[0] + '" role="cell">' + st[1] + (changed ? '<button type="button" class="board-new"' + act('markBoardSeen', r.mod) + ' data-stop aria-label="' + r.mod + ' 有變動，標為已看過">有變動</button>' : '') + '</span>' +
       '</div>';
     }).join('') + '</div>';
   var more = m.moreIdle.length;

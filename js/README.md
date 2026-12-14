@@ -1,13 +1,15 @@
 # js/
 
 The app's main `<script>` from `index.html`, moved out verbatim (refactor phase 2). They are still classic
-scripts sharing one global scope, loaded in file-number order, so every function and variable is visible to
-every file and to the inline `onclick` handlers, exactly as before.
+scripts sharing one global scope, loaded in the order `index.html` lists them, so every top-level function is
+visible to every later file. Markup carries no inline JavaScript: buttons name an action (`data-action`) and
+`actions.js` runs it (below).
 
 | File | What it holds |
 |---|---|
 | `03-config` | members, workflows, tasks, gates, modules |
 | `store` | `Store`: every value the app changes while it runs; `Prefs`: every localStorage key (below) |
+| `actions` | the one click / change / input / toggle listener and the registry of named actions (below) |
 | `permissions` | every front-end permission check (below) |
 | `calc/*` | the calculation layer (below) |
 | `data/supabase` | Supabase client and `Data`: every table read / write and the live channel (below) |
@@ -30,7 +32,7 @@ every file and to the inline `onclick` handlers, exactly as before.
 | `18-snapshot` | data snapshot download (Ken) |
 | `19-week-changes` | 本週變動 |
 | `20-nav-dots` | sidebar red dots |
-| `99-init` | `window.*` exports for inline handlers, then start-up (must stay last) |
+| `99-init` | start-up (must stay last) |
 
 Rules while this structure stands:
 - Code that runs at load time may only call functions from its own file or an earlier one: a function
@@ -59,7 +61,7 @@ Inputs:
 - "now" is always passed in.
 
 The old global names (`getScore`, `modulePct`, `computeKRStats`, `krStatus`, …) remain as one-line wrappers
-that pass the live state, so callers and inline handlers did not change.
+that pass the live state, so callers did not change.
 
 ## Data, sign-in and permissions (refactor phase 6)
 
@@ -96,4 +98,30 @@ The app's mutable state is one object, `Store`, in five groups:
 - `Prefs` lists every localStorage key (`Prefs.KEYS`) and reads / writes them without ever throwing
   (`get`, `set`, `remove`, `getJSON`, `setJSON`; `storeGet` / `storeSet` are short names for the first two).
   Only the theme boot script in `index.html` reads storage on its own, before any script loads.
+
+## Actions: `actions.js` (refactor phase 7)
+
+Markup names what a control does; it carries no JavaScript.
+
+| Markup | Event | Template helper |
+|---|---|---|
+| `data-action="name"` | click | `act('name', arg, …)` |
+| `data-change="name"` | change | `onChange('name', arg, …)` |
+| `data-input="name"` | input | `onInput('name', arg, …)` |
+| `data-toggle="name"` | toggle (`<details>`) | written in `index.html` |
+| `data-stop` | a click goes no further than this element | |
+
+- Arguments ride in `data-args` as JSON (`data-args='["okr"]'`); the helpers escape them. A handler that needs
+  the control itself (a `<select>`'s value, a checkbox, `data-sheet` / `data-cell`) reads it from the element.
+- One listener per event type on `document`, in the capture phase, so an action runs before any other click
+  handler, as an inline `onclick` did. It walks from the clicked element up, running every action it meets
+  (inner first, the way inline handlers bubbled) until an element with `data-stop`. There the real event is
+  stopped too, at that element, so `document` listeners (closing pop-ups, the sheet editor) see exactly what
+  they saw before. Disabled controls run nothing.
+- Register a new action in `actions.js`: `Actions.calls('click', ['fnName'])` when the markup's arguments go straight
+  to a top-level function, or `Actions.define('click', { name: function (args, el, event) { … } })` otherwise.
+- `node tools/regression/actions-check.js` fails on any inline handler, any action used but not registered, and any
+  registered action that is never used. The browser probe `tools/regression/actions.js` checks the rendered pages.
+- Shared markup pieces: `okrModalActions(save, del)` (the OKR forms' footer) and `sheetJumpOpen(…)` (a row that
+  jumps to one cell of a sheet).
 

@@ -29,4 +29,3 @@ function weekSheetsRetry() {
   ['video', 'material'].forEach(function(src){ if (weekSheetsFailed[src]) { weekSheetsFailed[src] = false; ensureSheetData(src); } });
   renderWeekChanges();
 }
-window.weekSheetsRetry = weekSheetsRetry;

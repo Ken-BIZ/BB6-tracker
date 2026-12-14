@@ -154,9 +154,9 @@ function navHintFill(p) {
   var items = navDotLists[p] || [], MAX = 6, el = navHintEl();
   el.setAttribute('aria-label', NAV_DOT_NAMES[p] + '待查看');
   el.innerHTML = '<div class="nav-hint-head">' + NAV_DOT_NAMES[p] + '・' + items.length + ' 項待查看</div>' +
-    '<ul>' + items.slice(0, MAX).map(function(t, i){ return '<li><button type="button" class="nav-hint-go" onclick="navGo(\'' + p + '\',' + i + ')">' + t.html + '</button></li>'; }).join('') + '</ul>' +
+    '<ul>' + items.slice(0, MAX).map(function(t, i){ return '<li><button type="button" class="nav-hint-go"' + act('navGo', p, i) + '>' + t.html + '</button></li>'; }).join('') + '</ul>' +
     '<div class="nav-hint-foot">' + (items.length > MAX ? '<span>另外還有 ' + (items.length - MAX) + ' 項</span>' : '<span>點一項就會帶你過去</span>') +
-      '<button type="button" class="nav-hint-all" onclick="navReadAll(\'' + p + '\')">全部標為已讀</button></div>';
+      '<button type="button" class="nav-hint-all"' + act('navReadAll', p) + '>全部標為已讀</button></div>';
 }
 function navHintShow(p) {
   clearTimeout(navHintHide);
@@ -246,7 +246,7 @@ function renderWeekChanges() {
       var who = Object.keys(byWho).sort(function(a, b){ return byWho[b] - byWho[a]; });
       prog.innerHTML = wkPanel('本週完成', n, '個節點', n ? (
         '<div class="wk-sub">依模組</div><div class="wk-chips">' + mods.map(function(m) {
-          return '<button type="button" class="wk-chip" onclick="switchPage(\'tracker\');switchRModule(\'' + m + '\')">' + m + '<b>' + byMod[m] + '</b></button>';
+          return '<button type="button" class="wk-chip"' + act('openModuleInTracker', m) + '>' + m + '<b>' + byMod[m] + '</b></button>';
         }).join('') + '</div>' +
         '<div class="wk-sub">依回報人</div><div class="wk-who">' + who.map(function(w) {
           return '<span>' + escHtml(w) + ' <b>' + byWho[w] + '</b></span>';
@@ -276,7 +276,7 @@ function renderWeekChanges() {
   });
   noteRows.sort(function(a, b){ return String(b.x.at).localeCompare(String(a.x.at)); });
   function item(src, title, sheet, cell, where, col, text, meta) {
-    return '<button type="button" class="wk-item" data-src="' + src + '" data-sheet="' + escHtml(sheet) + '" data-cell="' + escHtml(cell) + '" onclick="openSheetAt(this.dataset.src, this.dataset.sheet, this.dataset.cell)">' +
+    return '<button type="button" class="wk-item" data-src="' + src + '" data-sheet="' + escHtml(sheet) + '" data-cell="' + escHtml(cell) + '"' + act('openSheetAt') + '>' +
       '<span class="wk-item-where"><span class="focus-tab">' + title + '</span>' + escHtml(where) + (col ? '<span class="chg-col">' + escHtml(col) + '</span>' : '') + '</span>' +
       '<span class="wk-item-text">' + escHtml(text) + '</span>' +
       '<span class="wk-item-meta">' + escHtml(meta) + '</span></button>';
@@ -284,7 +284,7 @@ function renderWeekChanges() {
   // A failed sheet counts as settled: show what did load, and name the one that didn't with a retry
   var waiting = loaded + failed.length < 2;
   var failLine = failed.length ? '<p class="wk-fail" role="status">讀不到「' + failed.join('」「') + '」・' +
-    '<button type="button" class="wk-retry" onclick="weekSheetsRetry()">再試一次</button></p>' : '';
+    '<button type="button" class="wk-retry"' + act('weekSheetsRetry') + '>再試一次</button></p>' : '';
   function emptyText(none) { return waiting ? '讀取試算表中…' : failed.length === 2 ? '' : none; }   // both failed: the retry line says it all
   if (dis) dis.innerHTML = wkPanel('待討論', (waiting && !items.length) || failed.length === 2 ? null : items.length, '項',
     items.map(function(i){ return item(i.src, i.title, i.sheet, i.cell, i.where, i.col, i.text, i.meta); }).join(''),

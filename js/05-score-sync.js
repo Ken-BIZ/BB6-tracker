@@ -72,7 +72,7 @@ function setSyncStatus(state, text, detail) {
   if (box) {
     if (detail) box.title = '技術細節：' + detail; else box.removeAttribute('title');
     var retry = document.getElementById('sync-retry');
-    if (state === 'error' && !retry) box.insertAdjacentHTML('beforeend', '<button type="button" class="sync-retry" id="sync-retry" onclick="location.reload()">重新整理</button>');
+    if (state === 'error' && !retry) box.insertAdjacentHTML('beforeend', '<button type="button" class="sync-retry" id="sync-retry"' + act('reload') + '>重新整理</button>');
     if (state !== 'error' && retry) retry.remove();
   }
 }

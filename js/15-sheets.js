@@ -274,7 +274,7 @@ function renderSheetPage(src) {
       '<p>在那之前，可以先<a href="' + meta.url + '" target="_blank" rel="noopener">在 Google 試算表開啟</a>。</p></div>';
   } else if (st.error && !st.data) {
     body = '<div class="sheet-note error" role="alert"><h3>讀不到' + meta.title + '</h3><p>' + escHtml(st.error) + '</p>' +
-      '<button type="button" class="weekly-settings-btn" onclick="sheetLoad(\'' + src + '\')">再試一次</button></div>';
+      '<button type="button" class="weekly-settings-btn"' + act('sheetLoad', src) + '>再試一次</button></div>';
   } else if (!st.data) {
     body = '<div class="board-loading" role="status"><i class="board-skel"></i><i class="board-skel"></i><i class="board-skel"></i><span class="sr-only">讀取試算表中</span></div>';
   } else {
@@ -289,7 +289,7 @@ function renderSheetPage(src) {
         '<div><h2 class="section-title sheet-title">' + meta.title + '</h2>' +
           '<div class="sheet-sub" id="sheet-status-' + src + '" role="status" aria-live="polite"></div></div>' +
         '<div class="sheet-actions">' +
-          '<button type="button" class="weekly-settings-btn" onclick="sheetLoad(\'' + src + '\')">重新整理</button>' +
+          '<button type="button" class="weekly-settings-btn"' + act('sheetLoad', src) + '>重新整理</button>' +
           '<a class="weekly-settings-btn" href="' + meta.url + '" target="_blank" rel="noopener">在試算表開啟' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>' +
         '</div>' +
@@ -321,6 +321,10 @@ function sheetWhen(iso) {
 function sheetRangeStart(days) {
   var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (days - 1));
   return d.getTime();
+}
+// Opening tag of a row that jumps to one cell of the sheet (changes, flags, auto-flags); the caller closes it
+function sheetJumpOpen(cls, src, sheet, cell) {
+  return '<button type="button" class="' + cls + '" data-sheet="' + escHtml(sheet) + '" data-cell="' + escHtml(cell) + '"' + act('sheetJump', src) + '>';
 }
 var SHEET_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 
@@ -472,20 +476,20 @@ function renderSheetFeed(src) {
         '<span class="focus-n">' + flap(String(groups.length)) + '<small>列</small></span>' +
         '<div class="focus-range" role="group" aria-label="時間範圍">' + SHEET_RANGES.map(function(x) {
           var on = x.d === st.range;
-          return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" onclick="sheetSetRange(\'' + src + '\',' + x.d + ')">' + x.label + '</button>';
+          return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"' + act('sheetSetRange', src, x.d) + '>' + x.label + '</button>';
         }).join('') + '</div>' +
       '</div>' +
       (fresh && st.seenAt ? '<p class="focus-sub"><b>' + fresh + ' 列</b>是你上次來之後改的</p>' : '') +
       (colList.length > 1 ? '<div class="sheet-colchips" role="group" aria-label="依欄位篩選">' +
-        '<button type="button" class="sheet-chip' + (!st.changeCol ? ' on' : '') + '" aria-pressed="' + !st.changeCol + '" onclick="sheetFilterCol(\'' + src + '\', \'\')">全部欄位</button>' +
+        '<button type="button" class="sheet-chip' + (!st.changeCol ? ' on' : '') + '" aria-pressed="' + !st.changeCol + '"' + act('sheetFilterCol', src, '') + '>全部欄位</button>' +
         colList.map(function(k) {
           var on = st.changeCol === k;
-          return '<button type="button" class="sheet-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-col="' + escHtml(k) + '" onclick="sheetFilterCol(\'' + src + '\', this.dataset.col)">' + escHtml(k) + ' <b>' + byCol[k] + '</b></button>';
+          return '<button type="button" class="sheet-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-col="' + escHtml(k) + '"' + act('sheetFilterCol', src, k) + '>' + escHtml(k) + ' <b>' + byCol[k] + '</b></button>';
         }).join('') + '</div>' : '') +
       (!groups.length ? '<p class="focus-empty">' + rangeLabel + '沒有修改。' + (st.range < 7 ? '可以切到「近 7 天」看看。' : '') + '</p>' :
       '<ol class="focus-list chg-list" data-scroll="chg">' + groups.map(function(g) {
         return '<li class="chg-card' + (g.fresh ? ' fresh' : '') + '">' +
-          '<button type="button" class="chg-head" data-sheet="' + escHtml(g.sheet) + '" data-cell="' + escHtml(g.cell) + '" onclick="sheetJump(\'' + src + '\', this.dataset.sheet, this.dataset.cell)">' +
+          sheetJumpOpen('chg-head', src, g.sheet, g.cell) +
             '<span class="chg-title">' + escHtml(g.label) + '</span>' +
             '<span class="chg-meta">' + tabTag(g.sheet) + '<time datetime="' + escHtml(g.at) + '">' + sheetWhen(g.at) + '</time>' +
               '<span class="chg-who">' + escHtml(g.who.join('、')) + '</span>' +
@@ -493,7 +497,7 @@ function renderSheetFeed(src) {
           '</button>' +
           '<ul class="chg-cols">' + g.cols.map(function(c) {
             var wasEmpty = !c.from.trim(), nowEmpty = !c.to.trim();
-            return '<li><button type="button" class="chg-col-row" data-sheet="' + escHtml(g.sheet) + '" data-cell="' + escHtml(c.cell) + '" onclick="sheetJump(\'' + src + '\', this.dataset.sheet, this.dataset.cell)">' +
+            return '<li>' + sheetJumpOpen('chg-col-row', src, g.sheet, c.cell) +
               '<span class="chg-col">' + escHtml(c.column) + '</span>' +
               '<span class="chg-text"><span class="chg-verb">' + (wasEmpty && nowEmpty ? '填了又清空' : wasEmpty ? '新增' : nowEmpty ? '清空' : '改為') + (c.n > 1 ? '・改了 ' + c.n + ' 次' : '') + '</span>' +
                 (!nowEmpty ? '<span class="chg-to">' + escHtml(c.to) + '</span>' : '') +
@@ -515,22 +519,22 @@ function renderSheetFeed(src) {
       '<ul class="focus-list" data-scroll="dis">' +
         dis.open.map(function(f) {
           return '<li class="flag-item">' +
-            '<button type="button" class="flag-main" data-sheet="' + escHtml(f.sheet) + '" data-cell="' + escHtml(f.cell) + '" onclick="sheetJump(\'' + src + '\', this.dataset.sheet, this.dataset.cell)">' +
+            sheetJumpOpen('flag-main', src, f.sheet, f.cell) +
               '<span class="flag-where">' + tabTag(f.sheet) + escHtml(f.row || f.cell) + (f.column ? '<span class="chg-col">' + escHtml(f.column) + '</span>' : '') + '</span>' +
               '<span class="flag-note' + (f.note ? '' : ' muted') + '">' + escHtml(f.note || '（沒寫要討論什麼）') + '</span>' +
               '<span class="flag-meta">' + escHtml(sheetWho(f.by)) + ' 標記・' + sheetWhen(f.at) + '</span>' +
             '</button>' +
-            '<button type="button" class="sc-btn ghost flag-act" data-id="' + escHtml(f.id) + '" onclick="sheetResolveFlag(\'' + src + '\', this.dataset.id)">已處理</button>' +
+            '<button type="button" class="sc-btn ghost flag-act" data-id="' + escHtml(f.id) + '"' + act('sheetResolveFlag', src, String(f.id)) + '>已處理</button>' +
           '</li>';
         }).join('') +
         dis.auto.map(function(a, i) {
           return '<li class="flag-item auto">' +
-            '<button type="button" class="flag-main" data-sheet="' + escHtml(a.sheet) + '" data-cell="' + escHtml(a.cell) + '" onclick="sheetJump(\'' + src + '\', this.dataset.sheet, this.dataset.cell)">' +
+            sheetJumpOpen('flag-main', src, a.sheet, a.cell) +
               '<span class="flag-where">' + tabTag(a.sheet) + escHtml(a.label) + '<span class="chg-col">' + escHtml(a.column) + '</span></span>' +
               '<span class="flag-note">' + escHtml(a.text) + '</span>' +
               '<span class="flag-meta">備註裡有「' + escHtml(a.hit) + '」，自動列入</span>' +
             '</button>' +
-            (canFlag ? '<button type="button" class="sc-btn ghost flag-act" onclick="sheetSkipAuto(\'' + src + '\',' + i + ')">略過</button>' : '') +
+            (canFlag ? '<button type="button" class="sc-btn ghost flag-act"' + act('sheetSkipAuto', src, i) + '>略過</button>' : '') +
           '</li>';
         }).join('') + '</ul>') +
       (dis.done.length ? '<details class="flag-done"><summary>近 2 週處理完 ' + dis.done.length + ' 項</summary><ul>' + dis.done.map(function(f) {
@@ -552,7 +556,7 @@ function renderSheetFeed(src) {
         return (multiSheet ? '<li class="miss-sheet">' + escHtml(m.sheet.name) + '<span>' + m.total + ' 格</span></li>' : '') +
           m.groups.map(function(g) {
             var cols = Object.keys(g.cols).sort(function(a, b){ return g.cols[b] - g.cols[a]; });
-            return '<li><button type="button" class="miss-row" onclick="sheetShowMissing(\'' + src + '\',' + m.ti + ',' + g.gid + ')">' +
+            return '<li><button type="button" class="miss-row"' + act('sheetShowMissing', src, m.ti, g.gid) + '>' +
               '<span class="miss-name">' + escHtml(sheetGroupLabel(m.sheet, g.gid)) + '</span>' +
               '<span class="miss-n">' + g.n + ' 格' + SHEET_ARROW + '</span>' +
               '<span class="miss-cols">' + cols.map(function(k){ return escHtml(k) + ' ' + g.cols[k]; }).join('・') +
@@ -697,26 +701,26 @@ function renderSheetControls(src, keepMenu) {
   var hierName = sheet.hier.length ? String((sheet.grid[sheet.headerRow - 1] || [])[sheet.hier[0]] || '').trim() : '';
   el.innerHTML =
     (sheets.length > 1 ? '<div class="sheet-tabs" role="group" aria-label="工作表">' + sheets.map(function(sh, i) {
-      return '<button type="button" class="reporter-tab' + (i === st.tab ? ' active' : '') + '" aria-pressed="' + (i === st.tab) + '" onclick="sheetSetTab(\'' + src + '\',' + i + ')">' + escHtml(sh.name) + '</button>';
+      return '<button type="button" class="reporter-tab' + (i === st.tab ? ' active' : '') + '" aria-pressed="' + (i === st.tab) + '"' + act('sheetSetTab', src, i) + '>' + escHtml(sh.name) + '</button>';
     }).join('') + '</div>' : '') +
     '<div class="sheet-filters">' +
       (sheet.groups.length > 1 ? '<label class="sheet-field"><span>' + escHtml(hierName || '分組') + '</span>' +
-        '<select class="section-select" onchange="sheetSetGroup(\'' + src + '\', this.value)"><option value="">全部</option>' +
+        '<select class="section-select"' + onChange('sheetSetGroup', src) + '><option value="">全部</option>' +
         sheet.groups.map(function(g){ return '<option value="' + g.gid + '"' + (String(g.gid) === String(st.group) ? ' selected' : '') + '>' + escHtml(g.label) + '</option>'; }).join('') + '</select></label>' : '') +
-      '<label class="sheet-field sheet-search"><span>搜尋</span><input type="search" class="sheet-input" value="' + escHtml(st.q) + '" placeholder="任何欄位的文字" oninput="sheetSetQuery(\'' + src + '\', this.value)"></label>' +
+      '<label class="sheet-field sheet-search"><span>搜尋</span><input type="search" class="sheet-input" value="' + escHtml(st.q) + '" placeholder="任何欄位的文字"' + onInput('sheetSetQuery', src) + '></label>' +
       '<details class="sheet-colmenu"' + (menuOpen ? ' open' : '') + '><summary class="weekly-settings-btn">欄位 ' + shownCount + '/' + sheet.cols.length + '</summary>' +
         '<div class="sheet-colmenu-pop">' + sheet.cols.map(function(c) {
           var on = hidden.indexOf(c.c) < 0;
-          return '<label class="sheet-colopt"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="sheetSetCol(\'' + src + '\',' + c.c + ',this.checked)"><span>' + escHtml(c.name) + '</span>' +
+          return '<label class="sheet-colopt"><input type="checkbox"' + (on ? ' checked' : '') + onChange('sheetSetCol', src, c.c) + '><span>' + escHtml(c.name) + '</span>' +
             (c.filled ? '' : '<small>空白</small>') + '</label>';
         }).join('') +
-        '<button type="button" class="sheet-more" onclick="sheetResetCols(\'' + src + '\')">恢復預設（藏起空白欄位）</button></div></details>' +
+        '<button type="button" class="sheet-more"' + act('sheetResetCols', src) + '>恢復預設（藏起空白欄位）</button></div></details>' +
       (sheet.groups.length > 1 ? (function() {
         // One button: fold everything while anything is open, otherwise open everything
         var allFolded = sheetFolded(src, sheet).length >= sheet.groups.length;
-        return '<button type="button" class="weekly-settings-btn" onclick="sheetFoldAll(\'' + src + '\', ' + !allFolded + ')">' + (allFolded ? '全部展開' : '全部收合') + '</button>';
+        return '<button type="button" class="weekly-settings-btn"' + act('sheetFoldAll', src, !allFolded) + '>' + (allFolded ? '全部展開' : '全部收合') + '</button>';
       })() : '') +
-      (sheet.cols.some(function(c){ return c.required; }) ? '<button type="button" class="weekly-settings-btn sheet-misstoggle' + (st.missingOnly ? ' on' : '') + '" aria-pressed="' + !!st.missingOnly + '" onclick="sheetToggleMissing(\'' + src + '\')">只看缺資料</button>' : '') +
+      (sheet.cols.some(function(c){ return c.required; }) ? '<button type="button" class="weekly-settings-btn sheet-misstoggle' + (st.missingOnly ? ' on' : '') + '" aria-pressed="' + !!st.missingOnly + '"' + act('sheetToggleMissing', src) + '>只看缺資料</button>' : '') +
       '<span class="sheet-count" id="sheet-count-' + src + '"></span>' +
     '</div>';
 }
@@ -770,7 +774,7 @@ function renderSheetTable(src) {
       var key = cols[0];
       var names = pending.map(function(it){ return String(sheetCellValue(sheet, it.r, key ? key.c : 1) || it.r).trim(); }).slice(0, 8);
       html.push('<tr class="grp-empty"><td colspan="' + span + '"><div class="grp-in">' +
-        '<button type="button" class="sheet-more" aria-expanded="' + !!open + '" onclick="sheetToggleEmpty(\'' + src + '\',' + gid + ')">' +
+        '<button type="button" class="sheet-more" aria-expanded="' + !!open + '"' + act('sheetToggleEmpty', src, gid) + '>' +
           (open ? '收起 ' + pending.length + ' 個尚未填寫的列' : '另有 ' + pending.length + ' 個尚未填寫的列') + '</button>' +
         (open ? '' : '<span class="grp-empty-names">' + escHtml(names.join('、')) + (pending.length > names.length ? '…' : '') + '</span>') +
       '</div></td></tr>');
@@ -814,7 +818,7 @@ function renderSheetTable(src) {
 function sheetHeadHTML(src, sheet, it, span, isFolded, n) {
   var top = it.level === 0;
   return '<tr class="grp lvl-' + it.level + '"><td colspan="' + span + '"><div class="grp-in">' +
-    (top ? '<button type="button" class="grp-fold" aria-expanded="' + !isFolded + '" aria-label="' + (isFolded ? '展開' : '收合') + '" onclick="sheetToggleFold(\'' + src + '\',' + it.gid + ')">' +
+    (top ? '<button type="button" class="grp-fold" aria-expanded="' + !isFolded + '" aria-label="' + (isFolded ? '展開' : '收合') + '"' + act('sheetToggleFold', src, it.gid) + '>' +
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : '') +
     '<div class="grp-parts">' + it.parts.map(function(p, i) {
       return sheetCellHTML(src, sheet, it.r, { c: p.c, name: '' }, false, 'div', 'grp-part' + (i ? ' sub' : ''));
@@ -845,7 +849,7 @@ function sheetCellHTML(src, sheet, r, col, isKey, tag, extra, hint) {
     (chip ? sheetChipsHTML(v, urls) :
     (!v && hint ? '<div class="sc-v hint">' + escHtml(hint) + '</div>' : '<div class="sc-v">' + sheetLinkify(v) + '</div>')) +
     (urls.length && !chip ? '<div class="sc-links">' + urls.map(function(u, i) {
-      return '<a class="sc-link" href="' + escHtml(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' +
+      return '<a class="sc-link" href="' + escHtml(u) + '" target="_blank" rel="noopener" data-stop>' +
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>' +
         (urls.length > 1 ? '開啟 ' + (i + 1) : '開啟') + '</a>';
     }).join('') + '</div>' : '') +
@@ -1067,8 +1071,8 @@ function sheetEdit(el, draft, notice) {
     '<textarea class="sc-input" aria-label="' + escHtml((label || sheetColLetter(c) + ' 欄') + '，第 ' + r + ' 列') + '">' + escHtml(draft !== undefined ? draft : start) + '</textarea>' +
     (sheet.chipWrite ? '<div class="sc-chiphint">' + (isChipCell ? (sheet.chipClear ? '一行一個網址：貼上新網址可更換檔案，刪掉一行就移除那個晶片，全部清空就移除整格。' : '貼上雲端硬碟網址可更換檔案，一行一個。') : '只貼雲端硬碟網址（一行一個）會變成檔案晶片。') + '</div>' : '') +
     '<div class="sc-bar"><span class="sc-hint">⌘ / Ctrl + Enter 儲存・Esc 取消</span>' +
-      '<button type="button" class="sc-btn ghost" onclick="event.stopPropagation();sheetCancel()">取消</button>' +
-      '<button type="button" class="sc-btn" onclick="event.stopPropagation();sheetSave()">儲存</button></div>';
+      '<button type="button" class="sc-btn ghost"' + act('sheetCancel') + ' data-stop>取消</button>' +
+      '<button type="button" class="sc-btn"' + act('sheetSave') + ' data-stop>儲存</button></div>';
   var ta = el.querySelector('textarea');
   function fit() { ta.style.height = 'auto'; ta.style.height = Math.min(360, ta.scrollHeight + 2) + 'px'; }
   ta.addEventListener('input', fit);

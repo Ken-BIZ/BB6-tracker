@@ -337,13 +337,13 @@ function openTrendDrilldown(title, sub, items) {
     : '<div class="trend-drilldown-empty">此區間沒有工作項目異動紀錄</div>';
 
   overlay.innerHTML =
-    '<div class="trend-drilldown-box" onclick="event.stopPropagation()">' +
+    '<div class="trend-drilldown-box" data-stop>' +
       '<div class="trend-drilldown-head">' +
         '<div>' +
           '<div class="trend-drilldown-title">'+title+'</div>' +
           (sub ? '<div class="trend-drilldown-sub">'+sub+'</div>' : '') +
         '</div>' +
-        '<button class="trend-drilldown-close" onclick="closeTrendDrilldown()">✕</button>' +
+        '<button class="trend-drilldown-close"' + act('closeTrendDrilldown') + '>✕</button>' +
       '</div>' +
       '<div class="trend-drilldown-list">'+rowsHtml+'</div>' +
     '</div>';

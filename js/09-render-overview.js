@@ -101,7 +101,7 @@ function renderOverview() {
       return '<i class="' + (p >= 100 ? 'd' : p > 0 ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + ' ' + p + '%"><b style="width:' + p + '%"></b></i>';
     }).join('');
     return '<div class="ov-module-card'+(isOpen?' open':'')+(pct===0?' idle':'')+'" id="ov-card-'+mod+'">' +
-      '<button type="button" class="ov-module-head" aria-expanded="'+isOpen+'"'+(single ? ' disabled' : ' onclick="toggleOvModule(\''+mod+'\')"')+'>' +
+      '<button type="button" class="ov-module-head" aria-expanded="'+isOpen+'"'+(single ? ' disabled' : act('toggleOvModule', mod))+'>' +
         '<span class="ov-module-name">'+flap(mod)+'</span>' +
         '<span class="ov-module-id"><span class="ov-module-title"></span><small>'+where+'</small></span>' +
         '<span class="ov-gsegs" aria-hidden="true" style="--n:'+gates.length+'">'+segs+'</span>' +
@@ -118,7 +118,7 @@ function renderOverview() {
     '</div>';
   }).join('') +
   (hidden.length || (!single && ovShowDone && MODULES.some(function(m){ return modulePct(m) >= 100; }))
-    ? '<button class="ov-done-toggle" onclick="toggleOvDone()">' +
+    ? '<button class="ov-done-toggle"' + act('toggleOvDone') + '>' +
         (ovShowDone ? '收合已完成模組' : '已完成 '+hidden.length+' 個模組（'+hidden.join('、')+'）・點此展開') +
       '</button>'
     : '');

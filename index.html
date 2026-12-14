@@ -71,23 +71,23 @@
     <div class="login-box-title" id="login-box-title">你是哪一位？</div>
     <div class="login-box-sub">請選擇你的名字以繼續填報進度</div>
     <div class="member-select-grid rows">
-      <button class="member-select-btn daniel" onclick="selectMember('Daniel','#16A34A')">
+      <button class="member-select-btn daniel" data-action="selectMember" data-args='["Daniel","#16A34A"]'>
         <div class="msb-initial">D</div>
         <div class="msb-name">Daniel</div>
         <div class="msb-role">部門主管・取得原檔</div>
       </button>
-      <button class="member-select-btn ken" onclick="selectMember('Ken','#2563EB')">
+      <button class="member-select-btn ken" data-action="selectMember" data-args='["Ken","#2563EB"]'>
         <div class="msb-initial">K</div>
         <div class="msb-name">Ken</div>
         <div class="msb-role">AI 影片製作・系統維護</div>
       </button>
-      <button class="member-select-btn ellen" onclick="selectMember('Ellen','#EA580C')">
+      <button class="member-select-btn ellen" data-action="selectMember" data-args='["Ellen","#EA580C"]'>
         <div class="msb-initial">E</div>
         <div class="msb-name">Ellen</div>
         <div class="msb-role">影片製作・QC・文件整理</div>
       </button>
     </div>
-    <button type="button" class="login-viewonly" onclick="enterViewOnly()">只檢視，不填報<span>Esc</span></button>
+    <button type="button" class="login-viewonly" data-action="enterViewOnly">只檢視，不填報<span>Esc</span></button>
   </template>
 
 <!-- APP SHELL: sidebar + content panel -->
@@ -96,24 +96,24 @@
   <div class="sb-brand">
     <img class="sb-logo" src="logo-mark.png" alt="BizCivilization">
     <span class="sb-brand-text sb-label">BB6 課程製作</span>
-    <button type="button" class="sb-menu-btn" id="sb-menu-btn" onclick="toggleSidebarMenu()" aria-expanded="false" aria-controls="sidebar" aria-label="選單">
+    <button type="button" class="sb-menu-btn" id="sb-menu-btn" data-action="toggleSidebarMenu" aria-expanded="false" aria-controls="sidebar" aria-label="選單">
       <svg class="ico-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg><svg class="ico-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
     </button>
   </div>
   <nav class="sb-nav" aria-label="頁面">
     <div class="sb-group sb-label">BB6</div>
     <div class="page-tabs sb-list">
-      <button type="button" class="page-tab sb-item active" id="tab-weekly" onclick="switchPage('weekly')" title="專案概況"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="sb-label">專案概況</span></button>
-      <button type="button" class="page-tab sb-item" id="tab-okr" onclick="switchPage('okr')" title="OKR"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span class="sb-label">OKR</span></button>
-      <button type="button" class="page-tab sb-item" id="tab-overview" onclick="switchPage('overview')" title="整體專案進度"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-5"/><path d="M13 16V8"/><path d="M18 16v-3"/></svg><span class="sb-label">整體專案進度</span></button>
-      <button type="button" class="page-tab sb-item" id="tab-tracker" onclick="switchPage('tracker')" title="進度填報"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="sb-label">進度填報</span></button>
-      <button type="button" class="page-tab sb-item" id="tab-flow" onclick="switchPage('flow')" title="流程分工"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-1"/><path d="M12 12.5v3"/></svg><span class="sb-label">流程分工</span></button>
+      <button type="button" class="page-tab sb-item active" id="tab-weekly" data-action="switchPage" data-args='["weekly"]' title="專案概況"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="sb-label">專案概況</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-okr" data-action="switchPage" data-args='["okr"]' title="OKR"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span class="sb-label">OKR</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-overview" data-action="switchPage" data-args='["overview"]' title="整體專案進度"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-5"/><path d="M13 16V8"/><path d="M18 16v-3"/></svg><span class="sb-label">整體專案進度</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-tracker" data-action="switchPage" data-args='["tracker"]' title="進度填報"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="sb-label">進度填報</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-flow" data-action="switchPage" data-args='["flow"]' title="流程分工"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-1"/><path d="M12 12.5v3"/></svg><span class="sb-label">流程分工</span></button>
     </div>
     <div class="sb-group sb-label">每週工具</div>
     <div class="sb-list">
-      <button type="button" class="page-tab sb-item" id="tab-video" onclick="switchPage('video')" title="影片清單"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/></svg><span class="sb-label">影片清單</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-video" data-action="switchPage" data-args='["video"]' title="影片清單"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/></svg><span class="sb-label">影片清單</span></button>
       <a class="sb-item sb-link" href="https://d7meeting.vercel.app/" target="_blank" rel="noopener" title="統計值填報（新分頁）"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6"/><path d="M9 15h4"/></svg><span class="sb-label">統計值填報</span><svg class="sb-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-      <button type="button" class="page-tab sb-item" id="tab-material" onclick="switchPage('material')" title="教材總表"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h14"/><path d="M8 7h8"/><path d="M8 11h6"/></svg><span class="sb-label">教材總表</span></button>
+      <button type="button" class="page-tab sb-item" id="tab-material" data-action="switchPage" data-args='["material"]' title="教材總表"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h14"/><path d="M8 7h8"/><path d="M8 11h6"/></svg><span class="sb-label">教材總表</span></button>
       <a class="sb-item sb-link" href="https://app.wordup.com.tw/dashboard/materials" target="_blank" rel="noopener" title="WU課程平台（新分頁）"><svg class="sb-ico sb-ico-wu" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#fff" stroke="rgba(0,0,0,0.08)"/><svg x="4" y="5.2" width="16" height="13.6" viewBox="21 28 42 36"><g fill="#0133BB"><circle cx="29.5" cy="35.8" r="8.2"/><rect x="22" y="50" width="14" height="14"/><path d="M44 28h19v6.6L44 46.2Z"/><path d="M44 46.8 63 57.6V64H44Z"/></g></svg></svg><span class="sb-label">WU課程平台</span><svg class="sb-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
     </div>
   </nav>
@@ -121,10 +121,10 @@
     <div class="login-chip" id="login-chip">
       <span class="login-avatar" id="login-avatar">?</span>
       <span class="login-name sb-label" id="login-name">未登入</span>
-      <button type="button" class="login-switch sb-label" onclick="showLogin()">切換</button>
+      <button type="button" class="login-switch sb-label" data-action="showLogin">切換</button>
     </div>
-    <button type="button" class="sb-item" id="snapshot-btn" onclick="downloadSnapshot()" hidden title="下載目前所有資料的快照（JSON），給本機測試用"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="sb-label">下載資料快照</span></button>
-    <button type="button" class="sb-item" id="theme-toggle" onclick="togglePalettePicker()" aria-haspopup="dialog" aria-expanded="false"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.2a1.8 1.8 0 0 0-1.3 3.1A1.8 1.8 0 0 1 12 22Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/></svg><span class="sb-label" id="theme-toggle-label">配色</span></button>
+    <button type="button" class="sb-item" id="snapshot-btn" data-action="downloadSnapshot" hidden title="下載目前所有資料的快照（JSON），給本機測試用"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="sb-label">下載資料快照</span></button>
+    <button type="button" class="sb-item" id="theme-toggle" data-action="togglePalettePicker" aria-haspopup="dialog" aria-expanded="false"><svg class="sb-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.2a1.8 1.8 0 0 0-1.3 3.1A1.8 1.8 0 0 1 12 22Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/></svg><span class="sb-label" id="theme-toggle-label">配色</span></button>
   </div>
 </aside>
 
@@ -347,8 +347,8 @@
         <div class="section-title" style="margin-bottom:0">OKR</div>
       </div>
       <div class="okr-top-actions">
-        <select class="section-select" id="okr-quarter" onchange="switchOKRQuarter(this.value)"></select>
-        <button class="btn btn-yellow" id="okr-add-objective" onclick="openObjectiveForm(null)" style="display:none">＋ 新增目標</button>
+        <select class="section-select" id="okr-quarter" data-change="switchOKRQuarter"></select>
+        <button class="btn btn-yellow" id="okr-add-objective" data-action="openObjectiveForm" data-args='[null]' style="display:none">＋ 新增目標</button>
       </div>
     </div>
     <div id="okr-content"></div>
@@ -361,7 +361,7 @@
   </footer>
 </div>
 
-<div class="okr-modal-overlay" id="okr-modal" style="display:none" onclick="closeOKRModal()"></div>
+<div class="okr-modal-overlay" id="okr-modal" style="display:none" data-action="closeOKRModal"></div>
 
 <!-- ── PAGE: 整體專案進度 ──────────────────────────── -->
 <div class="page" id="page-overview">
@@ -394,13 +394,13 @@
     </div>
     <div class="section-picker">
       <label for="section-select">小節</label>
-      <select class="section-select" id="section-select" onchange="switchSection(this.value)"></select>
+      <select class="section-select" id="section-select" data-change="switchSection"></select>
     </div>
     <div class="sync-status" id="sync-status" role="status" aria-live="polite">
       <span class="sync-dot" id="sync-dot"></span>
       <span id="sync-text">連線中...</span>
     </div>
-    <button type="button" class="btn btn-ghost tracker-csv" onclick="exportCSV()">匯出 CSV</button>
+    <button type="button" class="btn btn-ghost tracker-csv" data-action="exportCSV">匯出 CSV</button>
   </div>
 
   <!-- Gates grid -->
@@ -442,7 +442,7 @@
     <div class="weekly-topbar">
       <h2 class="sec-label" id="kr-panel-title">KR 達成追蹤</h2>
       <span class="last-saved" id="weekly-last-synced">載入中...</span>
-      <button type="button" class="weekly-settings-btn" onclick="openBaseline()" aria-controls="baseline-bar" aria-haspopup="dialog">
+      <button type="button" class="weekly-settings-btn" data-action="openBaseline" aria-controls="baseline-bar" aria-haspopup="dialog">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           完工預測設定
       </button>
@@ -474,7 +474,7 @@
 
     <!-- ── 模組對 KR 的貢獻（依預計完工排序） ── -->
     <div class="chart-card kr-card board-card">
-      <div class="board-title-row"><h3 class="chart-card-title">出發看板・模組對 KR 的貢獻</h3><button type="button" class="board-seen-btn" id="board-seen-btn" onclick="markBoardSeen()" hidden>全部標為已看過</button></div>
+      <div class="board-title-row"><h3 class="chart-card-title">出發看板・模組對 KR 的貢獻</h3><button type="button" class="board-seen-btn" id="board-seen-btn" data-action="markBoardSeen" hidden>全部標為已看過</button></div>
       <div class="chart-card-sub" id="contrib-sub">依預計完工日排序；預計完工沿用完工預測設定（起算日期＋任務時數）。Gate 或狀態有變動的模組會亮起，點一下就算看過。</div>
       <div id="forecast-cards" tabindex="-1"></div>
       <div id="contrib-summary"></div>
@@ -500,10 +500,10 @@
           </div>
           <div class="trend-controls">
             <div class="trend-tabs" id="trend-tabs">
-              <button type="button" class="trend-tab active" data-tab="single" onclick="switchTrendTab('single')">進度趨勢</button>
-              <button type="button" class="trend-tab" data-tab="all" onclick="switchTrendTab('all')">各模組總覽</button>
+              <button type="button" class="trend-tab active" data-tab="single" data-action="switchTrendTab" data-args='["single"]'>進度趨勢</button>
+              <button type="button" class="trend-tab" data-tab="all" data-action="switchTrendTab" data-args='["all"]'>各模組總覽</button>
             </div>
-            <select class="section-select" id="module-trend-select" onchange="onModuleTrendChange(this.value)"></select>
+            <select class="section-select" id="module-trend-select" data-change="onModuleTrendChange"></select>
           </div>
         </div>
         <div id="module-trend-single">
@@ -514,7 +514,7 @@
           <div id="all-modules-chart-container"></div>
         </div>
       </div>
-      <details class="chart-card chart-collapse" id="daily-chart-card" ontoggle="if (this.open && lastLogData) renderDailyChart(lastLogData)">
+      <details class="chart-card chart-collapse" id="daily-chart-card" data-toggle="dailyChartToggle">
         <summary>
           <span class="chart-card-title">單日完成度增量</span>
           <span class="chart-card-sub">選定範圍（整體專案或單一模組）每天新增的完成百分比，點擊長條可細看組成</span>
@@ -525,12 +525,12 @@
   </section>
 
   <!-- ── 完工預測設定（編輯工具，放在頁尾） ── -->
-  <div class="baseline-bar" id="baseline-bar" hidden onclick="if (event.target === this) closeBaseline()">
+  <div class="baseline-bar" id="baseline-bar" hidden data-action="closeBaselineBackdrop">
    <div class="baseline-sheet" role="dialog" aria-modal="true" aria-labelledby="baseline-title">
     <div class="baseline-bar-top">
       <h2 class="baseline-title" id="baseline-title">完工預測設定</h2>
       <span class="baseline-sub">填入每小節各任務所需時數，系統自動計算預計完工日期</span>
-      <button type="button" class="baseline-close" onclick="closeBaseline()" aria-label="關閉完工預測設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button type="button" class="baseline-close" data-action="closeBaseline" aria-label="關閉完工預測設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="baseline-body" id="baseline-body">
       <div class="baseline-grid">
@@ -547,8 +547,8 @@
       </div>
       <div class="baseline-readonly-note" id="baseline-readonly-note" style="display:none">僅 Ken、Daniel 和管理員可以修改設定</div>
       <div id="baseline-actions" style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
-        <button class="btn btn-ghost" onclick="resetBaseline()">重設</button>
-        <button class="btn btn-yellow" onclick="saveBaseline()">儲存設定</button>
+        <button class="btn btn-ghost" data-action="resetBaseline">重設</button>
+        <button class="btn btn-yellow" data-action="saveBaseline">儲存設定</button>
       </div>
     </div>
    </div>
@@ -564,9 +564,9 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<button type="button" class="tour-fab" id="tour-fab" onclick="startTour()" aria-label="使用說明" title="使用說明" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/></svg><span>說明</span></button>
+<button type="button" class="tour-fab" id="tour-fab" data-action="startTour" aria-label="使用說明" title="使用說明" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/></svg><span>說明</span></button>
 
-<div class="trend-drilldown-overlay" id="trend-drilldown-overlay" style="display:none" onclick="closeTrendDrilldown()"></div>
+<div class="trend-drilldown-overlay" id="trend-drilldown-overlay" style="display:none" data-action="closeTrendDrilldown"></div>
 
 <!-- Supabase CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -580,6 +580,7 @@
 <!-- App scripts: classic scripts sharing one global scope, in load order (see js/README.md) -->
 <script src="js/03-config.js"></script>
 <script src="js/store.js"></script>
+<script src="js/actions.js"></script>
 <script src="js/permissions.js"></script>
 <script src="js/calc/dates.js"></script>
 <script src="js/calc/progress.js"></script>

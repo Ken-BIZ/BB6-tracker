@@ -46,7 +46,7 @@ function renderReporterTabs() {
   container.innerHTML = MODULES.map(function(mod, i) {
     var isActive = (mod === currentModule);
     var done = modulePct(mod) >= 100;
-    return '<button class="reporter-tab'+(isActive?' active':'')+(done?' done':'')+'" id="rtab-'+mod+'"'+(done?' title="'+mod+' 已完成"':'')+' onclick="switchRModule(&quot;'+mod+'&quot;)">'+
+    return '<button class="reporter-tab'+(isActive?' active':'')+(done?' done':'')+'" id="rtab-'+mod+'"'+(done?' title="'+mod+' 已完成"':'')+act('switchRModule', mod)+'>'+
       '<span class="module-dot"></span>'+mod+
     '</button>';
   }).join('');
@@ -92,9 +92,9 @@ function toggleOvDone() {
 function renderOverviewTabs() {
   var container = document.getElementById('overview-filter');
   if (!container) return;
-  var existing = '<button class="ov-tab active" id="ovtab-all" onclick="switchOvTab(&quot;all&quot;)">全部模組</button>';
+  var existing = '<button class="ov-tab active" id="ovtab-all"' + act('switchOvTab', 'all') + '>全部模組</button>';
   var modTabs  = MODULES.map(function(mod) {
-    return '<button class="ov-tab" id="ovtab-'+mod+'" onclick="switchOvTab(&quot;'+mod+'&quot;)">'+mod+'</button>';
+    return '<button class="ov-tab" id="ovtab-'+mod+'"'+act('switchOvTab', mod)+'>'+mod+'</button>';
   }).join('');
   container.innerHTML = existing + modTabs;
 }

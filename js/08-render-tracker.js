@@ -102,7 +102,7 @@ function scoreBtnsHTML(task, sc, canEdit) {
   var vals = [0, 5, 10], labels = ['未開始', '進行中', '完成'];
   return vals.map(function(v, i) {
     return '<button type="button" class="score-btn" aria-pressed="' + (sc === v) + '" style="--gate-c:' + GATE_COLORS[task.gate] + '"' +
-      (canEdit ? ' onclick="updateScore(\'' + task.id + '\',' + v + ')"' : ' disabled') + '>' + labels[i] + '</button>';
+      (canEdit ? act('updateScore', task.id, v) : ' disabled') + '>' + labels[i] + '</button>';
   }).join('');
 }
 
@@ -134,7 +134,7 @@ function renderTrackerAssist() {
   if (!currentMember) {
     el.innerHTML = AUTH_DOMAIN
       ? '<div class="viewonly-banner">你的帳號目前只能檢視；需要填報權限請找 Ken 設定</div>'
-      : '<div class="viewonly-banner">目前只檢視，選你的名字才能填報 <button type="button" class="kr-stuck-link" onclick="showLogin()">選擇身分</button></div>';
+      : '<div class="viewonly-banner">目前只檢視，選你的名字才能填報 <button type="button" class="kr-stuck-link"' + act('showLogin') + '>選擇身分</button></div>';
     return;
   }
   var open = memberOpenTasks(currentMember);
@@ -152,13 +152,13 @@ function renderTrackerAssist() {
   groups.sort(function(a, b){ return (b.mod === currentModule) - (a.mod === currentModule); });
   var SHOW = 4, shown = myOpenAll ? groups : groups.slice(0, SHOW);
   el.innerHTML = '<div class="my-open"><div class="my-open-head">我的待處理 <b>' + open.length + '</b> 個小節' +
-      (groups.length > SHOW ? '<button type="button" class="my-open-more" onclick="myOpenAll=!myOpenAll;renderTrackerAssist()">' + (myOpenAll ? '收起' : '顯示全部 ' + groups.length + ' 項') + '</button>' : '') +
+      (groups.length > SHOW ? '<button type="button" class="my-open-more"' + act('toggleMyOpenAll') + '>' + (myOpenAll ? '收起' : '顯示全部 ' + groups.length + ' 項') + '</button>' : '') +
     '</div><div class="my-open-list">' +
     shown.map(function(g) {
       var here = g.mod === currentModule && g.secs.indexOf(currentSection) >= 0;
       var next = here ? g.secs[(g.secs.indexOf(currentSection) + 1) % g.secs.length] : g.secs[0];
       return '<button type="button" class="my-open-item' + (here ? ' here' : '') + '"' + (here ? ' aria-current="true"' : '') +
-        ' title="' + g.secs.join('、') + '" onclick="goToTaskAndShow(\'' + g.mod + '\',\'' + next + '\')"><span class="my-open-where">' + g.mod + '</span>' +
+        ' title="' + g.secs.join('、') + '"' + act('goToTaskAndShow', g.mod, next) + '><span class="my-open-where">' + g.mod + '</span>' +
         escHtml(g.t.name) + '<span class="my-open-st">' + g.secs.length + ' 個小節' + (g.doing ? '・進行中 ' + g.doing : '') + '</span></button>';
     }).join('') +
   '</div></div>';
@@ -215,7 +215,7 @@ function renderModuleSummary() {
           var here = e.sec === currentSection;
           var tipId = 'tsum-tip-' + mod + '-' + g.num + '-' + e.sec.replace(/\W/g, '_');
           return '<span class="tsum-secwrap"><button type="button" class="tsum-sec' + (here ? ' here' : '') + '"' + (here ? ' aria-current="true"' : '') +
-            ' aria-describedby="' + tipId + '" onclick="goToTaskAndShow(\'' + mod + '\',\'' + e.sec + '\')">' + e.sec + '</button>' +
+            ' aria-describedby="' + tipId + '"' + act('goToTaskAndShow', mod, e.sec) + '>' + e.sec + '</button>' +
             '<span class="tsum-tip" role="tooltip" id="' + tipId + '"><b>' + e.sec + ' 還缺</b>' + e.steps.map(function(st) {
               return '<span class="tsum-step"><i class="' + (st.doing ? 'doing' : '') + '"></i>' + escHtml(st.name) + '<small>' + (st.doing ? '進行中' : '未開始') + (st.who ? '・' + escHtml(st.who) : '') + '</small></span>';
             }).join('') + '</span></span>';

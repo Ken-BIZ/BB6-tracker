@@ -55,7 +55,7 @@ function showSignIn(message) {
     '<h1 class="login-box-title">登入 BB6</h1>' +
     '<div class="login-box-sub">請用 <b>@' + escHtml(AUTH_DOMAIN) + '</b> 的公司 Google 帳號登入。登入後會依信箱自動對應你的身分。</div>' +
     (message ? '<div class="login-error" role="alert">' + escHtml(message) + '</div>' : '') +
-    '<button type="button" class="login-google" onclick="authSignIn()">' + GOOGLE_G + '<span>使用 Google 帳號登入</span></button>';
+    '<button type="button" class="login-google"' + act('authSignIn') + '>' + GOOGLE_G + '<span>使用 Google 帳號登入</span></button>';
   document.getElementById('login-overlay').style.display = 'flex';
   var b = box.querySelector('.login-google');
   if (b) b.focus();

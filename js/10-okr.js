@@ -122,8 +122,8 @@ function renderObjective(o) {
     '<div class="okr-time"><span>本季時間已過 ' + Math.round(elapsed * 100) + '%</span>' +
       '<div class="okr-time-track"><div class="okr-time-fill" style="width:' + (elapsed * 100) + '%"></div></div></div>' +
     (canEdit ? '<div class="okr-actions">' +
-      '<button class="btn btn-ghost" onclick="openObjectiveForm(' + o.id + ')">編輯目標</button>' +
-      '<button class="btn btn-ghost" onclick="openKRForm(null,' + o.id + ')">＋ 新增 KR</button></div>' : '') +
+      '<button class="btn btn-ghost" ' + act('openObjectiveForm', o.id) + '>編輯目標</button>' +
+      '<button class="btn btn-ghost" ' + act('openKRForm', null, o.id) + '>＋ 新增 KR</button></div>' : '') +
     (krs.length
       ? '<div class="okr-krs">' + krs.map(function(kr, i){ return renderKR(kr, i, elapsed); }).join('') + '</div>'
       : '<div class="okr-empty" style="margin-top:20px">尚未設定 KR</div>') +
@@ -152,7 +152,7 @@ function renderKR(kr, i, elapsed) {
         '<input class="baseline-input" type="number" min="0" max="100" step="1" id="okr-val-' + kr.id + '" value="' + fmtNum(cur) + '">' +
         '<span class="baseline-unit">%</span>' +
         '<input class="baseline-input baseline-input-text" type="text" maxlength="80" id="okr-note-' + kr.id + '" placeholder="近況說明（選填）">' +
-        '<button class="btn btn-yellow" onclick="submitKRUpdate(' + kr.id + ')">更新進度</button>' +
+        '<button class="btn btn-yellow" ' + act('submitKRUpdate', kr.id) + '>更新進度</button>' +
       '</div>'
     : '';
   return '<div class="okr-kr">' +
@@ -160,8 +160,8 @@ function renderKR(kr, i, elapsed) {
       '<span class="okr-kr-num">KR' + (i + 1) + '</span>' +
       '<span class="okr-kr-title">' + escHtml(kr.title) + '</span>' +
       '<span class="okr-status ' + status[0] + '">' + status[1] + '</span>' +
-      (canEditKRSchedule(currentMember) ? '<button class="okr-edit" onclick="openKRSchedule(' + kr.id + ')">時程</button>' : '') +
-      (canEditOKR(currentMember) ? '<button class="okr-edit" onclick="openKRForm(' + kr.id + ')">編輯</button>' : '') +
+      (canEditKRSchedule(currentMember) ? '<button class="okr-edit" ' + act('openKRSchedule', kr.id) + '>時程</button>' : '') +
+      (canEditOKR(currentMember) ? '<button class="okr-edit" ' + act('openKRForm', kr.id) + '>編輯</button>' : '') +
     '</div>' +
     '<div class="okr-kr-nums">' +
       '<span class="okr-kr-cur">' + flap(fmtNum(cur) + '%') + '</span>' +
@@ -217,7 +217,7 @@ function msRowHtml(m) {
     '<input class="baseline-input baseline-input-date okr-ms-f-date" type="date" value="' + m.date + '">' +
     '<input class="baseline-input okr-ms-f-value" type="number" min="0" max="100" step="1" value="' + m.value + '" placeholder="應達"><span class="baseline-unit">%</span>' +
     '<input class="baseline-input baseline-input-text okr-ms-f-note" type="text" maxlength="40" value="' + escHtml(m.note) + '" placeholder="說明（選填）">' +
-    '<button type="button" class="okr-edit" onclick="this.parentNode.remove()">移除</button>' +
+    '<button type="button" class="okr-edit" ' + act('removeParent') + '>移除</button>' +
   '</div>';
 }
 function addMilestoneRow() {
@@ -234,12 +234,18 @@ function openKRSchedule(id) {
     '<label class="okr-field">截止日<input class="baseline-input" type="date" id="okr-f-due" min="' + o.start_date + '" max="' + o.end_date + '" value="' + (kr.due_date || '') + '">' +
       '<span class="okr-hint">空白＝沿用目標結束日 ' + formatDay(o.end_date) + '；需在 ' + formatDay(o.start_date) + '–' + formatDay(o.end_date) + ' 之間</span></label>' +
     '<div class="okr-field">里程碑<div id="okr-ms-rows">' + krMilestones(kr).map(msRowHtml).join('') + '</div>' +
-      '<button type="button" class="btn btn-ghost" style="align-self:flex-start" onclick="addMilestoneRow()">＋ 新增里程碑</button>' +
+      '<button type="button" class="btn btn-ghost" style="align-self:flex-start" ' + act('addMilestoneRow') + '>＋ 新增里程碑</button>' +
       '<span class="okr-hint">日期在開始日之後、截止日之前；應達值依日期遞增且不超過目標 ' + fmtNum(parseFloat(kr.target) || 0) + '%。「依時程應達」會沿著里程碑分段計算。</span></div>' +
-    '<div class="okr-modal-actions">' +
-      '<button class="btn btn-ghost" onclick="closeOKRModal()">取消</button>' +
-      '<button class="btn btn-yellow" onclick="saveKRSchedule(' + id + ')">儲存</button>' +
-    '</div>');
+    okrModalActions(act('saveKRSchedule', id)));
+}
+// The footer every OKR form shares: an optional delete on the left, then 取消 and 儲存.
+// save: the 儲存 button's action attribute (act(…)); del: { label, attr } or falsy for a new item
+function okrModalActions(save, del) {
+  return '<div class="okr-modal-actions">' +
+    (del ? '<button class="btn btn-ghost okr-delete"' + del.attr + '>' + del.label + '</button>' : '') +
+    '<button class="btn btn-ghost"' + act('closeOKRModal') + '>取消</button>' +
+    '<button class="btn btn-yellow"' + save + '>儲存</button>' +
+  '</div>';
 }
 function saveKRSchedule(id) {
   if (!canEditKRSchedule(currentMember)) return;
@@ -297,7 +303,7 @@ function submitKRUpdate(id) {
 /* ── Daniel's edit forms ── */
 function openOKRModal(html) {
   var overlay = document.getElementById('okr-modal');
-  overlay.innerHTML = '<div class="okr-modal" onclick="event.stopPropagation()">' + html + '</div>';
+  overlay.innerHTML = '<div class="okr-modal" data-stop>' + html + '</div>';
   overlay.style.display = 'flex';
 }
 function closeOKRModal() {
@@ -316,11 +322,7 @@ function openObjectiveForm(id) {
       '<label class="okr-field">結束日<input class="baseline-input" type="date" id="okr-f-end" value="' + o.end_date + '"></label>' +
     '</div>' +
     '<label class="okr-field">Objective<textarea class="baseline-input" id="okr-f-title" maxlength="200">' + escHtml(o.title) + '</textarea></label>' +
-    '<div class="okr-modal-actions">' +
-      (id ? '<button class="btn btn-ghost okr-delete" onclick="deleteObjective(' + id + ')">刪除目標</button>' : '') +
-      '<button class="btn btn-ghost" onclick="closeOKRModal()">取消</button>' +
-      '<button class="btn btn-yellow" onclick="saveObjective(' + (id || 'null') + ')">儲存</button>' +
-    '</div>');
+    okrModalActions(act('saveObjective', id || null), id && { label: '刪除目標', attr: act('deleteObjective', id) }));
 }
 
 function saveObjective(id) {
@@ -369,11 +371,7 @@ function openKRForm(id, objectiveId) {
     '</div>' +
     '<label class="okr-field">計算方式<select class="baseline-input baseline-input-select" id="okr-f-metric">' + metricOpts + '</select></label>' +
     '<div class="okr-field">可手動填報的人<div class="okr-checks">' + checks + '</div><span class="okr-hint">只在計算方式為「手動填報」時使用</span></div>' +
-    '<div class="okr-modal-actions">' +
-      (id ? '<button class="btn btn-ghost okr-delete" onclick="deleteKR(' + id + ')">刪除 KR</button>' : '') +
-      '<button class="btn btn-ghost" onclick="closeOKRModal()">取消</button>' +
-      '<button class="btn btn-yellow" onclick="saveKR(' + (id || 'null') + ',' + kr.objective_id + ')">儲存</button>' +
-    '</div>');
+    okrModalActions(act('saveKR', id || null, kr.objective_id), id && { label: '刪除 KR', attr: act('deleteKR', id) }));
 }
 
 function saveKR(id, objectiveId) {
