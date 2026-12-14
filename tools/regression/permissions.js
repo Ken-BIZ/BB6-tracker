@@ -20,6 +20,8 @@ async () => {
   switchPage('okr'); await sleep(400);
   out.okrControls = [...document.querySelectorAll('#page-okr button')].map(b => b.innerText.trim()).filter(Boolean);
   switchPage('weekly'); await sleep(300);
-  out.weeklyControls = [...document.querySelectorAll('#page-weekly button')].filter(b => b.getClientRects().length).map(b => b.innerText.trim() || b.getAttribute('aria-label')).filter(Boolean);
+  // Tour「？」buttons are skipped: they are re-added on a debounce after each re-render, so whether one is
+  // present at probe time depends on network timing, and they say nothing about permissions.
+  out.weeklyControls = [...document.querySelectorAll('#page-weekly button')].filter(b => b.getClientRects().length && !b.classList.contains('tour-q')).map(b => b.innerText.trim() || b.getAttribute('aria-label')).filter(Boolean);
   return out;
 }

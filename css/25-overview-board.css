@@ -1,0 +1,31 @@
+/* ═══ 整體專案進度 as a board (2026-12-13): one card of ruled rows, gate segments instead of a bare bar ═══ */
+#ov-module-cards { display: block; background: var(--card); border-radius: var(--r-card); overflow: hidden; }
+#ov-module-cards .ov-module-card { background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid rgba(var(--fg-rgb),0.07); overflow: visible; }
+#ov-module-cards .ov-module-card:last-of-type { border-bottom: 0; }
+#ov-module-cards .ov-module-card:hover { transform: none; box-shadow: none; }
+#ov-module-cards .ov-module-head { display: grid; grid-template-columns: 72px minmax(0,1.3fr) minmax(160px,1fr) 64px 9.5em 20px; align-items: center; gap: 20px;
+  width: 100%; padding: 16px 28px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 0; cursor: pointer; }
+#ov-module-cards .ov-module-head:hover { background: rgba(var(--fg-rgb),0.035); }
+#ov-module-cards .ov-module-head:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+#ov-module-cards .ov-module-head[disabled] { cursor: default; }
+#ov-module-cards .ov-module-head[disabled] .ov-module-chevron { visibility: hidden; }
+#ov-module-cards .ov-module-card.open .ov-module-head { background: rgba(var(--fg-rgb),0.035); }
+.ov-module-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#ov-module-cards .ov-module-title { display: block; flex: none; -webkit-line-clamp: unset; line-clamp: none; overflow: hidden; font-size: 16px; font-weight: 700; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+#ov-module-cards .ov-module-title.unnamed { font-weight: 600; color: var(--grey-dark); }
+.ov-module-id small { overflow: hidden; font-size: 14px; color: var(--grey-dark); text-overflow: ellipsis; white-space: nowrap; }
+.ov-gsegs { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0,1fr)); gap: 4px; }
+.ov-gsegs i { height: 8px; overflow: hidden; border-radius: 4px; background: rgba(var(--fg-rgb),0.1); }
+.ov-gsegs i b { display: block; height: 100%; background: var(--chart-accent); border-radius: inherit; }
+.ov-gsegs i.d b { background: var(--text); }
+#ov-module-cards .ov-module-pct { min-width: 0; font-size: 24px; }
+#ov-module-cards .ov-module-sub { min-width: 0; font-size: 14px; }
+#ov-module-cards .ov-module-card.idle .ov-module-pct { color: var(--grey-dark); }
+#ov-module-cards .ov-module-body { padding: 4px 28px 24px; }
+#ov-module-cards .ov-done-toggle { display: block; width: 100%; margin: 0; border-radius: 0; border: 0; border-top: 1px solid rgba(var(--fg-rgb),0.07); }
+@media (max-width: 900px) {
+  #ov-module-cards .ov-module-head { grid-template-columns: auto minmax(0,1fr) auto 20px; grid-template-areas: "code id pct chev" "segs segs segs segs" "sub sub sub sub"; gap: 8px 14px; padding: 14px 18px; }
+  #ov-module-cards .ov-module-name { grid-area: code; } .ov-module-id { grid-area: id; } .ov-gsegs { grid-area: segs; }
+  #ov-module-cards .ov-module-pct { grid-area: pct; } #ov-module-cards .ov-module-sub { grid-area: sub; text-align: left; } #ov-module-cards .ov-module-chevron { grid-area: chev; }
+  #ov-module-cards .ov-module-body { padding: 4px 18px 20px; }
+}

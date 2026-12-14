@@ -1,0 +1,40 @@
+/* ═══ Critique round 5 (2026-11-25): one verdict, warnings up front, reporting for the reporter ═══ */
+/* Landing headings are real headings now */
+#page-weekly h3.chart-card-title { margin-top: 0; }
+/* Warning line: overdue modules and other KRs, as loud as the bottleneck line */
+.kr-others { font-size: 15px; line-height: 1.8; }
+.kr-other .kr-stuck-link { margin-left: 4px; }
+.kr-late { color: var(--text); }
+.kr-late-n { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--alert-text); }
+/* Member chips stay neutral with an identity dot everywhere on the landing page (Alarm Rule) */
+#page-weekly .owner-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text); background: rgba(var(--fg-rgb),0.08); }
+#page-weekly .owner-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--grey-dark); }
+#page-weekly .owner-chip.chip-ken::before { background: var(--ken); }
+#page-weekly .owner-chip.chip-daniel::before { background: var(--daniel); }
+#page-weekly .owner-chip.chip-ellen::before { background: var(--ellen); }
+#page-weekly .owner-chip.chip-ai::before { background: var(--ai); }
+/* 進度填報: view-only banner and the reporter's own open tasks */
+.tracker-assist:empty { display: none; }
+.viewonly-banner, .my-open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 24px; padding: 14px 18px; font-size: 15px; background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.1); border-radius: var(--r-card-sm); }
+.viewonly-banner { color: rgba(var(--fg-rgb),0.8); }
+.my-open.empty { color: rgba(var(--fg-rgb),0.7); }
+.my-open-head { font-weight: 700; }
+.my-open-head b { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); margin-left: 4px; }
+.my-open-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-open-item { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: var(--r-control); cursor: pointer; transition: transform .18s var(--ease), border-color .18s, background-color .18s; }
+.my-open-item:hover { border-color: rgba(var(--fg-rgb),0.4); }
+.my-open-item.here { background: rgba(var(--fg-rgb),0.08); border-color: var(--accent-ink); }
+.my-open-where { font-family: var(--mono); font-stretch: 75%; color: var(--accent-ink); }
+.my-open-st { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
+.my-open-more { align-self: center; font-size: 14px; color: var(--grey-dark); }
+/* Finished modules recede in the picker */
+.reporter-tab.done:not(.active) { color: rgba(var(--fg-rgb),0.4); }
+/* Status buttons: gate identity lives in the border, the current state is ink */
+.score-btn[aria-pressed="true"] { font-weight: 800; }
+/* 流程分工: gates keep their own height; handoff names never split */
+.fx-flow { align-items: start; }
+.fx-handoff > span { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .my-open-item:hover { transform: none; } }
+#panel .task-row-name { flex: 1 1 9em; }
+.ov-project-one { grid-column: 1 / -1; }
+@media (min-width: 641px) and (max-width: 1280px) { #page-tracker .gates-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }

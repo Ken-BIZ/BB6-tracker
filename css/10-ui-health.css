@@ -1,0 +1,52 @@
+/* ═══ UI health pass (impeccable audit + frontend-design) ═══════════════ */
+:root {
+  --ken-text: #6B9BF2;
+  --gate1-text: #E0B43A; --gate2-text: #74A3DC; --gate3-text: #A78BFA; --gate4-text: #2FC0A8; --gate5-text: #F07AAE;
+}
+/* Browser surfaces in the house palette */
+::selection { background: var(--yellow); color: var(--on-accent); }
+html { scrollbar-color: rgba(var(--fg-rgb),0.22) transparent; }
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.page-tab:focus-visible, .btn:focus-visible { outline-offset: 3px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
+/* Figures line up in columns of numbers */
+.ov-project-pct, .ov-module-pct, .ov-gate-pct, .kr-tile-val, .okr-kr-cur, .okr-score-val, .contrib-pct b, .contrib-remain b,
+.module-progress-ring-pct, .forecast-date, .bn-task-nums, .okr-ms-date, .trend-drilldown-delta { font-variant-numeric: tabular-nums; }
+/* A coloured top/bottom rule reads as a header band on a square card, not a tab stuck to a rounded one */
+.login-box, .bn-gate, .trend-drilldown-box, .fx-gate, .fx-person, .fx-output, .okr-obj { border-radius: 0; }
+/* Person tasks: gate colour carried by a full tinted border instead of a side bar */
+.fx-ptask { border: 1px solid color-mix(in srgb, var(--g) 40%, transparent); background: color-mix(in srgb, var(--g) 7%, var(--sunken)); }
+.fx-output { padding-top: 20px; }
+/* Flow page: gate hues as text use the lightened variants */
+.g1 { --gt: var(--gate1-text); } .g2 { --gt: var(--gate2-text); } .g3 { --gt: var(--gate3-text); } .g4 { --gt: var(--gate4-text); }
+.fx-gate-num, .fx-output-meta, .fx-id { color: var(--gt, var(--text)); }
+.fx-person.ken .fx-person-name { color: var(--ken-text); }
+/* Avatar initials: dark ink on the light member fills, white only on Ken's deep blue */
+.fx-avatar { color: var(--on-accent); }
+.fx-person.ken .fx-avatar { color: #fff; }
+/* Small controls get a usable hit area */
+.okr-edit { min-height: 28px; padding: 4px 10px; }
+.login-switch { padding: 6px 4px; }
+.trend-drilldown-close { min-width: 32px; min-height: 32px; }
+
+@media (max-width: 640px) {
+  /* Header: one scrollable row of page tabs instead of letters stacked vertically */
+  header { padding: 12px 16px; }
+  .page-tabs { order: 3; width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .page-tabs::-webkit-scrollbar { display: none; }
+  .page-tab { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding: 10px 12px; }
+  #flow-nav { display: none !important; }
+  /* Module pickers: a single swipeable row, picker controls below */
+  .reporter-module-bar { flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+  .reporter-tabs, .overview-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .reporter-tabs { flex: 1 1 100%; }
+  .reporter-tabs::-webkit-scrollbar, .overview-filter::-webkit-scrollbar { display: none; }
+  .reporter-tab, .ov-tab { flex-shrink: 0; min-height: 40px; }
+  /* Gate and member cards stack in one column so task names stay readable */
+  .gates-grid, .gates-grid.gates-4, #tracker .gates-grid, #members .members-grid { grid-template-columns: 1fr; }
+  #page-tracker section, #page-weekly section, #page-overview section, #page-okr section, #page-flow section { padding-left: 16px; padding-right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+}

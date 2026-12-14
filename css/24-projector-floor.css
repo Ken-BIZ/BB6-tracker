@@ -1,0 +1,5 @@
+/* ═══ Projector floor (2026-12-13): on 專案概況 nothing but chips and column heads goes below 14px ═══ */
+#page-weekly .bn-top-num span, #page-weekly .wk-sub, #page-weekly .kr-pace small, #page-weekly .kr-pace em,
+#page-weekly .board-gate small, #page-weekly .focus-n small, #page-weekly .wk-chip, #page-weekly .wk-chip b,
+#page-weekly .bn-tip, #page-weekly .bn-tip b, #page-weekly .bn-tip span, #page-weekly .cheer-open { font-size: 14px; }
+#page-weekly .bn-top-num span { line-height: 1.3; }

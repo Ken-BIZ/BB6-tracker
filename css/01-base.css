@@ -1,0 +1,61 @@
+/* ── SHARED RESET & VARS ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --yellow: #FFEA41; --black: #111214; --white: #FFFFFF;
+  --grey-light: #F2F2F3; --grey: #D4D8E3; --grey-dark: #9599A4;
+  --blue: #ADCFFF; --purple: #B9ADFF; --green: #C0EDE2;
+  --phase1: #2563EB; --phase2: #16A34A; --phase3: #7C3AED;
+  --phase4: #EA580C; --phase5: #0891B2;
+  --gate1: #D4A017; --gate2: #4F86C6; --gate3: #7C3AED; --gate4: #0E9F8A; --gate5: #BE185D;
+  --ken: #2563EB; --daniel: #16A34A; --ellen: #EA580C; --emily: #EC4899;
+  --surface: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.07);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); line-height: 1.6; letter-spacing: -0.005em; font-size: 16px; }
+
+/* ── PAGE SWITCHING ──────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── UNIFIED HEADER ──────────────────────────────────────── */
+header {
+  background: var(--bg); border-bottom: 2px solid var(--yellow);
+  padding: 20px 48px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 200;
+}
+.logo-area { display: flex; align-items: center; gap: 14px; }
+.logo-mark { height: 32px; width: auto; flex-shrink: 0; }
+.logo-text { font-size: 13px; font-weight: 600; color: var(--grey-dark); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* Page switcher tabs */
+.page-tabs { display: flex; gap: 2px; background: rgba(var(--fg-rgb),0.05); border-radius: 4px; padding: 3px; }
+.page-tab {
+  font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; border: none; background: transparent; color: var(--grey-dark);
+  transition: all 0.18s; letter-spacing: 0.02em; font-family: inherit;
+  display: flex; align-items: center; gap: 7px;
+}
+.page-tab .tab-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.4; transition: opacity 0.18s; }
+.page-tab:hover { color: var(--text); }
+.page-tab.active { background: var(--yellow); color: var(--on-accent); }
+.page-tab.active .tab-dot { opacity: 1; background: var(--bg); }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+.btn { font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 3px; border: none; cursor: pointer; transition: all 0.15s; letter-spacing: 0.02em; font-family: inherit; }
+.btn-ghost { background: transparent; border: 1px solid rgba(var(--fg-rgb),0.15); color: var(--grey-dark); }
+.btn-ghost:hover { border-color: rgba(var(--fg-rgb),0.35); color: var(--text); }
+.btn-yellow { background: var(--yellow); color: var(--on-accent); }
+.btn-yellow:hover { filter: brightness(1.06); }
+
+/* tracker-only header-actions hidden on flow page */
+.tracker-actions { display: flex; gap: 8px; }
+
+/* Nav inside pages */
+nav { display: flex; gap: 4px; }
+nav a { font-size: 13px; font-weight: 600; color: var(--grey-dark); text-decoration: none; padding: 5px 12px; border-radius: 2px; transition: all 0.2s; }
+nav a:hover { color: var(--accent-ink); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
+
+/* ── TOAST ───────────────────────────────────────────────── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--yellow); color: var(--on-accent); font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 3px; opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none; z-index: 999; }
+.toast.show { opacity: 1; transform: translateY(0); }
+

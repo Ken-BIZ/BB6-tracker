@@ -1,0 +1,40 @@
+/* ═══ Polish: 進度填報 · 流程分工 · 整體專案進度 in the board world ═══ */
+/* Codes speak in the board's mono voice everywhere (tiles only where the board posts a value) */
+.task-id-badge, .fx-id, .mtask-id, .ov-gate-num, .ov-section-label, .reporter-section-tag { font-family: var(--mono); font-stretch: 75%; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ov-module-pct, .ov-project-pct, .ov-gate-pct, .gate-pct-text, .member-stat-val { font-family: var(--mono); font-stretch: 75%; font-weight: 600; letter-spacing: 0; }
+.ov-module-name { flex: 0 0 auto; min-width: 72px; }
+.ov-module-name .flap { font-size: 20px; }
+/* Tabs and controls: 10px controls with press/hover feedback */
+.reporter-tab, .ov-tab { border-radius: var(--r-control); transition: background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease); }
+.reporter-tab:active, .ov-tab:active { transform: scale(0.96); }
+.score-btn { transition: transform .16s var(--ease), background-color .18s, border-color .18s, color .18s; }
+.score-btn:not([disabled]):active { transform: scale(0.96); }
+.ov-gate-num { border-radius: var(--r-chip); padding: 1px 8px; }
+/* 整體專案進度: cards, not yellow washes */
+.ov-project-card { background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.06); border-radius: var(--r-card); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.ov-module-card { background: var(--card); border-radius: var(--r-card-sm); transition: box-shadow .2s var(--ease), transform .2s var(--ease), border-color .2s; }
+.ov-module-card.open:hover { transform: none; }
+.ov-module-head { transition: background-color .18s var(--ease); }
+/* 進度填報: "Gate n" and the gate name form one two-line heading at the same size and weight (no small label above) */
+.gate-num { margin: 0; font-size: 16px; letter-spacing: -0.01em; line-height: 1.35; }
+.gate-name { margin: 0; line-height: 1.35; }
+.gate-goal { margin-top: 6px; }
+.task-row.mine, html[data-theme="light"] .task-row.mine { background: rgba(var(--fg-rgb),0.045); }
+.task-row { transition: background-color .18s var(--ease); }
+.member-card { border-radius: var(--r-card-sm); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.member-card.ken { border-color: color-mix(in srgb, var(--ken) 45%, transparent); }
+.member-card.daniel { border-color: color-mix(in srgb, var(--daniel) 45%, transparent); }
+.member-card.ellen { border-color: color-mix(in srgb, var(--ellen) 45%, transparent); }
+html[data-theme="light"] .member-card.ellen .member-name { color: var(--ink-orange); }
+html[data-theme="light"] .member-card.daniel .member-name { color: var(--ink-green); }
+/* 流程分工: no glow, no one-edge bars, names wrap instead of truncating */
+.hero::before { display: none; }
+.fx-hero-note { background: var(--card); border: 1px solid rgba(var(--fg-rgb),0.08); border-radius: var(--r-card-sm); }
+.fx-output { border: 1px solid color-mix(in srgb, var(--g) 45%, transparent); border-radius: var(--r-card-sm); padding-top: 18px; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.fx-gate, .fx-person { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.fx-task { border-radius: var(--r-control); align-items: flex-start; }
+.fx-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) {
+  .reporter-tab:hover, .ov-tab:hover, .score-btn:hover, .ov-project-card:hover, .ov-module-card:hover, .member-card:hover, .fx-output:hover, .fx-gate:hover, .fx-person:hover { transform: none; }
+}
+

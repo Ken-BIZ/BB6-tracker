@@ -25,3 +25,7 @@ Each file was recorded twice from a fresh load and both runs were identical.
 
 Known behaviour pinned as-is (not bugs introduced by the refactor): the 「＋ 新增目標」 button is visible to every
 identity on the OKR page; the departure board shows 「（未命名）」 for modules without a name.
+
+Phase 1 note: the permission files no longer list the tour「？」buttons (`.tour-q`). They are re-added on a debounce
+after each re-render, so whether one was on the page at probe time depended on network timing; the baseline files
+were normalised the same way (only those entries removed).

@@ -1,0 +1,39 @@
+/* ═══ Critique round 3: three stat cards, gate-first bottleneck, conservative line, a11y, phone ═══ */
+:root, :root[data-theme="dark"] { --alert-text: #FF6A4A; --alert-flap: #FF9478; }   /* on a raised flap tile (#3E4045) the text ink only reaches 3.7:1; this one 4.8:1 */
+:root[data-theme="light"] { --alert-text: #A3290D; --alert-flap: #A3290D; }
+#page-weekly .kr-tiles { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.scen:hover { transform: none; background: rgba(var(--fg-rgb),0.05); }
+.scen-label, .scen-note { font-size: 14px; }
+.scen-val { font-size: 20px; line-height: 1.3; }
+.scen-val .flap { font-size: 20px; }
+.scen:first-child .scen-val .flap i { color: var(--flap-ink); }
+.scen.tight .scen-note { color: var(--accent-ink); font-weight: 700; }
+.scen.below .scen-val .flap i { color: var(--text); }
+.scen-row { max-width: 760px; }
+#page-weekly .last-saved { font-size: 14px; color: rgba(var(--fg-rgb),0.72); }
+.kr-stuck-link, .board-advice-btn { font-size: 14px; }
+.kr-stuck { line-height: 1.8; }
+.kr-stuck b.kr-stuck-gate { font-family: inherit; font-stretch: normal; font-size: 16px; color: var(--text); }
+.kr-stuck-wf { font-size: 14px; color: var(--grey-dark); }
+.kr-stuck-n { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); }
+#bottleneck-card:focus, #forecast-cards:focus { outline: none; }
+#bottleneck-card:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+.board-name small { font-size: 14px; }
+.board-owner-note { margin: 4px 0 12px; font-size: 14px; color: rgba(var(--fg-rgb),0.72); }
+.board.no-who .board-who, .board.no-who .board-hd > :nth-child(5) { display: none; }
+.board.no-who .board-row { grid-template-columns: 88px minmax(0,2fr) 112px minmax(0,1.4fr) 180px; }
+@media (min-width: 1700px) { .board.no-who .board-row { grid-template-columns: 96px minmax(0,1.4fr) 140px minmax(0,1.1fr) 220px; } }
+@media (max-width: 1100px) { .board.no-who .board-row { grid-template-columns: 80px minmax(0,2fr) 104px minmax(0,1.2fr) 140px; } }
+button.board-new { font-family: inherit; border: 0; cursor: pointer; line-height: 1.5; }
+button.board-new:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.board-row.late .board-date .flap i, .board-status.late { color: var(--alert-text); }
+.board-row.idle .flap i, .board-idle-codes .flap i { color: rgba(var(--fg-rgb),0.72); }
+html[data-theme="light"] .kr-tile-chip.ok { color: var(--ink-green); }
+.kr-key.calm { border-top: 2px dotted var(--grey-dark); }
+@media (min-width: 1600px) { .scen-row { max-width: none; } }
+@media (max-width: 900px) {
+  #page-weekly .kr-tiles { grid-template-columns: 1fr; }
+  #page-weekly .kr-verdict-main { font-size: 24px; }
+  .board.no-who .board-row { grid-template-columns: auto minmax(0,1fr); }
+}
+
