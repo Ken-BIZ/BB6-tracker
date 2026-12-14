@@ -9,7 +9,7 @@ const OKR_METRICS = {
   manual:             { name: '手動填報',             note: '' },
 };
 
-var okr = { objectives: [], krs: [], updates: [], quarter: null, loaded: false, error: null };
+// okr (objectives, krs, updates, quarter, loaded, error) lives in js/store.js
 
 function escHtml(str) {
   return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

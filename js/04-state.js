@@ -1,16 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
    STATE
 ═══════════════════════════════════════════════════════════ */
-let currentMember  = null;
-let currentModule  = 'C1';
-let currentSection = '1.1';
-let currentOvTab   = 'all';
-let allScores      = {};
-let moduleListeners = {};
-let moduleLoaded = {};       // module -> its scores have arrived at least once
-let baselineReady = false;   // settings_baseline row applied
-let trendModule    = '__project__';   // '__project__' = 整體專案 (KR)
-let trendTab       = 'single';
+// The app's state (currentMember, currentModule, allScores, baseline, okr, …) lives in js/store.js.
+let moduleListeners = {};    // module → its realtime channel (data plumbing, not app state)
 
 function initScores() {
   MODULES.forEach(mod => {

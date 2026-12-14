@@ -27,15 +27,7 @@ function getWeekLabel(cutoff) {
    }
 ═══════════════════════════════════════════════════════════ */
 
-var baseline = {
-  taskHours:     {},   // taskId → hours per section
-  moduleStart:   {},   // mod → 'YYYY-MM-DD'
-  videoSections: {},   // mod → number of sections (default 20)
-  moduleNames:   {},   // mod → display name shown on 進度填報
-  moduleWorkflow: {},  // mod → key of WORKFLOWS (unset → see getWorkflowKey)
-  yearEndTargets: [],  // legacy 年底目標 list; no longer shown (KR on the OKR page replaced it), kept as saved
-  hoursPerWeek: 30
-};
+// baseline (完工預測設定) lives in js/store.js
 
 // Tasks eligible for time estimation (exclude 1-4 firstSectionOnly)
 var FORECAST_TASKS = TASKS.filter(function(t){ return !t.firstSectionOnly; });
@@ -168,8 +160,7 @@ function resetBaseline() {
 }
 
 /* ── 外觀：淺色／深色、側邊欄收合（每台瀏覽器各自記住） ── */
-function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+// storeGet / storeSet (localStorage, never throwing) live in js/store.js with the list of keys
 // 配色: name, base (light or dark), the picker swatch (frame, card, accent fill, accent text) and the palette's illustration, shown on the swatch's card
 var PALETTES = [
   { id: 'dark',     name: '深色',   base: 'dark',  sw: ['#0B0D10', '#191C22', '#FFEA41', '#FFEA41'] },

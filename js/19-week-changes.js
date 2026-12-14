@@ -6,8 +6,6 @@ function weekStart() { return getWeekCutoff(new Date()); }
 function logTime(ts) { return new Date(String(ts || '').replace(/\//g, '-').replace(' ', 'T')); }
 
 // Both sheets are read once in the background for this page; the sheet pages reuse what is loaded
-var weekSheetsLoading = {};
-var weekSheetsFailed = {};   // src → true when the last background read failed, so the panels stop waiting
 function ensureSheetData(src) {
   var st = sheetState[src];
   if (st && st.data && st.loadedAt && Date.now() - st.loadedAt.getTime() < 5 * 60000) return;

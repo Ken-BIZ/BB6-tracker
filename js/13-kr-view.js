@@ -28,8 +28,6 @@ function computeKRStats(logData) {
   if (!k || !logData) return null;
   return KRCalc.stats(calcState(), okrData(), k, logData, new Date());
 }
-var krStats = null;
-var krScheduled = null;   // { pct, noForecast, ontime } from the departure board, for the scenario row
 function scenChip(label, val, target, note, key, belowNote) {
   var below = val !== null && val < target;
   var tight = val !== null && !below && val - target < 5;
@@ -347,7 +345,6 @@ function bottleneckModules() { return Progress.bottleneckModules(calcState(), ca
 // 專案概況 banner: time-of-day greeting plus the signed-in member's own pending sections
 function memberPending(member) { return Progress.memberPending(calcState(), bottleneckModules(), member); }
 // Warnings the green headline must not hide: modules past their forecast, and the objective's other KRs
-var krOverdue = [];   // module codes past their forecast completion, set by renderForecastCards
 function renderOtherKRs() {
   var el = document.getElementById('kr-others');
   if (!el) return;
@@ -377,7 +374,6 @@ function goToBoard() {
 // this still refreshes the warnings in 卡關
 function renderWeeklyGreeting() { renderOtherKRs(); }
 
-var krTopOwner = null;   // who carries the most pending sections, set by renderBottleneck
 function renderBottleneck() {
   var el = document.getElementById('bottleneck');
   if (!el) return;
@@ -511,10 +507,10 @@ function renderForecastCards() {
 }
 
 /* ── 出發看板：模組依預計完工排序；Gate 或狀態變動的列持續亮起，直到在這台瀏覽器點過 ── */
-var BOARD_SEEN_KEY = 'bb6-board-seen';
+var BOARD_SEEN_KEY = Prefs.KEYS.boardSeen;
 var BOARD_STATUS = { ontime: ['ok', 'KR 期限前完成'], overdue: ['late', '已逾預計完工'], late: ['late', '超過 KR 期限'], unknown: ['none', '未設定預測'], idle: ['none', '尚未開始'] };
-function boardSeen() { try { return JSON.parse(localStorage.getItem(BOARD_SEEN_KEY) || 'null'); } catch (e) { return null; } }
-function boardSeenSave(map) { try { localStorage.setItem(BOARD_SEEN_KEY, JSON.stringify(map)); } catch (e) {} }
+function boardSeen() { return Prefs.getJSON(BOARD_SEEN_KEY, null); }
+function boardSeenSave(map) { Prefs.setJSON(BOARD_SEEN_KEY, map); }
 // Index of the gate the module is working in (first gate under 100%), or the gate count when all are done
 function moduleCurrentGate(mod) { return Progress.moduleCurrentGate(calcState(), mod); }
 // Owner with the most sections ready or in progress inside one module
@@ -538,7 +534,6 @@ function markBoardSeen(mod) {
   var host = document.getElementById('forecast-cards');
   (next || host).focus({ preventScroll: true });
 }
-var boardRowsCache = [];
 // Change tracking compares like with like only once every module's scores and the settings have arrived
 function boardDataReady() { return baselineReady && MODULES.every(function(m){ return moduleLoaded[m]; }); }
 // m = Views.board(…): the rows to show, plus every module for change tracking

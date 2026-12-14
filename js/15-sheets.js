@@ -13,7 +13,6 @@ var SHEET_RANGES = [{ d: 1, label: '今天' }, { d: 3, label: '近 3 天' }, { d
 var SHEET_NOTE_COL_RE = /備註|紀錄|記錄|意見|回饋|問題|待補|note|comment|remark/i;
 var SHEET_NOT_REQUIRED_RE = /備註|紀錄|記錄|概述|說明|停頓|待補|剪掉|應用|意見|回饋|note|comment|remark/i;
 var SHEET_DISCUSS_RE = /討論|待確認|需確認|再確認|要確認|確認一下|待定|待決定|比對|[?？]/;
-var sheetState = {};      // src → { data, changes, tab, group, q, changeCol, range, missingOnly, seenAt, loading, error, setup, loadedAt }
 var sheetActive = null, sheetTimer = null;
 var sheetEditing = null;  // { src, td, r, c, before }
 
@@ -658,7 +657,7 @@ function sheetSetCol(src, c, show) {
 }
 function sheetResetCols(src) {
   var st = sheetState[src], sheet = st.data.sheets[st.tab];
-  try { localStorage.removeItem(sheetPrefKey('cols', src, sheet)); } catch (e) {}
+  Prefs.remove(sheetPrefKey('cols', src, sheet));
   st.forceCol = null;
   renderSheetControls(src, true); renderSheetTable(src);
 }

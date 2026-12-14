@@ -93,7 +93,6 @@ var CHEER_ART = (function() {
       '<path d="M18 118c0-14 8-22 16-22s14 8 14 22z" fill="' + G2 + '" ' + L + '/>')
   };
 })();
-var cheerState = {};  // page → { shift, open }
 function cheerToday() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function cheerPick(page) {
   var key = cheerToday() + page, h = 0;

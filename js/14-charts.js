@@ -269,7 +269,6 @@ function renderDailyChart(logData) {
   );
 }
 
-var lastLogData = null;
 
 function computeModuleMaxTotal(mod) {
   var total = 0;

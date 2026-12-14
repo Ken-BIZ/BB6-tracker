@@ -128,7 +128,6 @@ function goToTask(mod, sec) {
   if (sec !== currentSection) { currentSection = sec; document.getElementById('section-select').value = sec; switchSection(sec); }
   navReadSection(mod, sec);
 }
-var myOpenAll = false;
 function renderTrackerAssist() {
   var el = document.getElementById('tracker-assist');
   if (!el) return;
@@ -165,7 +164,6 @@ function renderTrackerAssist() {
   '</div></div>';
 }
 // First visit to 進度填報 with a name picked: open on that person's first open task
-var trackerOpened = false;
 function openTrackerOnMyWork() {
   if (trackerOpened || !currentMember) return;
   trackerOpened = true;

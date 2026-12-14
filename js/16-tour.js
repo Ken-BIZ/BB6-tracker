@@ -127,7 +127,6 @@ if (window.MutationObserver) {
   }).observe(document.getElementById('panel'), { childList: true, subtree: true });
 }
 
-var tour = null;  // { page, steps, i, ring, pop, lastFocus }
 function startTour(page, fromStep) {
   page = page || activePageId();
   var steps = (TOURS[page] || []).filter(function(s){ return tourBlock(page, s); });

@@ -9,7 +9,6 @@
    github.com/ruyut/TaiwanCalendar via jsDelivr. Years that are not published
    yet (or fail to load) fall back to skipping weekends only. */
 var HOLIDAY_CAL_URL = 'https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/';
-var holidayCal      = {};   // 'YYYYMMDD' → true when it is a day off (weekends included)
 
 function loadHolidayCalendar() {
   var y = new Date().getFullYear();

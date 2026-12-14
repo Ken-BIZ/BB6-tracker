@@ -76,8 +76,6 @@ function switchSection(sec) {
   renderGates();  // renderKey change triggers full rebuild automatically
   renderMembers();
 }
-var ovOpen     = {};     // mod → true when its card is expanded in 全部模組
-var ovShowDone = false;  // show 100% modules in 全部模組
 function toggleOvModule(mod) {
   if (currentOvTab !== 'all') return;  // single-module view is always expanded
   ovOpen[mod] = !ovOpen[mod];

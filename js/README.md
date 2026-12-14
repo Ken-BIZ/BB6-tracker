@@ -7,12 +7,13 @@ every file and to the inline `onclick` handlers, exactly as before.
 | File | What it holds |
 |---|---|
 | `03-config` | members, workflows, tasks, gates, modules |
+| `store` | `Store`: every value the app changes while it runs; `Prefs`: every localStorage key (below) |
 | `permissions` | every front-end permission check (below) |
 | `calc/*` | the calculation layer (below) |
 | `data/supabase` | Supabase client and `Data`: every table read / write and the live channel (below) |
 | `data/sheets` | `/api/sheets` requests, the silent backup to Google Sheets |
 | `auth` | who is using BB6: Google sign-in (company domain) or the name picker, 只檢視 |
-| `04-state` | scores, current page / module / section; `calcState()` / `okrData()` for the calc layer |
+| `04-state` | `initScores`, `calcState()` / `okrData()` for the calc layer, realtime channel handles |
 | `05-score-sync` | scores arriving (first load, live changes) → state → screen; sync status |
 | `06-update-score` | score helpers (wrappers over `calc/progress`), `updateScore` |
 | `07-navigation` | page / module / section switching, flow accordion |
@@ -71,3 +72,28 @@ that pass the live state, so callers and inline handlers did not change.
   - `hasFullEditAccess`, `canEditTask`, `scoreCreditTo`, `canEditBaseline`, `canEditOKR`, `canUpdateKR`, `canEditKRSchedule`.
   - Each takes the member as an argument.
   - It only shapes the UI. Supabase's row rules are what actually allow a write: company accounts read, and members in `bb6_members` write.
+
+## State: `store.js` (refactor phase 5)
+
+The app's mutable state is one object, `Store`, in five groups:
+
+| Group | Keys |
+|---|---|
+| `session` | `currentMember`, `authToken`, `authEmail` |
+| `nav` | `currentModule`, `currentSection`, `currentOvTab`, `trendModule`, `trendTab` |
+| `data` | `allScores`, `moduleLoaded`, `baselineReady`, `baseline`, `okr`, `holidayCal`, `lastLogData`, `sheetState`, `weekSheetsLoading`, `weekSheetsFailed` |
+| `derived` | `krStats`, `krScheduled`, `krOverdue`, `krTopOwner`, `boardRowsCache` (figures one render leaves for another) |
+| `view` | `ovOpen`, `ovShowDone`, `myOpenAll`, `trackerOpened`, `cheerState`, `tour` |
+
+- `Store.get(k)`, `Store.set(k, v)`, `Store.subscribe(k, fn)` (returns an unsubscribe), `Store.snapshot()` for the console.
+- The old global names are window properties that read and write the store, so existing code
+  (`currentModule = 'C2'`, `allScores[mod][sec]`) is unchanged. Assigning notifies subscribers; changing an object in
+  place does not. An unknown key throws, so a typo cannot create a stray value.
+- Renders are still called explicitly. Their order matters (a render reads what another left in `derived`), so the
+  store does not trigger them.
+- Not in the store: constants, timers, DOM references, realtime channel handles and render caches. Each stays in
+  the one file that uses it.
+- `Prefs` lists every localStorage key (`Prefs.KEYS`) and reads / writes them without ever throwing
+  (`get`, `set`, `remove`, `getJSON`, `setJSON`; `storeGet` / `storeSet` are short names for the first two).
+  Only the theme boot script in `index.html` reads storage on its own, before any script loads.
+

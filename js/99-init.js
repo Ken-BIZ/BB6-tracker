@@ -52,7 +52,7 @@ initSupabase().then(function() {
     if (sw) { sw.textContent = '登出'; sw.setAttribute('onclick', 'authSignOut()'); sw.title = '登出 Google 帳號'; }
     return authStart();
   }
-  var _savedMember = localStorage.getItem('bb6-member');
+  var _savedMember = Prefs.get(Prefs.KEYS.member);
   if (_savedMember && isKnownUser(_savedMember)) {
     selectMember(_savedMember, MEMBER_COLORS[_savedMember]);
   } else if (_savedMember === VIEW_ONLY_KEY) {
