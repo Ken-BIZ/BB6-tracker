@@ -4,13 +4,9 @@
 .chart-card-title { font-size: 14px; font-weight: 700; color: rgba(var(--fg-rgb),0.5); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
 .chart-card-sub { font-size: 13px; color: rgba(var(--fg-rgb),0.5); margin-bottom: 20px; }
 .forecast-cards { display: flex; flex-direction: column; gap: 12px; }
-.forecast-card { background: rgba(var(--fg-rgb),0.03); border: 1px solid rgba(var(--fg-rgb),0.07); border-radius: 8px; padding: 18px 22px; }
-.forecast-mod { font-size: 13px; font-weight: 700; color: rgba(var(--fg-rgb),0.6); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
 .forecast-val { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: var(--accent-ink); line-height: 1; }
 .forecast-unit { font-size: 13px; font-weight: 500; color: rgba(var(--fg-rgb),0.6); margin-left: 4px; }
 .forecast-detail { font-size: 13px; color: rgba(var(--fg-rgb),0.5); margin-top: 4px; }
-.forecast-bar-wrap { margin-top: 10px; height: 4px; background: rgba(var(--fg-rgb),0.07); border-radius: 2px; overflow: hidden; }
-.forecast-bar { height: 100%; background: var(--yellow); border-radius: 2px; transition: width 0.5s; }
 .chart-empty { display: flex; align-items: center; justify-content: center; height: 200px; font-size: 14px; color: rgba(var(--fg-rgb),0.72); }
 .trend-select-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
 .trend-controls { display: flex; align-items: center; gap: 10px; }
@@ -66,7 +62,7 @@
 .weekly-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 32px; }
 #page-weekly .weekly-head .section-title { margin-bottom: 0; text-wrap: balance; }
 .weekly-head-meta { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
-.weekly-settings-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-family: inherit; font-size: 14px; font-weight: 700; color: rgba(var(--fg-rgb),0.75); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.15); border-radius: 4px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.weekly-settings-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-family: inherit; font-size: 14px; font-weight: 700; color: rgba(var(--fg-rgb),0.75); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.15); cursor: pointer; transition: color 0.15s, border-color 0.15s; }
 .weekly-settings-btn:hover { color: var(--text); border-color: rgba(var(--fg-rgb),0.35); }
 .bn-top { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
 .bn-top-item { display: flex; gap: 18px; align-items: flex-start; min-width: 0; padding: 18px 20px; background: var(--sunken); border: 1px solid rgba(var(--fg-rgb),0.07); border-radius: 6px; }
@@ -115,12 +111,12 @@
 .bn-top-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: var(--r-chip); color: var(--warn); background: rgba(251,146,60,0.14); }
 .bn-gates { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
 .bn-gates.gates-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
-.bn-gate { min-width: 0; padding: 12px; background: var(--sunken); border: 1px solid rgba(var(--fg-rgb),0.06); border-top: 3px solid; border-radius: 4px; }
+.bn-gate { min-width: 0; padding: 12px; background: var(--sunken); border-top: 3px solid; }
 .bn-gate-name { margin-bottom: 10px; font-size: 12px; font-weight: 700; }
 .bn-task { margin-bottom: 12px; }
 .bn-task:last-child { margin-bottom: 0; }
-.bn-task-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.bn-task-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-task-head { display: flex; gap: 6px; margin-bottom: 6px; }
+.bn-task-name { min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; }
 .bn-bar { display: flex; gap: 2px; height: 8px; }
 .bn-seg { display: block; flex-basis: 0; min-width: 3px; border-radius: 2px; }
 .bn-seg.done, .bn-key.done { background: var(--good); }
@@ -160,8 +156,6 @@
 #page-weekly .kr-verdict-main { font-size: clamp(28px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 #page-weekly .kr-verdict-sub, #page-weekly .kr-verdict-warn { font-size: 16px; line-height: 1.6; }
 #page-weekly .kr-verdict-sub { margin-top: 8px; color: rgba(var(--fg-rgb),0.8); }
-#page-weekly .kr-tile-label { font-size: 14px; }
-#page-weekly .kr-tile-sub { font-size: 14px; color: rgba(var(--fg-rgb),0.7); }
 #page-weekly .kr-note { font-size: 15px; color: rgba(var(--fg-rgb),0.75); }
 #page-weekly .kr-legend { font-size: 14px; color: rgba(var(--fg-rgb),0.7); }
 #page-weekly .contrib-row { font-size: 15px; }
@@ -180,11 +174,8 @@
 #page-weekly .bn-gate-name { font-size: 14px; }
 #page-weekly .bn-task-name { font-size: 14px; }
 #page-weekly .bn-task-nums { font-size: 14px; color: rgba(var(--fg-rgb),0.65); }
-#page-weekly .trend-tab { font-size: 14px; }
-#page-weekly .module-progress-ring-sub { font-size: 14px; }
-#page-weekly .last-saved { font-size: 14px; color: rgba(var(--fg-rgb),0.65); }
 #page-weekly .forecast-mod { margin-bottom: 10px; }
-.forecast-mod { display: flex; align-items: center; gap: 10px; min-width: 0; letter-spacing: 0; text-transform: none; }
+.forecast-mod { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mod-badge { flex-shrink: 0; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--accent-ink); background: color-mix(in srgb, var(--yellow) 12%, transparent); border: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent); }
 .mod-badge.ta { color: var(--ink-violet); background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.45); }
 .mod-badge-name { font-size: 13px; font-weight: 700; color: rgba(var(--fg-rgb),0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -199,5 +190,4 @@
 #page-weekly .trend-tab { font-size: 14px; }
 #page-weekly .footer-brand { font-size: 15px; }
 #page-weekly .footer-note { font-size: 15px; }
-#page-weekly .last-saved { font-size: 13px; }
 

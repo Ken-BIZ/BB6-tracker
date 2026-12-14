@@ -1,0 +1,155 @@
+/* ═══ 配色 palettes ═══════════════════════════════════════════════════════
+   Each palette is the thing it is named after (see the banner in css/20-palettes.css and
+   assets/palettes/CREDITS.md). A palette only sets tokens: on the root element, and a second set on
+   .sidebar for the drawer's own ground and ink. The dark and light palettes are the two themes in
+   css/tokens.css and need no block here. Loads right after tokens.css (refactor phase 3). */
+
+/* 奶茶: milk tea with brown-sugar pearls and a caramel drizzle; the sidebar is the brown sugar */
+:root[data-palette="milktea"] {
+  --frame: #E9D8C2;
+  --bg: #F4EADC; --panel: #F8F0E5; --card: #FFFBF5; --raised: #FFFBF5; --raised-2: #FFFFFF; --pass: #EFE3D2;
+  --text: #3B2A1E; --fg-rgb: 59,42,30; --grey-dark: #6B5644; --sunken: rgba(59,42,30,0.04); --lift: 0 12px 28px rgba(59,42,30,0.12);
+  --yellow: #4A2E1F; --on-accent: #FFF5E8; --accent-ink: #8A5226; --chart-accent: #B9773F; --chart-accent-2: #4A2E1F;
+  --flap-bg: #EBDCC7; --flap-tile: #EBDCC7; --flap-ink: #4A2E1F;
+  --cheer-art: url("/assets/palettes/milktea-glass.svg"); --cheer-art-size: auto 94%; --cheer-art-pos: right 72px center;
+}
+:root[data-palette="milktea"] .sidebar {
+  --bg: #4A2E1F; --panel: #4A2E1F; --card: #5C3B29; --text: #F6E9D7; --fg-rgb: 246,233,215;
+  --grey-dark: #D3BCA2; --accent-ink: #F0C48F;
+}
+
+/* 可可: dark chocolate, the ground scored like a bar; cream figures, a mint-chip second series */
+:root[data-palette="cocoa"] {
+  --frame: #1A110C;
+  --bg: #20150F; --panel: #281B13; --card: #31221A; --raised: #372619; --raised-2: #402D20; --pass: #3A291D;
+  --text: #F5EADF; --fg-rgb: 245,234,223; --grey-dark: #BBA58F;
+  --yellow: #F3E2C4; --on-accent: #2A190E; --accent-ink: #EBD3B0; --chart-accent: #D8B08A; --chart-accent-2: #9CC9B4;
+  --flap-bg: #3C2A1E; --flap-tile: #3C2A1E; --flap-ink: #F3E2C4;
+  --cheer-art: url("/assets/palettes/cocoa-chocolate.svg"); --cheer-art-size: auto 84%; --cheer-art-pos: right 64px center;
+}
+:root[data-palette="cocoa"] .sidebar {
+  --bg: #140C08; --panel: #140C08; --card: #24170F; --text: #F3E6DA; --fg-rgb: 243,230,218;
+  --grey-dark: #B59E8E; --accent-ink: #EBD3B0;
+}
+
+/* 抹茶: whisked matcha and tea leaves on a pale tea ground; the sidebar is the deep tea bowl */
+:root[data-palette="matcha"] {
+  --frame: #DCE6C6;
+  --bg: #E6EED4; --panel: #EEF4E2; --card: #FBFDF5; --raised: #FBFDF5; --raised-2: #FFFFFF; --pass: #E5EDD6;
+  --text: #1F2B1B; --fg-rgb: 31,43,27; --grey-dark: #536140; --sunken: rgba(31,43,27,0.04); --lift: 0 12px 28px rgba(31,43,27,0.12);
+  --yellow: #4F7A28; --on-accent: #FFFFFF; --accent-ink: #3F6B1D; --chart-accent: #7FA845; --chart-accent-2: #B58A2A;
+  --flap-bg: #DDE8C5; --flap-tile: #DDE8C5; --flap-ink: #355E17;
+  --cheer-art: url("/assets/palettes/matcha-cup.svg"); --cheer-art-size: auto 76%; --cheer-art-pos: right 72px center;
+}
+:root[data-palette="matcha"] .sidebar {
+  --bg: #22341B; --panel: #22341B; --card: #2E4425; --text: #EEF4E2; --fg-rgb: 238,244,226;
+  --grey-dark: #AFC29A; --accent-ink: #C8E09A;
+}
+
+/* 森林: deep pine and moss, a treeline along the bottom and sunlight slanting through; bark-brown sidebar */
+:root[data-palette="forest"] {
+  --frame: #0E1A12;
+  --bg: #112016; --panel: #16291C; --card: #1C3324; --raised: #203A29; --raised-2: #274431; --pass: #223D2B;
+  --text: #E8F0E6; --fg-rgb: 232,240,230; --grey-dark: #A0B7A3;
+  --yellow: #E9D98A; --on-accent: #232005; --accent-ink: #B9DA8F; --chart-accent: #8FBF6A; --chart-accent-2: #E9D98A;
+  --flap-bg: #22392A; --flap-tile: #22392A; --flap-ink: #CFE6A0;
+  --texture: linear-gradient(112deg, transparent 8%, rgba(233,217,138,0.07) 8%, rgba(233,217,138,0.07) 13%, transparent 13%, transparent 19%, rgba(233,217,138,0.05) 19%, rgba(233,217,138,0.05) 22%, transparent 22%), radial-gradient(900px 500px at 12% -5%, rgba(233,217,138,0.10), transparent 60%);
+  --texture-size: 100% 100%, 100% 100%; --texture-repeat: no-repeat, no-repeat; --texture-pos: 0 0, 0 0;
+  --cheer-art: url("/assets/palettes/forest-trees.svg"); --cheer-art-size: auto 104%; --cheer-art-pos: right 56px bottom -6px;
+}
+:root[data-palette="forest"] .sidebar {
+  --bg: #2A1F14; --panel: #2A1F14; --card: #3A2C1D; --text: #F3EADB; --fg-rgb: 243,234,219;
+  --grey-dark: #C2AF92; --accent-ink: #B9DA8F;
+}
+
+/* 薰衣草: a lavender field, sprigs on a lilac ground; the sidebar is the field at dusk */
+:root[data-palette="lavender"] {
+  --frame: #E3DCF2;
+  --bg: #EEEAF8; --panel: #F5F2FC; --card: #FFFFFF; --raised: #FFFFFF; --raised-2: #FFFFFF; --pass: #ECE7F7;
+  --text: #2A2440; --fg-rgb: 42,36,64; --grey-dark: #5F5880; --sunken: rgba(42,36,64,0.04); --lift: 0 12px 28px rgba(42,36,64,0.12);
+  --yellow: #5E5486; --on-accent: #FFFFFF; --accent-ink: #5A43A8; --chart-accent: #8E7AD6; --chart-accent-2: #7E9C6A;
+  --flap-bg: #E6DFF6; --flap-tile: #E6DFF6; --flap-ink: #4B3699;
+  --cheer-art: url("/assets/palettes/lavender-sprigs.svg"); --cheer-art-size: auto 118%; --cheer-art-pos: right 64px bottom -2px;
+}
+:root[data-palette="lavender"] .sidebar {
+  --bg: #3A2F5C; --panel: #3A2F5C; --card: #4A3E70; --text: #F1EDFB; --fg-rgb: 241,237,251;
+  --grey-dark: #C3BADF; --accent-ink: #D6CBFF;
+}
+
+/* 夜紫: the sky just after sunset, stars over an indigo ground and the last glow on the horizon */
+:root[data-palette="dusk"] {
+  --frame: #120F26;
+  --bg: #15132A; --panel: #1C1933; --card: #241F40; --raised: #29234A; --raised-2: #312A57; --pass: #2B2550;
+  --text: #ECEAF8; --fg-rgb: 236,234,248; --grey-dark: #A6A1C3;
+  --yellow: #F0CF86; --on-accent: #2A1C05; --accent-ink: #C9BBFF; --chart-accent: #A994EE; --chart-accent-2: #F0CF86;
+  --flap-bg: #2E2650; --flap-tile: #2E2650; --flap-ink: #F3DFA8;
+  --texture: linear-gradient(to top, rgba(236,140,178,0.20), rgba(169,148,238,0.10) 22%, transparent 45%);
+  --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
+  --cheer-art: url("/assets/palettes/dusk-moon.svg"); --cheer-art-size: auto 128%; --cheer-art-pos: right 76px center;
+}
+:root[data-palette="dusk"] .sidebar {
+  --bg: #0E0B1F; --panel: #0E0B1F; --card: #1E1838; --text: #EDE8F8; --fg-rgb: 237,232,248;
+  --grey-dark: #A79FC6; --accent-ink: #F0CF86;
+}
+
+/* 霧藍: early-morning fog drifting over blue-grey hills; airy, so the sidebar stays light */
+:root[data-palette="mist"] {
+  --frame: #C2D0DE;
+  --bg: #EAEFF4; --panel: #F2F5F9; --card: #FFFFFF; --raised: #FFFFFF; --raised-2: #FFFFFF; --pass: #E7EDF3;
+  --text: #1E2A38; --fg-rgb: 30,42,56; --grey-dark: #506073; --sunken: rgba(30,42,56,0.04); --lift: 0 12px 28px rgba(30,42,56,0.12);
+  --yellow: #4A5D72; --on-accent: #FFFFFF; --accent-ink: #2F5F8F; --chart-accent: #6F93B8; --chart-accent-2: #B8A07A;
+  --flap-bg: #DEE6EF; --flap-tile: #DEE6EF; --flap-ink: #2F4A6B;
+  --texture: linear-gradient(to top, rgba(255,255,255,0.75), rgba(255,255,255,0.25) 30%, transparent 55%);
+  --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
+  --cheer-art: url("/assets/palettes/mist-mountain.svg"); --cheer-art-size: auto 96%; --cheer-art-pos: right 72px bottom 0;
+}
+:root[data-palette="mist"] .sidebar {
+  --bg: #C2CFDD; --panel: #C2CFDD; --card: #DCE5EE; --text: #1E2E44; --fg-rgb: 30,46,68;
+  --grey-dark: #44556A; --accent-ink: #2B5784;
+}
+
+/* 深海: the deep sea, light falling from the surface and bubbles rising; sea-glass figures, a buoy-yellow fill */
+:root[data-palette="ocean"] {
+  --frame: #04101C;
+  --bg: #0B1A2B; --panel: #10223A; --card: #162B46; --raised: #1A3150; --raised-2: #213A5C; --pass: #1C3452;
+  --text: #E6F0F6; --fg-rgb: 230,240,246; --grey-dark: #9DB3C7;
+  --yellow: #F4D35E; --on-accent: #2A2205; --accent-ink: #7FDCD4; --chart-accent: #5CC8C0; --chart-accent-2: #F4D35E;
+  --flap-bg: #0E2438; --flap-tile: #0E2438; --flap-ink: #8FE3D9;
+  --texture: radial-gradient(1200px 520px at 50% -10%, rgba(92,200,192,0.14), transparent 65%);
+  --texture-size: 100% 100%; --texture-repeat: no-repeat; --texture-pos: 0 0;
+  --cheer-art: url("/assets/palettes/ocean-whale.svg"); --cheer-art-size: auto 72%; --cheer-art-pos: right 64px center;
+}
+:root[data-palette="ocean"] .sidebar {
+  --bg: #030B15; --panel: #030B15; --card: #0B1A2B; --text: #E3EEF7; --fg-rgb: 227,238,247;
+  --grey-dark: #92A9BE; --accent-ink: #8FE3D9;
+}
+
+/* 櫻花: blossoms and falling petals on a blush ground; the sidebar is a deeper blossom pink */
+:root[data-palette="sakura"] {
+  --frame: #F7DCE4;
+  --bg: #FBEFF3; --panel: #FDF5F8; --card: #FFFFFF; --raised: #FFFFFF; --raised-2: #FFFFFF; --pass: #F9E6EC;
+  --text: #3E2230; --fg-rgb: 62,34,48; --grey-dark: #71505D; --sunken: rgba(62,34,48,0.04); --lift: 0 12px 28px rgba(62,34,48,0.12);
+  --yellow: #4E3436; --on-accent: #FFF1F5; --accent-ink: #A8335A; --chart-accent: #E27A9A; --chart-accent-2: #6E8F5E;
+  --flap-bg: #FBE1E9; --flap-tile: #FBE1E9; --flap-ink: #9A2C50;
+  --cheer-art: url("/assets/palettes/sakura-branch.svg"); --cheer-art-size: auto 150%; --cheer-art-pos: right 20px center;
+}
+:root[data-palette="sakura"] .sidebar {
+  --bg: #F1C0CF; --panel: #F1C0CF; --card: #F8DCE5; --text: #4A2030; --fg-rgb: 74,32,48;
+  --grey-dark: #74404F; --accent-ink: #8E2648;
+}
+
+/* 酒紅: burgundy velvet with a champagne damask and a soft sheen */
+:root[data-palette="wine"] {
+  --frame: #170810;
+  --bg: #1E0B13; --panel: #28101A; --card: #331522; --raised: #3B1927; --raised-2: #451E2F; --pass: #3E1B2A;
+  --text: #F6E8EC; --fg-rgb: 246,232,236; --grey-dark: #C0A0AA;
+  --yellow: #E8CF96; --on-accent: #2A1A05; --accent-ink: #E8CF96; --chart-accent: #D9A0B4; --chart-accent-2: #E8CF96;
+  --flap-bg: #2A0E18; --flap-tile: #2A0E18; --flap-ink: #E8CF96;
+  --texture: url("/assets/palettes/wine-damask.svg"), linear-gradient(120deg, transparent 25%, rgba(255,190,215,0.06) 42%, transparent 58%);
+  --texture-size: 200px auto, 100% 100%; --texture-repeat: repeat, no-repeat; --texture-pos: 0 0, 0 0;
+  --cheer-art: url("/assets/palettes/wine-damask-banner.svg"); --cheer-art-size: auto 150%; --cheer-art-pos: right 64px center;
+}
+:root[data-palette="wine"] .sidebar {
+  --bg: #12050B; --panel: #12050B; --card: #24101A; --text: #F6E4EA; --fg-rgb: 246,228,234;
+  --grey-dark: #C09AA6; --accent-ink: #E8CF96;
+}

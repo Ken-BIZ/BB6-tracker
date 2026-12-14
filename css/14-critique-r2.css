@@ -1,10 +1,9 @@
 /* ═══ Critique round 2: one verdict + scenarios, bottleneck owner, orange semantics, board details, phone order ═══ */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.scen-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; max-width: 640px; }
+.scen-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
 .scen { display: grid; gap: 2px; padding: 10px 14px; background: rgba(var(--fg-rgb),0.05); border: 1px solid rgba(var(--fg-rgb),0.06); border-radius: var(--r-pill); transition: transform .18s var(--ease), background-color .18s; }
-.scen:hover { background: rgba(var(--fg-rgb),0.07); }
 .scen-label { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
-.scen-val { font-family: var(--mono); font-stretch: 75%; font-size: 22px; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
+.scen-val { font-family: var(--mono); font-stretch: 75%; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
 .scen:first-child .scen-val { color: var(--accent-ink); }
 .scen.below .scen-val { color: var(--text); }
 .scen-note { font-size: 13px; color: var(--grey-dark); }
@@ -20,17 +19,11 @@
 .kr-stuck { margin-top: 14px; font-size: 15px; color: rgba(var(--fg-rgb),0.8); }
 .kr-stuck:empty { display: none; }
 .kr-stuck b { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); }
-.kr-stuck-link, .board-advice-btn { margin-left: 6px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.18); border-radius: var(--r-control); cursor: pointer; transition: transform .18s var(--ease), border-color .18s; }
-.kr-stuck-link:hover, .board-advice-btn:hover { border-color: rgba(var(--fg-rgb),0.4); }
+.kr-stuck-link, .board-advice-btn { margin-left: 6px; padding: 4px 12px; font-family: inherit; font-weight: 700; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.18); border-radius: var(--r-control); cursor: pointer; transition: transform .18s var(--ease), border-color .18s; }
 .board-advice { margin-top: 16px; }
 /* Members as a neutral chip with an identity dot wherever alert orange may sit nearby */
 #page-weekly .kr-stuck .owner-chip, #page-weekly .bn-top .owner-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text); background: rgba(var(--fg-rgb),0.08); }
 #page-weekly .kr-stuck .owner-chip::before, #page-weekly .bn-top .owner-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--grey-dark); }
-#page-weekly .owner-chip.chip-ken::before { background: var(--ken); }
-#page-weekly .owner-chip.chip-daniel::before { background: var(--daniel); }
-#page-weekly .owner-chip.chip-ellen::before { background: var(--ellen); }
-#page-weekly .owner-chip.chip-ai::before { background: #14B8A6; }
-:root[data-theme="light"] { --ink-orange: #9a3412; --ink-green: #166534; --ink-teal: #115e59; --ink-blue: #1e40af; }
 html[data-theme="light"] .bn-top-tag { color: var(--ink-orange); }
 /* Not-started rows dim by colour, not opacity, so their text stays readable */
 .board-row.idle { opacity: 1; }

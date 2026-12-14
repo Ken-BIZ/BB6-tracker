@@ -1,28 +1,8 @@
 /* ── TRACKER PAGE STYLES ────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  --yellow: #FFEA41;
-  --black: #111214;
-  --white: #FFFFFF;
-  --grey-light: #F2F2F3;
-  --grey: #D4D8E3;
-  --grey-dark: #9599A4;
-  --phase1: #2563EB;
-  --phase2: #16A34A;
-  --phase3: #7C3AED;
-  --phase4: #EA580C;
-  --phase5: #0891B2;
-  --ken: #2563EB;
-  --daniel: #16A34A;
-  --ellen: #EA580C;
-  --emily: #EC4899;
-  --surface: rgba(255,255,255,0.03);
-  --border: rgba(255,255,255,0.07);
-}
-
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); line-height: 1.5; letter-spacing: -0.01em; }
+body { line-height: 1.5; }
 
 /* HEADER */
 header { background: var(--bg); border-bottom: 2px solid var(--yellow); padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200; }
@@ -68,7 +48,7 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 #tracker .gates-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
 .gate-col { background: var(--surface); border: 1px solid var(--border); padding: 0; overflow: hidden; }
 .gate-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); }
-.gate-num { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 4px; }
+.gate-num { font-weight: 700; margin-bottom: 4px; }
 .gate-name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 2px; }
 .gate-goal { font-size: 13px; color: var(--grey-dark); font-weight: 500; }
 .gate-col:nth-child(1) .gate-num { color: var(--gate1-text); }
@@ -100,7 +80,7 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 
 /* TASK ROW */
 .task-rows { display: flex; flex-direction: column; }
-.task-row { padding: 14px 20px; border-bottom: 1px solid rgba(var(--fg-rgb),0.04); transition: background 0.15s; }
+.task-row { padding: 14px 20px; border-bottom: 1px solid rgba(var(--fg-rgb),0.04); }
 .task-row:last-child { border-bottom: none; }
 .task-row:hover { background: rgba(var(--fg-rgb),0.025); }
 .task-row.blocked .score-row { opacity: 0.6; }   /* only the locked controls fade; id, name and owner stay readable */
@@ -132,8 +112,8 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 .prereq-hint.blocked { color: var(--grey-dark); }
 
 /* MEMBER DASHBOARD */
-#members .members-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.member-card { border: 1px solid; border-radius: 3px; overflow: hidden; }
+#members .members-grid { display: grid; gap: 16px; }
+.member-card { border: 1px solid; overflow: hidden; }
 .member-card.ken { border-color: rgba(37,99,235,0.3); }
 .member-card.daniel { border-color: rgba(22,163,74,0.3); }
 .member-card.ellen { border-color: rgba(234,88,12,0.3); }
@@ -181,28 +161,16 @@ section { padding: 56px 48px; border-bottom: 1px solid rgba(var(--fg-rgb),0.06);
 
 /* FOOTER */
 footer { padding: 28px 48px; border-top: 2px solid var(--yellow); display: flex; align-items: center; justify-content: space-between; }
-.footer-brand { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.footer-brand { font-size: 13px; font-weight: 700; }
 .footer-note { font-size: 14px; color: var(--grey-dark); }
-.last-saved { font-size: 12px; color: rgba(var(--fg-rgb),0.5); }
 
 /* SAVE TOAST */
-.toast { position: fixed; bottom: 24px; right: 24px; background: var(--yellow); color: var(--on-accent); font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 3px; opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none; z-index: 999; }
+.toast { position: fixed; right: 24px; background: var(--yellow); color: var(--on-accent); font-size: 13px; font-weight: 700; padding: 10px 18px; opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none; z-index: 999; }
 .toast.show { opacity: 1; transform: translateY(0); }
 
-@media (max-width: 1100px) {
-  #tracker .gates-grid { grid-template-columns: 1fr 1fr 1fr; }
-}
 @media (max-width: 900px) {
-  header { padding: 16px 20px; flex-wrap: wrap; gap: 10px; }
   section { padding: 40px 20px; }
-  .hero { padding: 36px 20px 28px; flex-direction: column; gap: 20px; }
-  .hero-stats { justify-content: flex-start; }
-  .progress-banner { padding: 14px 20px; }
-  #tracker .gates-grid { grid-template-columns: 1fr 1fr; }
-  #members .members-grid { grid-template-columns: 1fr 1fr; }
-  footer { padding: 20px; flex-direction: column; gap: 6px; align-items: flex-start; }
 }
-
 
 /* Override: tracker section uses same base as flow page */
 

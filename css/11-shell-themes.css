@@ -1,25 +1,6 @@
 /* ═══ App shell & themes (sidebar + content panel) ═══════════════════════ */
-:root, :root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #111214; --panel: #1b1c1f; --card: rgba(255,255,255,0.03); --raised: #232428; --raised-2: #2a2b30;
-  --sunken: rgba(0,0,0,0.22); --fg-rgb: 255,255,255; --text: #f4f4f2; --white: var(--text);
-  --grey-dark: #9599A4; --on-accent: #111214; --accent-ink: #FFEA41;
-  --good: #4ade80; --warn: #FB923C; --bad: #f87171;
-  --ink-blue: #7BAEFF; --ink-green: #6EE7A0; --ink-orange: #FDBA74; --ink-pink: #F9A8D4; --ink-violet: #C4B5FD; --ink-teal: #5EEAD4;
-  --chart-accent: #FFEA41; --chart-accent-2: #F59E0B;
-  --surface: rgba(var(--fg-rgb),0.03); --border: rgba(var(--fg-rgb),0.08);
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f3f2ee; --panel: #ffffff; --card: #ffffff; --raised: #ffffff; --raised-2: #ffffff;
-  --sunken: rgba(24,24,27,0.035); --fg-rgb: 24,24,27; --text: #18181b;
-  --grey-dark: #5f616a; --accent-ink: #735e00;
-  --good: #15803d; --warn: #c2410c; --bad: #b91c1c;
-  --ink-blue: #1d4ed8; --ink-green: #15803d; --ink-orange: #c2410c; --ink-pink: #be185d; --ink-violet: #6d28d9; --ink-teal: #0f766e;
-  --chart-accent: #A68600; --chart-accent-2: #b45309;
-  --ken-text: #1d4ed8;
-  --gate1-text: #8a6a00; --gate2-text: #2f5f9e; --gate3-text: #6d28d9; --gate4-text: #0b7a68; --gate5-text: #be185d;
-}
+:root, :root[data-theme="dark"] { color-scheme: dark; }   /* its tokens live in css/tokens.css */
+:root[data-theme="light"] { color-scheme: light; }   /* its tokens live in css/tokens.css */
 body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif; letter-spacing: 0; }
 
 .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
@@ -31,8 +12,8 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 .sb-nav { display: flex; flex-direction: column; }
 .sb-group { padding: 16px 12px 6px; font-size: 13px; font-weight: 700; color: var(--grey-dark); white-space: nowrap; }
 .sidebar .sb-list, .sidebar .page-tabs { display: flex; flex-direction: column; gap: 4px; padding: 0; background: none; border-radius: 0; }
-.sidebar .sb-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: 0; text-align: left; text-decoration: none; white-space: nowrap; color: rgba(var(--fg-rgb),0.75); background: transparent; border: 0; border-radius: var(--r-pill); cursor: pointer; transition: background-color 0.18s, color 0.18s; }
-.sidebar .sb-item:hover { color: var(--text); background: rgba(var(--fg-rgb),0.06); }
+.sidebar .sb-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: 0; text-align: left; text-decoration: none; white-space: nowrap; color: rgba(var(--fg-rgb),0.75); background: transparent; border: 0; border-radius: var(--r-pill); cursor: pointer; }
+.sidebar .sb-item:hover { color: var(--text); }
 .sidebar .sb-item.active { color: var(--text); background: rgba(var(--fg-rgb),0.1); }
 .sidebar .sb-item.active .sb-ico { color: var(--accent-ink); }
 .sidebar .sb-item:focus-visible { outline-offset: -2px; }
@@ -45,53 +26,6 @@ html[data-theme="dark"] .sb-ico[data-when="light"], html[data-theme="light"] .sb
 .sidebar .login-name { font-size: 15px; font-weight: 700; color: var(--text); }
 .sidebar .login-switch { margin-left: auto; font-size: 14px; color: var(--grey-dark); }
 .sidebar .login-switch:hover { color: var(--text); }
-/* ── Sidebar drawer + hover-nudge tokens ──
-   One place to tune the desktop drawer and the hover step-out. Colours come from the palette
-   (--bg, --fg-rgb), so every 配色 keeps working; only size, see-through, timing and motion live here.
-   The JS reads --drawer-open-delay, --drawer-close-delay and --drawer-w-open too. */
-:root {
-  /* Size */
-  --drawer-w-closed: 80px;                 /* icon rail; also the page's left column */
-  --drawer-w-open: 248px;                  /* open drawer, slides over the page */
-  --drawer-pad: 14px;                      /* sidebar side padding (icons centre at closed width / 2) */
-  /* See-through */
-  --drawer-opacity: 52%;                   /* how much of --bg the open drawer keeps; lower = more see-through */
-  --drawer-blur: 5px;                      /* backdrop blur behind the open drawer */
-  --drawer-saturate: 1.15;
-  --drawer-shadow: 18px 0 48px rgba(0,0,0,0.2);
-  /* Timing */
-  --drawer-open-delay: 60ms;               /* pointer rests this long before it opens */
-  --drawer-close-delay: 220ms;             /* grace after the pointer leaves */
-  --drawer-open-dur: 0.7s;
-  --drawer-close-dur: 0.5s;
-  --drawer-open-ease: cubic-bezier(0.22, 1, 0.36, 1);   /* fast start, long soft landing */
-  --drawer-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Labels inside the drawer */
-  --drawer-label-shift: -12px;             /* labels start this far left and slide in */
-  --drawer-label-in-dur: 0.6s;
-  --drawer-label-in-delay: 0.1s;
-  --drawer-label-out-dur: 0.22s;
-  /* Hover step-out (sidebar items; reuse for list rows) */
-  --nudge-x: 10px;
-  --nudge-dur: 0.32s;
-  --nudge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);      /* slight overshoot, then settles */
-  --nudge-icon-scale: 1.12;
-  --nudge-wash: rgba(var(--fg-rgb),0.09);
-  /* Hover on list rows: the row's content steps right (the row's own box stays put, so nothing scrolls sideways) */
-  --row-nudge-x: 6px;
-  --row-arrow-x: 4px;                       /* the → at a row's end travels a bit further */
-  --row-wash: rgba(var(--fg-rgb),0.07);
-  /* Hover lift: chips and small tiles rise a little, buttons rise less */
-  --lift-y: -2px;
-  --btn-lift-y: -1px;
-  --card-lift-y: -3px; --card-lift-dur: 0.22s; --card-lift-shadow: var(--lift);
-  /* Shape scale: every corner reads one of these, so the scale can be retuned in one place */
-  --r-panel: 24px; --r-card: 20px; --r-pass: 18px; --r-card-sm: 16px; --r-inner: 14px; --r-pill: 12px; --r-control: 10px; --r-tile: 0.14em; --r-chip: 999px;
-  /* Split-flap roll: each turn takes between min and max; a long roll through the drum fits in --flap-roll */
-  --flap-turn-min: 160ms; --flap-turn-max: 300ms; --flap-roll: 2200ms; --flap-stagger: 160ms;
-  --lift-dur: 0.22s;
-  --lift-ease: cubic-bezier(.2,.7,.2,1);
-}
 
 /* Desktop: an icon rail that opens to the right as a drawer while the pointer (or keyboard focus) is on it.
    It slides over the page instead of pushing it, and every icon stays where it is while it opens. */
@@ -137,15 +71,13 @@ html[data-theme="light"] #panel .chart-card { box-shadow: var(--rest-shadow, 0 1
 #page-weekly section { padding-top: 24px; padding-bottom: 48px; border-bottom: 0; }
 .weekly-topbar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-bottom: 16px; }
 .weekly-settings-btn { border-radius: var(--r-control); }
-.greet-line { margin-top: 10px; font-size: 16px; line-height: 1.6; color: rgba(var(--fg-rgb),0.75); text-wrap: pretty; }
+.greet-line { margin-top: 10px; line-height: 1.6; text-wrap: pretty; }
 .greet-line b { color: var(--text); }
 #page-weekly .sec-label { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; color: var(--text); }
 #page-weekly .sec-label::after { content: ''; flex: 1; min-width: 24px; height: 1px; background: rgba(var(--fg-rgb),0.12); }
 #page-weekly .kr-note { margin: 18px 0 28px; }
 #page-weekly .kr-card { margin-bottom: 24px; }
 
-@media (max-width: 1100px) {
-}
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: sticky; top: 0; z-index: 300; height: auto; max-height: 100vh; padding: 10px 16px; background: var(--bg); }
@@ -168,9 +100,7 @@ html[data-theme="light"] #panel .chart-card { box-shadow: var(--rest-shadow, 0 1
 #panel .task-row { padding: 12px 14px; }
 #panel .task-row-top { flex-wrap: wrap; row-gap: 6px; }
 #panel .task-row-name { min-width: 7em; }
-#members .members-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 @media (max-width: 1280px) { #panel #tracker .gates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#page-weekly .kr-tile-sub { text-wrap: pretty; }
 
 /* ── Finish-review fixes ── */
 .sidebar .sb-item.active { background: color-mix(in srgb, var(--yellow) 14%, var(--panel)); }

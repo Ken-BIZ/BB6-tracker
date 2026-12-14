@@ -1,6 +1,4 @@
 /* ═══ Critique round 3: three stat cards, gate-first bottleneck, conservative line, a11y, phone ═══ */
-:root, :root[data-theme="dark"] { --alert-text: #FF6A4A; --alert-flap: #FF9478; }   /* on a raised flap tile (#3E4045) the text ink only reaches 3.7:1; this one 4.8:1 */
-:root[data-theme="light"] { --alert-text: #A3290D; --alert-flap: #A3290D; }
 #page-weekly .kr-tiles { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .scen:hover { transform: none; background: rgba(var(--fg-rgb),0.05); }
 .scen-label, .scen-note { font-size: 14px; }

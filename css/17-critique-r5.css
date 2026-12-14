@@ -21,12 +21,12 @@
 .my-open-head { font-weight: 700; }
 .my-open-head b { font-family: var(--mono); font-stretch: 75%; font-size: 18px; color: var(--accent-ink); margin-left: 4px; }
 .my-open-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.my-open-item { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: var(--r-control); cursor: pointer; transition: transform .18s var(--ease), border-color .18s, background-color .18s; }
+.my-open-item { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: var(--r-control); cursor: pointer; }
 .my-open-item:hover { border-color: rgba(var(--fg-rgb),0.4); }
 .my-open-item.here { background: rgba(var(--fg-rgb),0.08); border-color: var(--accent-ink); }
 .my-open-where { font-family: var(--mono); font-stretch: 75%; color: var(--accent-ink); }
 .my-open-st { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
-.my-open-more { align-self: center; font-size: 14px; color: var(--grey-dark); }
+.my-open-more { align-self: center; }
 /* Finished modules recede in the picker */
 .reporter-tab.done:not(.active) { color: rgba(var(--fg-rgb),0.4); }
 /* Status buttons: gate identity lives in the border, the current state is ink */

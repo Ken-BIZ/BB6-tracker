@@ -1,6 +1,4 @@
 /* ═══ Critique round 4 (2026-11-24): layout bugs at real viewports, board rules on every page ═══ */
-/* Boarding passes: the stub spans the full pass so the perforation and both punch holes sit on the edges */
-#page-weekly .bn-top-item { align-items: stretch; }
 /* Short laptop screens: the sidebar footer (account, theme) stays in view */
 @media (min-width: 901px) and (max-height: 820px) {
   .sidebar { gap: 2px; padding-top: 14px; padding-bottom: 14px; }
@@ -40,10 +38,6 @@
 #page-weekly .kr-verdict-sub, .scen-note, .bn-top-task, .bn-top-meta, .gate-name, .task-row-name, .fx-name, .board-name small, .okr-kr-title { text-wrap: pretty; }
 /* Scenario tiles stay a row of three on desktop */
 @media (min-width: 901px) { .scen-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* AI is a participant, not Gate 4: neutral steel identity */
-:root, :root[data-theme="dark"] { --ai: #9AA3AD; }
-:root[data-theme="light"] { --ai: #4B5563; }
-#page-weekly .owner-chip.chip-ai::before { background: var(--ai); }
 .member-card.ai { background: transparent; }
 /* 進度填報 member cards: identity in the name and bars, not a coloured wash; zero is calm */
 #panel .member-card, #panel .member-card.ken, #panel .member-card.daniel, #panel .member-card.ellen, #panel .member-card.ai { background: var(--card); border-color: rgba(var(--fg-rgb),0.1); }
@@ -65,7 +59,7 @@
 .okr-kr-cur .flap { font-size: 30px; }
 .okr-kr-cur .flap i { color: var(--text); }
 /* Landing: the objective's other KRs, one quiet line under the bottleneck */
-.kr-others { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 15px; color: rgba(var(--fg-rgb),0.8); }
+.kr-others { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; color: rgba(var(--fg-rgb),0.8); }
 .kr-others:empty { display: none; }
 .kr-other { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .kr-other-num { font-family: var(--mono); font-stretch: 75%; font-weight: 600; color: var(--grey-dark); }

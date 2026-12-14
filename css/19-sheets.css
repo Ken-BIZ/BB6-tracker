@@ -28,8 +28,8 @@
 .chg-col { font-size: 14px; font-weight: 600; color: var(--accent-ink); }
 .chg-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .chg-verb { font-size: 13px; font-weight: 700; color: var(--grey-dark); }
-.chg-to { white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; line-height: 1.55; }
-.chg-from { font-size: 14px; color: var(--grey-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chg-to { white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
+.chg-from { color: var(--grey-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet-more { margin-top: 12px; padding: 8px 14px; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.2; color: var(--text); background: transparent; border: 1px solid rgba(var(--fg-rgb),0.16); border-radius: var(--r-control); cursor: pointer; }
 .sheet-empty { margin: 0; font-size: 15px; color: var(--grey-dark); }
 .sheet-controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
@@ -66,8 +66,6 @@ td.sc.editing { min-width: 320px; padding: 8px; background: var(--raised-2); }
 .sc-btn { padding: 6px 14px; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1.2; color: var(--bg); background: var(--text); border: 1px solid var(--text); border-radius: 8px; cursor: pointer; }
 .sc-btn.ghost { color: var(--text); background: transparent; border-color: rgba(var(--fg-rgb),0.2); }
 .sc-conflict { margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: var(--alert-text, var(--warn)); }
-@media (max-width: 900px) {
-}
 @media (max-width: 640px) {
   .sheet-section { padding: 24px 16px; }
   .sheet-count { margin-left: 0; }
@@ -179,7 +177,6 @@ td.sc.editing { min-width: 320px; padding: 8px; background: var(--raised-2); }
 .chg-card { padding: 4px 0 8px; border-bottom: 1px solid rgba(var(--fg-rgb),0.08); }
 .chg-card.fresh { box-shadow: inset 3px 0 0 var(--accent-ink); }
 .chg-head, .chg-col-row, .flag-main, .miss-row { display: flex; width: 100%; font: inherit; color: var(--text); text-align: left; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
-.chg-head:hover, .chg-col-row:hover, .flag-main:hover, .miss-row:hover { background: rgba(var(--fg-rgb),0.04); }
 .chg-head:focus-visible, .chg-col-row:focus-visible, .flag-main:focus-visible, .miss-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .chg-head { flex-direction: column; gap: 4px; padding: 10px 10px 6px; }
 .chg-title { font-size: 15px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }

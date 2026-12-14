@@ -1,0 +1,132 @@
+/* ═══ Design tokens ═══════════════════════════════════════════════════════
+   Every custom property set on the root element, in one place (refactor phase 3).
+   One block per selector. Inside a block, each group names the file it came from, in the original
+   cascade order; merging the blocks was checked to leave every value unchanged in both themes.
+   Selectors and what they cover:
+     :root                              every theme (sizes, timing, motion, brand hues, people)
+     :root, :root[data-theme="dark"]    the dark theme's values; its plain :root part also makes it the
+                                        base for the light theme, which overrides what it needs to
+     :root[data-theme="light"]          the light theme
+   The 配色 palettes (css/palettes.css) load after this file and override these per palette.
+   Component-local properties (.g1–.g4 --g, .fx-person --p) stay with their components. */
+
+:root {
+  /* 01-base */
+  --gate1: #D4A017; --gate2: #4F86C6; --gate3: #7C3AED; --gate4: #0E9F8A; --gate5: #BE185D;
+  /* 02-flow-original */
+  --blue: #ADCFFF;
+  --purple: #B9ADFF;
+  --green: #C0EDE2;
+  /* 03-tracker-original */
+  --yellow: #FFEA41;
+  --black: #111214;
+  --white: #FFFFFF;
+  --grey-light: #F2F2F3;
+  --grey: #D4D8E3;
+  --grey-dark: #9599A4;
+  --phase1: #2563EB;
+  --phase2: #16A34A;
+  --phase3: #7C3AED;
+  --phase4: #EA580C;
+  --phase5: #0891B2;
+  --ken: #2563EB;
+  --daniel: #16A34A;
+  --ellen: #EA580C;
+  --emily: #EC4899;
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+  /* 07-workflow-flow */
+  --ai: #14B8A6;
+  /* 10-ui-health */
+  --ken-text: #6B9BF2;
+  --gate1-text: #E0B43A; --gate2-text: #74A3DC; --gate3-text: #A78BFA; --gate4-text: #2FC0A8; --gate5-text: #F07AAE;
+  /* 11-shell-themes */
+  /* ── Sidebar drawer + hover-nudge tokens ──
+     One place to tune the desktop drawer and the hover step-out. Colours come from the palette
+     (--bg, --fg-rgb), so every 配色 keeps working; only size, see-through, timing and motion live here.
+     The JS reads --drawer-open-delay, --drawer-close-delay and --drawer-w-open too. */
+  /* Size */
+  --drawer-w-closed: 80px;                 /* icon rail; also the page's left column */
+  --drawer-w-open: 248px;                  /* open drawer, slides over the page */
+  --drawer-pad: 14px;                      /* sidebar side padding (icons centre at closed width / 2) */
+  /* See-through */
+  --drawer-opacity: 52%;                   /* how much of --bg the open drawer keeps; lower = more see-through */
+  --drawer-blur: 5px;                      /* backdrop blur behind the open drawer */
+  --drawer-saturate: 1.15;
+  --drawer-shadow: 18px 0 48px rgba(0,0,0,0.2);
+  /* Timing */
+  --drawer-open-delay: 60ms;               /* pointer rests this long before it opens */
+  --drawer-close-delay: 220ms;             /* grace after the pointer leaves */
+  --drawer-open-dur: 0.7s;
+  --drawer-close-dur: 0.5s;
+  --drawer-open-ease: cubic-bezier(0.22, 1, 0.36, 1);   /* fast start, long soft landing */
+  --drawer-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Labels inside the drawer */
+  --drawer-label-shift: -12px;             /* labels start this far left and slide in */
+  --drawer-label-in-dur: 0.6s;
+  --drawer-label-in-delay: 0.1s;
+  --drawer-label-out-dur: 0.22s;
+  /* Hover step-out (sidebar items; reuse for list rows) */
+  --nudge-x: 10px;
+  --nudge-dur: 0.32s;
+  --nudge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);      /* slight overshoot, then settles */
+  --nudge-icon-scale: 1.12;
+  --nudge-wash: rgba(var(--fg-rgb),0.09);
+  /* Hover on list rows: the row's content steps right (the row's own box stays put, so nothing scrolls sideways) */
+  --row-nudge-x: 6px;
+  --row-arrow-x: 4px;                       /* the → at a row's end travels a bit further */
+  --row-wash: rgba(var(--fg-rgb),0.07);
+  /* Hover lift: chips and small tiles rise a little, buttons rise less */
+  --lift-y: -2px;
+  --btn-lift-y: -1px;
+  --card-lift-y: -3px; --card-lift-dur: 0.22s; --card-lift-shadow: var(--lift);
+  /* Shape scale: every corner reads one of these, so the scale can be retuned in one place */
+  --r-panel: 24px; --r-card: 20px; --r-pass: 18px; --r-card-sm: 16px; --r-inner: 14px; --r-pill: 12px; --r-control: 10px; --r-tile: 0.14em; --r-chip: 999px;
+  /* Split-flap roll: each turn takes between min and max; a long roll through the drum fits in --flap-roll */
+  --flap-turn-min: 160ms; --flap-turn-max: 300ms; --flap-roll: 2200ms; --flap-stagger: 160ms;
+  --lift-dur: 0.22s;
+  --lift-ease: cubic-bezier(.2,.7,.2,1);
+}
+
+:root, :root[data-theme="dark"] {
+  /* 11-shell-themes */
+  --sunken: rgba(0,0,0,0.22); --fg-rgb: 255,255,255; --white: var(--text);
+  --on-accent: #111214;
+  --bad: #f87171;
+  --ink-blue: #7BAEFF; --ink-green: #6EE7A0; --ink-orange: #FDBA74; --ink-pink: #F9A8D4; --ink-violet: #C4B5FD; --ink-teal: #5EEAD4;
+  --chart-accent: #FFEA41; --chart-accent-2: #F59E0B;
+  --surface: rgba(var(--fg-rgb),0.03); --border: rgba(var(--fg-rgb),0.08);
+  /* 12-board-world */
+  --bg: #0B0D10; --panel: #121419; --card: #191C22; --raised: #1C2127; --raised-2: #232830; --pass: #20242B;
+  --text: #F2F2EE; --grey-dark: #8A9098; --accent-ink: #FFEA41;
+  --flap-bg: #262B33; --flap-ink: #FFEA41; --alert: #FF5A36; --warn: #FF8A4C; --good: #4ade80;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace; --ease: cubic-bezier(.2,.7,.2,1);
+  --lift: 0 12px 28px rgba(0,0,0,0.35);
+  /* 15-critique-r3 */
+  --alert-text: #FF6A4A; --alert-flap: #FF9478;   /* on a raised flap tile (#3E4045) the text ink only reaches 3.7:1; this one 4.8:1 */
+  /* 16-critique-r4 */
+  /* AI is a participant, not Gate 4: neutral steel identity */
+  --ai: #9AA3AD;
+}
+
+:root[data-theme="light"] {
+  /* 11-shell-themes */
+  --sunken: rgba(24,24,27,0.035); --fg-rgb: 24,24,27;
+  --bad: #b91c1c;
+  --ink-pink: #be185d; --ink-violet: #6d28d9;
+  --chart-accent: #A68600; --chart-accent-2: #b45309;
+  --ken-text: #1d4ed8;
+  --gate1-text: #8a6a00; --gate2-text: #2f5f9e; --gate3-text: #6d28d9; --gate4-text: #0b7a68; --gate5-text: #be185d;
+  /* 12-board-world */
+  --raised: #FFFFFF; --raised-2: #FFFFFF;
+  --text: #0B0D10; --grey-dark: #5C626A; --accent-ink: #6E5A00;
+  --flap-bg: #E9EBEE; --flap-ink: #0B0D10; --alert: #D93A16; --warn: #C2410C; --good: #15803d;
+  --lift: 0 12px 28px rgba(11,13,16,0.10);
+  --bg: #F2F3F1; --panel: #FAFAF9; --card: #FFFFFF; --pass: #F2F3F1;
+  /* 14-critique-r2 */
+  --ink-orange: #9a3412; --ink-green: #166534; --ink-teal: #115e59; --ink-blue: #1e40af;
+  /* 15-critique-r3 */
+  --alert-text: #A3290D; --alert-flap: #A3290D;
+  /* 16-critique-r4 */
+  --ai: #4B5563;
+}

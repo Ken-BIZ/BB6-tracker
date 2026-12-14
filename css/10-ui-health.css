@@ -1,8 +1,4 @@
 /* ═══ UI health pass (impeccable audit + frontend-design) ═══════════════ */
-:root {
-  --ken-text: #6B9BF2;
-  --gate1-text: #E0B43A; --gate2-text: #74A3DC; --gate3-text: #A78BFA; --gate4-text: #2FC0A8; --gate5-text: #F07AAE;
-}
 /* Browser surfaces in the house palette */
 ::selection { background: var(--yellow); color: var(--on-accent); }
 html { scrollbar-color: rgba(var(--fg-rgb),0.22) transparent; }
@@ -16,7 +12,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .login-box, .bn-gate, .trend-drilldown-box, .fx-gate, .fx-person, .fx-output, .okr-obj { border-radius: 0; }
 /* Person tasks: gate colour carried by a full tinted border instead of a side bar */
 .fx-ptask { border: 1px solid color-mix(in srgb, var(--g) 40%, transparent); background: color-mix(in srgb, var(--g) 7%, var(--sunken)); }
-.fx-output { padding-top: 20px; }
 /* Flow page: gate hues as text use the lightened variants */
 .g1 { --gt: var(--gate1-text); } .g2 { --gt: var(--gate2-text); } .g3 { --gt: var(--gate3-text); } .g4 { --gt: var(--gate4-text); }
 .fx-gate-num, .fx-output-meta, .fx-id { color: var(--gt, var(--text)); }
