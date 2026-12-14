@@ -356,19 +356,7 @@ function closeTrendDrilldown() {
   if (overlay) overlay.style.display = 'none';
 }
 
-// Supabase returns at most 1000 rows per request, so page through the whole log
-var LOG_PAGE_SIZE = 1000;
-function fetchAllLog(from, acc) {
-  from = from || 0; acc = acc || [];
-  return db.from('log').select('module, section, task_id, score, member, ts')
-    .order('created_at').order('id').range(from, from + LOG_PAGE_SIZE - 1)
-    .then(function(res) {
-      var rows = res.data || [];
-      acc = acc.concat(rows);
-      if (rows.length === LOG_PAGE_SIZE) return fetchAllLog(from + LOG_PAGE_SIZE, acc);
-      return acc;
-    });
-}
+// fetchAllLog() lives in data/supabase.js
 
 function refreshTrendCharts() {
   loadLogData().then(function(logData) {

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   SUPABASE READ / WRITE
+   SCORE SYNC: scores arriving from Supabase (first load and live changes) → state → screen
 ═══════════════════════════════════════════════════════════ */
 function applyScoreRows(mod, rows) {
   let changed = false;
@@ -34,7 +34,7 @@ function applyScoreRows(mod, rows) {
 function subscribeModule(mod) {
   if (moduleListeners[mod]) return;
   moduleListeners[mod] = true;
-  db.from('scores').select('section, task_id, score').eq('module', mod)
+  Data.moduleScores(mod)
     .then(function(res) {
       if (res.error) { setSyncStatus('error', '讀不到這個模組的進度，請重新整理', res.error.message); return; }
       moduleLoaded[mod] = true;
@@ -44,35 +44,19 @@ function subscribeModule(mod) {
       updateLastSynced('last-saved');
       updateLastSynced('ov-last-synced');
     });
-  db.channel('scores-' + mod)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'scores', filter: 'module=eq.' + mod }, function(payload) {
+  Data.watchModuleScores(mod, function(payload) {
       if (!payload.new) return;
       applyScoreRows(mod, [payload.new]);
       setSyncStatus('ok', '即時同步中');
       updateLastSynced('last-saved');
       updateLastSynced('ov-last-synced');
-    })
-    .subscribe(function(status, err) {
+    }, function(status, err) {
       // Saving goes through its own request, so a dropped live channel only stops other people's updates arriving
       if (err) setSyncStatus('error', '即時同步中斷・你的填報仍會儲存', err.message);
     });
 }
 
-function writeScore(mod, sec, taskId, score, memberName) {
-  const d = new Date();
-  const pad = function(n){ return String(n).padStart(2,'0'); };
-  const ts  = d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
-  return db.from('scores')
-    .upsert({ module: mod, section: sec, task_id: taskId, score: score, updated_at: new Date().toISOString() }, { onConflict: 'module,section,task_id' })
-    .then(function(res) {
-      if (res.error) throw res.error;
-      return db.from('log').insert({ module: mod, section: sec, task_id: taskId, score: score, member: memberName, ts: ts });
-    })
-    .then(function(res) {
-      if (res.error) throw res.error;
-      backupToSheet(mod, sec, taskId, score, memberName);
-    });
-}
+// writeScore(mod, sec, taskId, score, memberName) lives in data/supabase.js
 
 /* ═══════════════════════════════════════════════════════════
    SYNC UI

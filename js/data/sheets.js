@@ -1,6 +1,15 @@
 /* ═══════════════════════════════════════════════════════════
-   GOOGLE SHEETS SILENT BACKUP
+   DATA · GOOGLE SHEETS
+   sheetFetch: 影片清單／教材總表 through /api/sheets (signed-in requests carry the Supabase token).
+   backupToSheet: the silent copy of every report into the backup sheet (Apps Script web app).
 ═══════════════════════════════════════════════════════════ */
+function sheetFetch(src, params, opts) {
+  opts = Object.assign({ cache: 'no-store' }, opts || {});
+  if (authToken) opts.headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + authToken });
+  return fetch('/api/sheets?src=' + src + (params || ''), opts)
+    .then(function(r){ return r.json(); });
+}
+
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3GBc6M8nYf7A2uNPT9kweMD7gAphvqo1wI0gahLmgQTBikIz06_dYy35HBZVTJa0A/exec';
 
 function backupToSheet(mod, sec, taskId, score, memberName) {

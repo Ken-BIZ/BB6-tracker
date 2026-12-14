@@ -1,19 +1,6 @@
 /* ── 資料快照 (Ken only): every table plus both sheets in one JSON file, for testing changes locally on real data.
    Member emails are left out. Supabase returns at most 1000 rows per request, so tables are read page by page. */
-function fetchAllRows(table, orderCols) {
-  var out = [];
-  function page(from) {
-    var q = db.from(table).select('*');
-    orderCols.forEach(function(c){ q = q.order(c); });
-    return q.range(from, from + 999).then(function(res) {
-      if (res.error) throw new Error(table + '：' + res.error.message);
-      var rows = res.data || [];
-      out = out.concat(rows);
-      return rows.length === 1000 ? page(from + 1000) : out;
-    });
-  }
-  return page(0);
-}
+// fetchAllRows(table, orderCols) lives in data/supabase.js
 function updateSnapshotButton() {
   var b = document.getElementById('snapshot-btn');
   if (b) b.hidden = !hasFullEditAccess(currentMember);

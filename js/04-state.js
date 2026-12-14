@@ -26,8 +26,7 @@ function initScores() {
 }
 initScores();
 
-function hasFullEditAccess(member) { return member === 'Ken' || isAdmin(member); }
-function canEditBaseline(member) { return ['Ken','Daniel'].indexOf(member) >= 0 || isAdmin(member); }
+// Permission checks (hasFullEditAccess, canEditBaseline, …) live in js/permissions.js
 
 // Everything the calc layer (js/calc/) needs from the live app state, read fresh on every call
 function calcState() { return { scores: allScores, baseline: baseline, holidays: holidayCal }; }

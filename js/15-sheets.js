@@ -17,12 +17,7 @@ var sheetState = {};      // src → { data, changes, tab, group, q, changeCol, 
 var sheetActive = null, sheetTimer = null;
 var sheetEditing = null;  // { src, td, r, c, before }
 
-function sheetFetch(src, params, opts) {
-  opts = Object.assign({ cache: 'no-store' }, opts || {});
-  if (authToken) opts.headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + authToken });
-  return fetch('/api/sheets?src=' + src + (params || ''), opts)
-    .then(function(r){ return r.json(); });
-}
+// sheetFetch(src, params, opts) lives in data/sheets.js
 
 function sheetNewState(src) {
   var range = Number(storeGet('bb6-sheet-range'));

@@ -45,9 +45,9 @@ function renderGates() {
     getActiveTasks(sec, mod).filter(function(task){ return task.gate === gate.num; }).forEach(function(task) {
       const score    = getScore(task.id, mod, sec);
       const pre      = prereqState(task, mod, sec, score);
-      const isOwner  = currentMember && task.owners.indexOf(currentMember) >= 0;
+      const isOwner  = isTaskOwner(currentMember, task);
       const isBlocked= pre.blocked;
-      const canEdit  = (isOwner || hasFullEditAccess(currentMember)) && !isBlocked;
+      const canEdit  = canEditTask(currentMember, task) && !isBlocked;
 
       const prereqText = prereqHintHTML(pre);
 
@@ -73,7 +73,7 @@ function renderGates() {
         '<div class="score-row" style="align-items:stretch;gap:6px" id="nodebtn-'+task.id.replace('-','_')+'">' +
           nodeBtns +
         '</div>' +
-        (currentMember && !isOwner && !hasFullEditAccess(currentMember)
+        (currentMember && !canEditTask(currentMember, task)
           ? '<div class="score-lock">不是你的任務，由 '+task.owners.join('、')+' 填報</div>' : '') +
         prereqText;
 
@@ -311,11 +311,10 @@ function refreshAll() {
     if (!row) return;
     const sc       = getScore(task.id, mod, sec);
     const pre      = prereqState(task, mod, sec, sc);
-    const isOwner  = currentMember && task.owners.indexOf(currentMember) >= 0;
     row.classList.toggle('blocked', pre.blocked);
     var hint = row.querySelector('.prereq-hint');
     if (hint) { hint.className = 'prereq-hint ' + pre.cls; hint.textContent = pre.text; hint.hidden = pre.hidden; }
-    const canEdit   = (isOwner || hasFullEditAccess(currentMember)) && !pre.blocked;
+    const canEdit   = canEditTask(currentMember, task) && !pre.blocked;
     const gateColor = GATE_COLORS[task.gate];
     // Rebuild node buttons in place (fast — just 3 buttons)
     var btnRow = document.getElementById('nodebtn-'+task.id.replace('-','_'));

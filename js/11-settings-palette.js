@@ -54,7 +54,7 @@ function applyBaselineRow(data) {
 }
 
 function loadBaseline() {
-  db.from('settings_baseline').select('*').eq('id', 1).maybeSingle().then(function(res) {
+  Data.loadBaseline().then(function(res) {
     applyBaselineRow(res.data);
     renderBaselineForm();
     renderKRPanel();
@@ -130,7 +130,7 @@ function saveBaseline() {
     if (dateEl) baseline.moduleStart[mod]   = dateEl.value;
     if (vEl)    baseline.videoSections[mod] = parseInt(vEl.value) || 0;
   });
-  db.from('settings_baseline').upsert({
+  Data.saveBaseline({
     id:                 1,
     task_hours:         baseline.taskHours,
     module_start:       baseline.moduleStart,
@@ -162,7 +162,7 @@ function resetBaseline() {
     if (el) el.value = '';
     baseline.moduleStart[mod] = '';
   });
-  db.from('settings_baseline').delete().eq('id', 1);
+  Data.deleteBaseline();
   showToast('設定已重設');
   renderForecastCards();
 }

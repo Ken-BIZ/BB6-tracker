@@ -63,7 +63,7 @@ initSupabase().then(function() {
 }).then(function() {
   switchPage('weekly');   // 專案概況 is the landing page
   // Load baseline first so section counts are correct for all users
-  db.from('settings_baseline').select('*').eq('id', 1).maybeSingle().then(function(res) {
+  Data.loadBaseline().then(function(res) {
     applyBaselineRow(res.data);
     renderReporterTabs();
     renderOverviewTabs();

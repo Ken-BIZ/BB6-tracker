@@ -72,8 +72,7 @@ const CHIP_CLASS    = { Ken:'chip-ken', Daniel:'chip-daniel', Ellen:'chip-ellen'
 // so they stay out of task owners, member cards and the board
 const ADMINS        = ['Yumin','Luka'];
 const MEMBER_COLORS = { Ken:'#2563EB', Daniel:'#16A34A', Ellen:'#EA580C', Yumin:'#7C3AED', Luka:'#0E7490' };
-function isAdmin(member) { return ADMINS.indexOf(member) >= 0; }
-function isKnownUser(name) { return MEMBERS.indexOf(name) >= 0 || isAdmin(name); }
+// isAdmin / isKnownUser live in js/permissions.js
 const GATE_COLORS   = ['','var(--gate1)','var(--gate2)','var(--gate3)','var(--gate4)','var(--gate5)'];
 const GATE_TEXT     = ['','var(--gate1-text)','var(--gate2-text)','var(--gate3-text)','var(--gate4-text)','var(--gate5-text)'];  // same hues, lightened to pass 4.5:1 as text
 

@@ -194,10 +194,10 @@ document.addEventListener('keydown', function(e) {
 });
 // Keep the sheet data fresh for the dots while working on other pages (ensureSheetData skips it when recent)
 setInterval(function() {
-  if (document.hidden || !db) return;
+  if (document.hidden || !Data.ready()) return;
   ['video', 'material'].forEach(function(src){ if (sheetActive !== src) ensureSheetData(src); });
   // Only the newest KR updates, merged in without redrawing the OKR views
-  if (okr.loaded && db) db.from('okr_updates').select('*').order('created_at', { ascending: false }).limit(30).then(function(res) {
+  if (okr.loaded && Data.ready()) Data.okrUpdates(30).then(function(res) {
     if (res.error || !res.data) return;
     var have = {};
     okr.updates.forEach(function(u){ have[u.id] = true; });

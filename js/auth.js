@@ -1,18 +1,11 @@
 /* ═══════════════════════════════════════════════════════════
-   SUPABASE INIT
-   Credentials are never hardcoded here — /api/config.js reads them
-   from environment variables (.env locally, Vercel dashboard in prod).
+   AUTH · WHO IS USING BB6
+   Two modes, chosen by /api/config:
+   - Sign-in (AUTH_DOMAIN set): Google account on the company domain → bb6_members maps the email to a member;
+     company accounts that are not members can only view.
+   - Name picker (no AUTH_DOMAIN): pick a name, or 只檢視, remembered in this browser.
+   Either way the result is currentMember (null = view only). What a member may do is in js/permissions.js.
 ═══════════════════════════════════════════════════════════ */
-let db;
-var AUTH_DOMAIN = '';   // company domain from Vercel; empty = no sign-in (old name picker)
-function initSupabase() {
-  return fetch('/api/config')
-    .then(function(res) { return res.json(); })
-    .then(function(cfg) {
-      AUTH_DOMAIN = cfg.authDomain || '';
-      db = window.supabase.createClient(cfg.url, cfg.anonKey);
-    });
-}
 
 /* ═══════════════════════════════════════════════════════════
    GOOGLE SIGN-IN (only when AUTH_DOMAIN is set)
@@ -27,12 +20,12 @@ function authStart() {
     '<div class="login-box-sub" role="status">確認登入狀態中…</div>';
   return new Promise(function(resolve) {
     authResolve = resolve;
-    db.auth.onAuthStateChange(function(event, session) {
+    Data.auth.onChange(function(event, session) {
       authToken = session ? session.access_token : null;
       // Signed out from another tab, or the session ended: start over at the sign-in screen
       if (event === 'SIGNED_OUT' && authEmail) location.reload();
     });
-    db.auth.getSession().then(function(r) { authUse(r.data && r.data.session); });
+    Data.auth.session().then(function(r) { authUse(r.data && r.data.session); });
   });
 }
 function authUse(session) {
@@ -41,13 +34,13 @@ function authUse(session) {
   var email = String(user.email || '').toLowerCase();
   var provider = user.app_metadata && user.app_metadata.provider;
   if (provider !== 'google' || email.slice(-(AUTH_DOMAIN.length + 1)) !== '@' + AUTH_DOMAIN) {
-    db.auth.signOut();
+    Data.auth.signOut();
     showSignIn('「' + email + '」不是 @' + AUTH_DOMAIN + ' 的帳號，請改用公司帳號登入。');
     return;
   }
   authToken = session.access_token;
   authEmail = email;
-  db.from('bb6_members').select('name').eq('email', email).maybeSingle().then(function(res) {
+  Data.memberByEmail(email).then(function(res) {
     var name = res && res.data && res.data.name;
     document.getElementById('login-overlay').style.display = 'none';
     if (name && isKnownUser(name)) selectMember(name, MEMBER_COLORS[name]);
@@ -70,15 +63,74 @@ function showSignIn(message) {
 function authSignIn() {
   var b = document.querySelector('.login-google');
   if (b) { b.disabled = true; b.querySelector('span').textContent = '前往 Google…'; }
-  db.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: location.origin + location.pathname, queryParams: { hd: AUTH_DOMAIN, prompt: 'select_account' } }
-  }).then(function(res) {
+  Data.auth.signInWithGoogle(AUTH_DOMAIN, location.origin + location.pathname).then(function(res) {
     if (res && res.error) showSignIn('沒辦法開始登入：' + res.error.message);
   });
 }
 function authSignOut() {
   authEmail = null;
-  db.auth.signOut().then(function(){ location.reload(); });
+  Data.auth.signOut().then(function(){ location.reload(); });
 }
 
+/* ═══════════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════════ */
+var VIEW_ONLY_KEY = '__viewer__';   // stored in bb6-member when this browser only views (e.g. the projector)
+function showLogin() {
+  if (AUTH_DOMAIN) {
+    if (authEmail) showToast('你的帳號（' + authEmail + '）目前只能檢視；需要填報權限請找 Ken 設定');
+    else showSignIn();
+    return;
+  }
+  var box = document.querySelector('#login-overlay .login-box');
+  if (!box.querySelector('.member-select-grid')) box.innerHTML = document.getElementById('member-picker-tpl').innerHTML;
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+function loginIsOpen() { return document.getElementById('login-overlay').style.display !== 'none'; }
+// Close the picker without choosing a name: everything stays readable, nothing is editable
+function enterViewOnly() {
+  currentMember = null;
+  _lastRenderKey = '';
+  if (!AUTH_DOMAIN) { try { localStorage.setItem('bb6-member', VIEW_ONLY_KEY); } catch (e) {} }
+  var av = document.getElementById('login-avatar');
+  av.textContent = '–';
+  av.style.background = 'rgba(var(--fg-rgb),0.12)';
+  av.style.color = 'var(--text)';   // the sidebar's own text colour, so a dark sidebar on a light palette (抹茶) stays readable
+  document.getElementById('login-name').textContent   = '只檢視';
+  if (authEmail) document.getElementById('login-chip').title = authEmail + '（只能檢視）';
+  document.getElementById('login-chip').style.display  = 'flex';
+  document.getElementById('login-overlay').style.display = 'none';
+  applyBaselineAccess();
+  renderGates();
+  renderMembers();
+  renderWeeklyGreeting();
+  renderCheers();
+  updateSnapshotButton();
+  if (okr.loaded) renderOKR();
+  navDotsSoon();
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape' || !loginIsOpen() || AUTH_DOMAIN) return;
+  if (currentMember) document.getElementById('login-overlay').style.display = 'none';
+  else enterViewOnly();
+});
+function selectMember(name, color) {
+  currentMember = name;
+  _lastRenderKey = '';
+  if (!AUTH_DOMAIN) localStorage.setItem('bb6-member', name);
+  if (authEmail) document.getElementById('login-chip').title = authEmail;
+  document.getElementById('login-avatar').textContent      = name[0];
+  document.getElementById('login-avatar').style.background = color;
+  document.getElementById('login-avatar').style.color      = (name === 'Ken' || isAdmin(name)) ? '#fff' : 'var(--black)';
+  document.getElementById('login-name').textContent        = name;
+  document.getElementById('login-chip').style.display      = 'flex';
+  document.getElementById('login-overlay').style.display   = 'none';
+  applyBaselineAccess();
+  renderGates();
+  renderMembers();
+  renderWeeklyGreeting();
+  renderCheers();
+  updateSnapshotButton();
+  if (okr.loaded) renderOKR();
+  navDotsSoon();
+}

@@ -8,8 +8,6 @@ const OKR_METRICS = {
   project_completion: { name: '自動：整體專案完成度', note: '自動計算・全部模組完成度平均（同整體專案進度）' },
   manual:             { name: '手動填報',             note: '' },
 };
-function canEditOKR(member) { return member === 'Daniel' || isAdmin(member); }
-function canUpdateKR(member, kr) { return (kr.updaters || []).indexOf(member) >= 0 || isAdmin(member); }
 
 var okr = { objectives: [], krs: [], updates: [], quarter: null, loaded: false, error: null };
 
@@ -19,9 +17,9 @@ function escHtml(str) {
 
 function loadOKR() {
   return Promise.all([
-    db.from('okr_objectives').select('*').order('start_date', { ascending: false }).order('id'),
-    db.from('okr_key_results').select('*').order('sort').order('id'),
-    db.from('okr_updates').select('*').order('created_at', { ascending: false }).limit(500)
+    Data.okrObjectives(),
+    Data.okrKeyResults(),
+    Data.okrUpdates(500)
   ]).then(function(res) {
     var failed = res.filter(function(r){ return r.error; })[0];
     if (failed) { okr.error = failed.error.message; renderOKR(); return; }
@@ -54,7 +52,6 @@ function krCurrent(kr) { return KRCalc.current(calcState(), kr); }
 
 /* ── KR 時程：截止日＋里程碑（Daniel、Ken 設定）
    應達值 = 從季初實際值出發，依序直線連到每個里程碑，截止日達到目標值 ── */
-function canEditKRSchedule(member) { return ['Daniel','Ken'].indexOf(member) >= 0 || isAdmin(member); }
 function krObjective(kr) { return KRCalc.objective(okrData(), kr); }
 function krDueStr(kr) { return KRCalc.dueStr(okrData(), kr); }
 function krMilestones(kr) { return KRCalc.milestones(kr); }
@@ -272,7 +269,7 @@ function saveKRSchedule(id) {
   });
   if (err) { showToast(err); return; }
   ms = ms.map(function(m){ return m.note ? m : { date: m.date, value: m.value }; });
-  db.from('okr_key_results').update({ due_date: due, milestones: ms }).eq('id', id).then(function(res) {
+  Data.updateKR(id, { due_date: due, milestones: ms }).then(function(res) {
     if (res.error) { showToast('⚠ 儲存失敗'); return; }
     closeOKRModal(); showToast('KR 時程已儲存 ✓'); loadOKR();
   });
@@ -284,10 +281,10 @@ function submitKRUpdate(id) {
   var value = parseFloat(document.getElementById('okr-val-' + id).value);
   var note  = document.getElementById('okr-note-' + id).value.trim();
   if (isNaN(value) || value < 0 || value > 100) { showToast('請輸入 0–100 的數字'); return; }
-  db.from('okr_key_results').update({ current_value: value, updated_by: currentMember, updated_at: new Date().toISOString() }).eq('id', id)
+  Data.updateKR(id, { current_value: value, updated_by: currentMember, updated_at: new Date().toISOString() })
     .then(function(res) {
       if (res.error) throw res.error;
-      return db.from('okr_updates').insert({ kr_id: id, value: value, note: note || null, member: currentMember });
+      return Data.addKRUpdate({ kr_id: id, value: value, note: note || null, member: currentMember });
     })
     .then(function(res) {
       if (res.error) throw res.error;
@@ -336,7 +333,7 @@ function saveObjective(id) {
   };
   if (!row.quarter || !row.start_date || !row.end_date || !row.title) { showToast('請填寫所有欄位'); return; }
   if (row.start_date > row.end_date) { showToast('結束日不能早於開始日'); return; }
-  var q = id ? db.from('okr_objectives').update(row).eq('id', id) : db.from('okr_objectives').insert(row);
+  var q = Data.saveObjective(id, row);
   q.then(function(res) {
     if (res.error) { showToast('⚠ 儲存失敗'); return; }
     okr.quarter = row.quarter;
@@ -347,7 +344,7 @@ function saveObjective(id) {
 function deleteObjective(id) {
   if (!canEditOKR(currentMember)) return;
   if (!confirm('刪除這個目標，以及底下所有 KR 和填報紀錄？刪除後無法復原。')) return;
-  db.from('okr_objectives').delete().eq('id', id).then(function(res) {
+  Data.deleteObjective(id).then(function(res) {
     if (res.error) { showToast('⚠ 刪除失敗'); return; }
     closeOKRModal(); showToast('目標已刪除'); loadOKR();
   });
@@ -391,7 +388,7 @@ function saveKR(id, objectiveId) {
   };
   if (!row.title) { showToast('請填寫 KR 名稱'); return; }
   if (isNaN(row.target) || row.target <= 0 || row.target > 100) { showToast('目標值請填 1–100'); return; }
-  var q = id ? db.from('okr_key_results').update(row).eq('id', id) : db.from('okr_key_results').insert(row);
+  var q = Data.saveKR(id, row);
   q.then(function(res) {
     if (res.error) { showToast('⚠ 儲存失敗'); return; }
     closeOKRModal(); showToast('KR 已儲存 ✓'); loadOKR();
@@ -401,7 +398,7 @@ function saveKR(id, objectiveId) {
 function deleteKR(id) {
   if (!canEditOKR(currentMember)) return;
   if (!confirm('刪除這個 KR 和它的填報紀錄？刪除後無法復原。')) return;
-  db.from('okr_key_results').delete().eq('id', id).then(function(res) {
+  Data.deleteKR(id).then(function(res) {
     if (res.error) { showToast('⚠ 刪除失敗'); return; }
     closeOKRModal(); showToast('KR 已刪除'); loadOKR();
   });
