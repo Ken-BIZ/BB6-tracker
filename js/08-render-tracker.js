@@ -151,8 +151,8 @@ function renderTrackerAssist() {
   // The current module's work first, then a handful; the rest behind 顯示全部
   groups.sort(function(a, b){ return (b.mod === currentModule) - (a.mod === currentModule); });
   var SHOW = 4, shown = myOpenAll ? groups : groups.slice(0, SHOW);
-  el.innerHTML = '<div class="my-open"><div class="my-open-head">我的待處理 <b>' + open.length + '</b> 個小節' +
-      (groups.length > SHOW ? '<button type="button" class="my-open-more"' + act('toggleMyOpenAll') + '>' + (myOpenAll ? '收起' : '顯示全部 ' + groups.length + ' 項') + '</button>' : '') +
+  el.innerHTML = '<div class="my-open"><div class="my-open-head">我的待處理 <b>' + open.length + '</b> 個步驟・' + groups.length + ' 項任務' +
+      (groups.length > SHOW ? '<button type="button" class="my-open-more"' + act('toggleMyOpenAll') + '>' + (myOpenAll ? '收起' : '顯示全部') + '</button>' : '') +
     '</div><div class="my-open-list">' +
     shown.map(function(g) {
       var here = g.mod === currentModule && g.secs.indexOf(currentSection) >= 0;
@@ -171,8 +171,8 @@ function openTrackerOnMyWork() {
   if (first) goToTask(first.mod, first.sec);
 }
 
-/* ── 進度填報: the chosen module at a glance — completion, and where nodes are still open per Gate ──
-   A node is one task in one 小節; module-level tasks count once. */
+/* ── 進度填報: the chosen module at a glance — completion, and where steps are still open per Gate ──
+   A step (步驟) is one task in one 小節; module-level tasks count once. */
 function moduleOpenNodes(mod) { return Progress.moduleOpenNodes(calcState(), mod); }
 function renderModuleSummary() {
   var el = document.getElementById('tracker-summary');
@@ -192,8 +192,8 @@ function renderModuleSummary() {
       '<div class="tsum-main">' +
         '<div class="tsum-title"><span class="tsum-mod">' + mod + '</span>' + escHtml(name || '模組進度') + '</div>' +
         '<div class="tsum-sub">' + (left
-          ? '共 ' + secs.length + ' 個小節・還有 <b>' + left + '</b> 個節點待完成' + (doing ? '（進行中 ' + doing + '）' : '')
-          : '共 ' + secs.length + ' 個小節・全部節點都完成了') + '</div>' +
+          ? '共 ' + secs.length + ' 個小節・還有 <b>' + left + '</b> 個步驟待完成' + (doing ? '（進行中 ' + doing + '）' : '')
+          : '共 ' + secs.length + ' 個小節・全部步驟都完成了') + '</div>' +
         '<div class="tsum-bar" aria-hidden="true"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
       '</div>' +
       '<div class="tsum-pct"><div class="tsum-pct-val">' + flap(pct + '%') + '</div><div class="tsum-pct-label">模組完成度</div></div>' +
@@ -208,9 +208,10 @@ function renderModuleSummary() {
       return '<div class="tsum-gate' + (row.left ? '' : ' done') + '" style="--gc:' + GATE_COLORS[g.num] + ';--gt:' + GATE_TEXT[g.num] + '">' +
         '<div class="tsum-gname"><span>Gate ' + g.num + '</span>' + escHtml(g.name) + '</div>' +
         '<div class="tsum-gnum"><span>' + (row.left
-          ? '待完成 <b>' + row.left + '</b> 個節點' + (row.doing ? '・進行中 ' + row.doing : '')
-          : '這個 Gate 全部完成') + '</span><span class="tsum-gpct">' + gp + '%</span></div>' +
-        '<div class="tsum-gbar" aria-hidden="true"><i style="width:' + Math.min(100, gp) + '%"></i></div>' +
+          ? '待完成 <b>' + row.left + '</b> 個步驟<small>' + row.secs.length + ' 個小節' + (row.doing ? '・進行中 ' + row.doing : '') + '</small>'
+          : '這個 Gate 全部完成') + '</span></div>' +
+        // the bar and its figure share one line, so the figure never strands the count above it
+        '<div class="tsum-gmeter"><div class="tsum-gbar" aria-hidden="true"><i style="width:' + Math.min(100, gp) + '%"></i></div><span class="tsum-gpct">' + gp + '%</span></div>' +
         (row.secs.length ? '<div class="tsum-secs">' + row.secs.slice(0, SHOW).map(function(e) {
           var here = e.sec === currentSection;
           var tipId = 'tsum-tip-' + mod + '-' + g.num + '-' + e.sec.replace(/\W/g, '_');

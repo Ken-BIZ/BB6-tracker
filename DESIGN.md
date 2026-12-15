@@ -197,9 +197,9 @@ Two themes ship as equals. Dark is the night board: board ink ground, slate pane
 Board ink and slate at night, pale daylight greys by day; the accent speaks through characters, orange is the alarm, and member and gate hues are fixed identities. Yellow is the default dark and light palettes' accent, not a brand constraint: each 配色 palette sets its own accent and flap ink.
 
 ### Primary
-- **Flap Yellow** (`signal-yellow`, the default palettes' accent): flap characters in dark, the 2px board-header rule, the brand name and active nav icon in dark, the current-gate segment, chart actual-progress series, focus rings, selection. Anything filled with it carries black ink (`sign-black`).
+- **Flap Yellow** (`signal-yellow`, the default palettes' accent): flap characters in dark, the 2px board-header rule, the brand name and active nav icon in dark, partial gate segments, chart actual-progress series, focus rings, selection. Anything filled with it carries black ink (`sign-black`).
 - **Daylight Gold Ink** (`accent-ink-light`): yellow-family text and the board-header rule in light theme, where #FFEA41 vanishes on white.
-- **Chart Gold** (`chart-accent-light`): light-theme chart series and current-gate segment; progress fills on pale tracks.
+- **Chart Gold** (`chart-accent-light`): light-theme chart series and partial gate segments; progress fills on pale tracks.
 
 ### Secondary
 - **Alert Orange** (`alert-orange`, light `alert-orange-light`): reserved for late and changed. Late rows set their 預計完工 flap characters and status in it; changed rows take an 11% wash and a 45% inset ring of it plus the 有變動 pill; the 全部標為已看過 button uses it; behind-schedule stat cards take a 45% border of it.
@@ -221,7 +221,7 @@ Board ink and slate at night, pale daylight greys by day; the accent speaks thro
 - **Gates 1 to 5** (`gate-1` … `gate-5`): a 45% tinted full border on gate and flow cards, with lighter text inks in dark (#E0B43A, #74A3DC, #A78BFA, #2FC0A8, #F07AAE) and darker in light (#8a6a00, #2f5f9e, #6d28d9, #0b7a68, #be185d). On the board, gate progress is the neutral segment strip, not gate hues.
 
 ### Named Rules
-**The Characters-Not-Fills Rule.** The palette accent appears as flap characters, one 2px rule over the board's column heads, the current-gate segment, chart series and small active marks. It is never a large surface fill behind content.
+**The Characters-Not-Fills Rule.** The palette accent appears as flap characters, one 2px rule over the board's column heads, partial gate segments, chart series and small active marks. It is never a large surface fill behind content.
 
 **The Alarm Rule.** Alert orange means late or changed and nothing else. If a row is neither, it carries no orange.
 
@@ -315,7 +315,7 @@ Under `prefers-reduced-motion: reduce` (Windows: 設定 › 協助工具 › 視
 
 ## Palettes (配色)
 
-Every palette keeps the Gate Board's shapes, type and motion. It changes colour and adds one illustration of the thing it is named after. The illustration sits in the empty right side of the greeting banner (`.cheer`), via `--cheer-art`, `--cheer-art-size` and `--cheer-art-pos`. It replaces the generic spot drawing on the banner's left, so the banner speaks in one style. Below 1200px the illustration is dropped so the words keep the width, and the spot drawing returns. The same file shows on the palette's swatch in the 配色 picker (`art` in `PALETTES`).
+Every palette keeps the Gate Board's shapes, type and motion. It changes colour and adds one illustration of the thing it is named after. The illustration sits in the empty right side of the greeting banner (`.cheer`), via `--cheer-art`, `--cheer-art-size` and `--cheer-art-pos`. Sized to 84% of the slim strip's height, at the right. Below 1200px the illustration is dropped so the words keep the width. The same file shows on the palette's swatch in the 配色 picker (`art` in `PALETTES`).
 
 Some palettes also dress the page ground through `--texture`, `--texture-size`, `--texture-repeat` and `--texture-pos`:
 - a wallpaper (the wine damask);
@@ -360,7 +360,7 @@ Calm and list-like. Items are 46px pills (12px radius), 16px / 600, foreground a
 The one big surface: panel colour, 24px radius, 5% hairline, clipped. The page footer sits inside it above a hairline, brand name in accent ink.
 
 ### Greeting banner
-On 專案概況 only, at the top of the panel: a card-coloured strip with the day's greeting, one encouraging line and 換一句. The × collapses it to a small 顯示今日問候 button that brings it back; the choice is remembered on this browser. Other pages open straight on their work.
+On 專案概況 only, at the top of the panel: one slim card-coloured line (12px radius, 8px vertical padding) with the day's greeting, one encouraging line and 換一句, so the verdict and the board come first. No spot drawing. The × collapses it to a small 顯示今日問候 button that brings it back; the choice is remembered on this browser. Other pages open straight on their work.
 
 ### Sign in with Google
 The Google button keeps Google's own white, #DADCE0 border and #1f1f1f text whatever the palette, as Google's branding asks.
@@ -378,7 +378,7 @@ The headline stays the velocity forecast stated against the target and says when
 Three equal cards (目標, 需要的週速度, 近 4 週實際速度; the forecast lives in the verdict only), 20px radius, 16px × 20px padding, 6% hairline: steel label, flap figure, sub-line at 70% with an optional status chip. On track borders in good at 40%; behind borders in alert at 45%. Hover lifts.
 
 ### Departure board (signature)
-Inside a chart card. Column heads (13px / 700 steel) sit under a 2px accent-ink rule. Rows are ruled by 7% hairlines and nudge 3px right on hover. Each row: flap code; name (16px bold, ellipsis) with steel meta; flap forecast date; five gate segments (done in full text colour, current in chart accent, rest at 10%) with the gate name below; neutral owner chip with a flap count; status in good, alert or steel. The module name is a button whose hit area stretches over the whole row: it opens 進度填報 on that module (focus ring on the row). Not-started rows dim by colour, not opacity (steel flap characters, name at 72%), so their text keeps AA contrast; blank values are a plain steel dash, never a flap. Modules beyond the first two not-started rows sit in an idle strip of small steel flap codes under the board. The status column head reads 狀態（deadline 前）. **Late:** date flaps and status in alert ink. **Changed:** 12px radius, 11% alert wash, full 45% alert ring, and a 有變動 pill that is a real button (pulses six cycles), cleared on opening the row, on the pill, or by the alert-outlined 全部標為已看過 button; focus then moves to the next 有變動 button or the board. When one person tops every active row, the 待處理最多 column is dropped and a single line above the board says so. Late text uses `--alert-text` (#FF6A4A dark / #A3290D light) for AA; alert characters on a flap tile use `--alert-flap` (#FF9478 dark, 4.8:1 on the raised tile / #A3290D light). The burn-up draws the conservative projection as a steel dotted line beside the yellow velocity line, both labelled with their end value.
+Inside a chart card. Column heads (13px / 700 steel) sit under a 2px accent-ink rule. Rows are ruled by 7% hairlines and nudge 3px right on hover. Each row: flap code; name (16px bold, ellipsis) with steel meta; flap forecast date; five gate segments drawn exactly as on 整體專案進度 (each filled to that gate's percentage: complete in full text colour, partial in chart accent, on a 10% track; `gateSegs()`, labelled for screen readers) with 「目前 Gate n・name」 (the lowest unfinished gate) below, under the column head 各 Gate 進度; neutral owner chip with a flap count; status in good, alert or steel. The module name is a button whose hit area stretches over the whole row: it opens 進度填報 on that module (focus ring on the row). Not-started rows dim by colour, not opacity (steel flap characters, name at 72%), so their text keeps AA contrast; blank values are a plain steel dash, never a flap. Modules beyond the first two not-started rows sit in an idle strip of small steel flap codes under the board. The status column head reads 狀態（deadline 前）. **Late:** date flaps and status in alert ink. **Changed:** 12px radius, 11% alert wash, full 45% alert ring, and a 有變動 pill that is a real button (pulses six cycles), cleared on opening the row, on the pill, or by the alert-outlined 全部標為已看過 button; focus then moves to the next 有變動 button or the board. When one person tops every active row, the 待處理最多 column is dropped and a single line above the board says so. Late text uses `--alert-text` (#FF6A4A dark / #A3290D light) for AA; alert characters on a flap tile use `--alert-flap` (#FF9478 dark, 4.8:1 on the raised tile / #A3290D light). The burn-up draws the conservative projection as a steel dotted line beside the yellow velocity line, both labelled with their end value.
 
 ### Module board (整體專案進度)
 The page title matches its nav label. Modules sit as ruled rows inside one card, never one card each. Each row is a single button that expands the gate and 小節 detail below it (`aria-expanded`): flap code; name (16px bold, 「（未命名）」 in steel when unset) over a 14px steel line naming the lowest unfinished gate (「目前 Gate n・name」, 尚未開始, 全部 Gate 完成); one segment per gate of that module's workflow, filled to that gate's percentage (complete in full text colour, partial in chart accent, as on the departure board); the percentage in accent ink; 「n / N 小節全部完成」. Below 900px the segments and the count wrap onto their own lines.

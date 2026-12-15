@@ -1,0 +1,26 @@
+/* ═══ Critique round 7 (2026-12-15) ═══ */
+
+/* distill: the greeting is one slim line, so the verdict and the board come first.
+   The generic spot drawing goes; a palette's own illustration stays at the right, sized to the strip. */
+.cheer { gap: 12px; margin: 0 0 16px; padding: 8px 48px 8px 18px; border-radius: var(--r-pill);
+  background-size: auto 84%, auto; background-position: right 56px center, 0 0; }
+.cheer .cheer-art { display: none !important; }
+.cheer-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.cheer-line { font-size: 16px; }
+.cheer-quote { margin: 0; font-size: 16px; }
+.cheer-actions { margin: 0; }
+.cheer-btn { padding: 4px 10px; }
+.cheer-x { top: 50%; transform: translateY(-50%); }
+@media (max-width: 640px) { .cheer { padding: 8px 44px 8px 14px; } .cheer-quote { font-size: 14px; } }
+.board-head .kr-verdict { margin-bottom: 0; }
+
+/* clarify: 出發看板 draws its gate strip like 整體專案進度, each segment filled to that gate's completion */
+.gate-segs i, .gate-segs i.d, .gate-segs i.c { overflow: hidden; background: rgba(var(--fg-rgb),0.1); }
+.gate-segs i b { display: block; height: 100%; background: var(--chart-accent); border-radius: inherit; }
+.gate-segs i.d b { background: var(--text); }
+
+/* clarify: 進度填報 gate cards put the % at the end of its bar, so the count above it gets the whole line */
+.tsum-gmeter { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.tsum-gmeter .tsum-gbar { flex: 1; margin-top: 0; }
+.tsum-gmeter .tsum-gpct { font-size: 14px; }
+.tsum-gnum small { display: block; margin-top: 2px; font-size: 13px; color: rgba(var(--fg-rgb),0.72); }

@@ -24,7 +24,8 @@
 @media (max-width: 1100px) { .board.no-who .board-row { grid-template-columns: 80px minmax(0,2fr) 104px minmax(0,1.2fr) 140px; } }
 button.board-new { font-family: inherit; border: 0; cursor: pointer; line-height: 1.5; }
 button.board-new:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.board-row.late .board-date .flap i, .board-status.late { color: var(--alert-text); }
+.board-status.late { color: var(--alert-text); }
+.board-row.late .board-date .flap i { color: var(--alert-flap); }   /* digits sit on a raised flap tile: the flap ink keeps 4.5:1 */
 .board-row.idle .flap i, .board-idle-codes .flap i { color: rgba(var(--fg-rgb),0.72); }
 html[data-theme="light"] .kr-tile-chip.ok { color: var(--ink-green); }
 .kr-key.calm { border-top: 2px dotted var(--grey-dark); }

@@ -46,7 +46,9 @@ function renderReporterTabs() {
   container.innerHTML = MODULES.map(function(mod, i) {
     var isActive = (mod === currentModule);
     var done = modulePct(mod) >= 100;
-    return '<button class="reporter-tab'+(isActive?' active':'')+(done?' done':'')+'" id="rtab-'+mod+'"'+(done?' title="'+mod+' 已完成"':'')+act('switchRModule', mod)+'>'+
+    var name = (baseline.moduleNames[mod] || '').trim();
+    var tip = mod + (name ? ' ' + name : '') + (done ? '・已完成' : '');   // the chip shows only the code; the name is on hover and for screen readers
+    return '<button type="button" class="reporter-tab'+(isActive?' active':'')+(done?' done':'')+'" id="rtab-'+mod+'" title="'+escHtml(tip)+'" aria-label="'+escHtml(tip)+'" aria-pressed="'+isActive+'"'+act('switchRModule', mod)+'>'+
       '<span class="module-dot"></span>'+mod+
     '</button>';
   }).join('');

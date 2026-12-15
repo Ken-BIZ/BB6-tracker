@@ -9,7 +9,7 @@ still overrides an earlier one exactly as the later part of the old block did.
 - `palettes.css`: the ten illustrated 配色, each a block of token overrides on the root element and on `.sidebar`.
   The palettes' banner art, `body` ground and picker styles stay in `20-palettes.css`.
 - `01`–`08`: the original page styles, oldest first.
-- `10`–`25`: the layers added on top (shell and themes, the departure-board world, each critique round,
+- `10`–`26`: the layers added on top (shell and themes, the departure-board world, each critique round,
   palettes, motion, the newest fixes). Later layers deliberately override earlier ones.
 
 Rules while this structure stands:

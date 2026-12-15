@@ -1,6 +1,6 @@
 /* ═══ 本週變動：部門會議要看的東西集中在一處 ═══
    卡關（逾期、落後 KR、瓶頸任務）由 renderBottleneck / renderOtherKRs 填；
-   這裡填三格：本週完成的節點、兩份試算表的待討論、本週新增的備註。 */
+   這裡填三格：本週完成的步驟、兩份試算表的待討論、本週新增的備註。 */
 // The company week runs Thursday → Wednesday; Wednesday 18:30 is when every department closes its numbers
 function weekStart() { return getWeekCutoff(new Date()); }
 function logTime(ts) { return new Date(String(ts || '').replace(/\//g, '-').replace(' ', 'T')); }

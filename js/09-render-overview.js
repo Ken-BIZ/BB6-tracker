@@ -1,6 +1,16 @@
 /* ═══════════════════════════════════════════════════════════
    RENDER OVERVIEW
 ═══════════════════════════════════════════════════════════ */
+// The five-gate strip, one encoding everywhere (出發看板 and 整體專案進度): each segment fills to that
+// gate's completion across the module's sections; a finished gate is solid, an unfinished one shows its share.
+function gateSegs(gates, pcts, cls) {
+  return '<span class="' + cls + '" role="img" style="--n:' + gates.length + '" aria-label="' +
+    gates.map(function(g, i){ return 'Gate ' + g.num + ' ' + pcts[i] + '%'; }).join('、') + '">' +
+    gates.map(function(g, i) {
+      var p = pcts[i];
+      return '<i class="' + (p >= 100 ? 'd' : p > 0 ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + ' ' + p + '%"><b style="width:' + p + '%"></b></i>';
+    }).join('') + '</span>';
+}
 function renderOverview() {
   // Whole project: plain average of every module's completion
   var projectEl = document.getElementById('ov-project');
@@ -96,15 +106,11 @@ function renderOverview() {
     const gatePcts = mm.gatePcts;
     let curG = mm.curG;
     const where = pct === 0 ? '尚未開始' : curG < 0 ? '全部 Gate 完成' : '目前 Gate ' + gates[curG].num + '・' + gates[curG].name;
-    const segs = gates.map(function(g, i) {
-      var p = gatePcts[i];
-      return '<i class="' + (p >= 100 ? 'd' : p > 0 ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + ' ' + p + '%"><b style="width:' + p + '%"></b></i>';
-    }).join('');
     return '<div class="ov-module-card'+(isOpen?' open':'')+(pct===0?' idle':'')+'" id="ov-card-'+mod+'">' +
       '<button type="button" class="ov-module-head" aria-expanded="'+isOpen+'"'+(single ? ' disabled' : act('toggleOvModule', mod))+'>' +
         '<span class="ov-module-name">'+flap(mod)+'</span>' +
         '<span class="ov-module-id"><span class="ov-module-title"></span><small>'+where+'</small></span>' +
-        '<span class="ov-gsegs" aria-hidden="true" style="--n:'+gates.length+'">'+segs+'</span>' +
+        gateSegs(gates, gatePcts, 'ov-gsegs') +
         '<span class="ov-module-pct">'+pct+'%</span>' +
         '<span class="ov-module-sub" title="百分比算的是每個 Gate 的進度；這裡只數五個 Gate 都走完的小節">'+doneSecs+' / '+secCount+' 小節全部完成</span>' +
         '<span class="ov-module-chevron"><svg class=\"chev\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span>' +

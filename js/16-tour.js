@@ -52,7 +52,7 @@ var TOURS = {
     { sel: '.reporter-module-bar', title: '選模組與小節',
       body: '上排選模組、下拉選小節；綠點代表即時同步中。' },
     { sel: '.tsum', title: '模組進度',
-      body: '模組完成度與各 Gate 還缺幾個節點。滑過小節編號看缺哪幾步，點一下跳到那一節填報。' },
+      body: '模組完成度與各 Gate 還缺幾個步驟（一個小節裡的一項任務）。滑過小節編號看缺哪幾步，點一下跳到那一節填報。' },
     { sel: '#tracker-assist', title: '我的待處理',
       body: '你手上可以做的任務，點一下直接跳過去。' },
     { sel: '#gates-grid', title: '填報進度',

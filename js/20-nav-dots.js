@@ -227,7 +227,7 @@ function renderWeekChanges() {
   var thu = new Date(start.getTime() + 86400000), wed = new Date(start.getTime() + 7 * 86400000);
   range.textContent = (thu.getMonth() + 1) + '/' + thu.getDate() + '（四）～ ' + (wed.getMonth() + 1) + '/' + wed.getDate() + '（三）18:30';
 
-  // 本週進度：本週有回報完成、現在也仍是完成的節點
+  // 本週進度：本週有回報完成、現在也仍是完成的步驟
   var prog = document.getElementById('wk-progress');
   if (prog) {
     if (!lastLogData || !boardDataReady()) {
@@ -244,13 +244,13 @@ function renderWeekChanges() {
       });
       var mods = Object.keys(byMod).sort(function(a, b){ return byMod[b] - byMod[a]; });
       var who = Object.keys(byWho).sort(function(a, b){ return byWho[b] - byWho[a]; });
-      prog.innerHTML = wkPanel('本週完成', n, '個節點', n ? (
+      prog.innerHTML = wkPanel('本週完成', n, '個步驟', n ? (
         '<div class="wk-sub">依模組</div><div class="wk-chips">' + mods.map(function(m) {
           return '<button type="button" class="wk-chip"' + act('openModuleInTracker', m) + '>' + m + '<b>' + byMod[m] + '</b></button>';
         }).join('') + '</div>' +
         '<div class="wk-sub">依回報人</div><div class="wk-who">' + who.map(function(w) {
           return '<span>' + escHtml(w) + ' <b>' + byWho[w] + '</b></span>';
-        }).join('') + '</div>') : '', '本週還沒有完成的節點。');
+        }).join('') + '</div>') : '', '本週還沒有完成的步驟。');
     }
   }
 

@@ -42,19 +42,21 @@ function renderScenarioRow() {
   var t = s.k.target, hasSpike = s.spikes.length && s.calmRate !== null;
   var sch = krScheduled;
   var wasOpen = el.querySelector('details') && el.querySelector('details').open;
-  // With no module scheduled this figure equals today's completion; say so rather than repeat the big number silently
-  var schNote = !sch || !sch.noForecast ? '' : (Math.abs(sch.pct - s.cur) < 0.05 ? '＝目前完成度・' : '低於目標・') + sch.noForecast + ' 個模組未設預測';
+  // When no scheduled module moves the figure it equals today's completion, already shown in the big number:
+  // leave the chip out and say why in 這幾個數字怎麼來的
+  var schSame = !!sch && Math.abs(sch.pct - s.cur) < 0.05;
+  var schNote = !sch || !sch.noForecast ? '' : '低於目標・' + sch.noForecast + ' 個模組未設預測';
   el.innerHTML = '<div class="scen-row">' +
       // Each label says what the figure is: where the project lands at the due date, under one assumption
       scenChip('截止時・照近 4 週速度', s.projected, t, '標題依據', 'sc-v') +
       (hasSpike ? scenChip('截止時・扣掉特別高的週', s.calmProjected, t, '仍達標', 'sc-c') : '') +
-      scenChip('截止時・只算已排程模組', sch ? sch.pct : null, t, '可達標', 'sc-s', schNote) +
+      (schSame ? '' : scenChip('截止時・只算已排程模組', sch ? sch.pct : null, t, '可達標', 'sc-s', schNote)) +
     '</div>' +
     '<details class="kr-why"' + (wasOpen ? ' open' : '') + '><summary>這幾個數字怎麼來的？</summary><div class="kr-why-body">' +
       '<p><b>照近 4 週速度</b>：用近 4 週全團隊的實際產出推估到 ' + formatDay(s.k.dueStr) + '，是本頁的結論。</p>' +
       (hasSpike ? '<p><b>扣掉特別高的週</b>：近 4 週中 ' + s.spikes.map(function(wk){ return mdLabel(wk.end) + ' 那週（' + signed(fmtNum(wk.delta)) + '%）'; }).join('、') +
         ' 增量特別大；不計' + (s.spikes.length > 1 ? '這幾週' : '這一週') + '，週速度約 ' + signed(fmtNum(s.calmRate)) + '%。</p>' : '') +
-      (sch ? '<p><b>只算已排程模組</b>：只有設定了完工預測的模組會前進' + (sch.noForecast ? '，其餘 ' + sch.noForecast + ' 個模組只算目前進度' : '') + '。設定更多模組的預測，這個數字就會更接近實際。</p>' : '') +
+      (sch ? '<p><b>只算已排程模組</b>：只有設定了完工預測的模組會前進' + (sch.noForecast ? '，其餘 ' + sch.noForecast + ' 個模組只算目前進度' : '') + '。' + (schSame ? '目前結果就等於目前完成度，所以上面不另列。' : '') + '設定更多模組的預測，這個數字就會更接近實際。</p>' : '') +
     '</div></details>';
 }
 
@@ -494,7 +496,7 @@ function renderForecastCards() {
       krScheduled = { pct: m.reachable, noForecast: m.noForecast.length, ontime: m.ontime.length };
       renderScenarioRow();
       summary.innerHTML = overdue.length
-        ? '<div class="kr-note contrib-note board-advice">' + overdue.map(function(r){ return r.mod; }).join('、') + ' 已超過預計完工日仍未完成（看板上只算目前進度）。' +
+        ? '<div class="kr-note contrib-note board-advice">已逾預計完工的模組，看板上只算目前進度。' +
             '<button type="button" class="board-advice-btn"' + act('openBaseline') + '>更新完工預測設定</button></div>'
         : '';
     } else {
@@ -552,7 +554,7 @@ function renderDepartureBoard(m, k) {
   var oneWho = m.oneWho;
   var html = (oneWho ? '<div class="board-owner-note">各製作中模組待處理最多的都是 <span class="owner-chip neutral ' + CHIP_CLASS[oneWho] + '">' + oneWho + '</span>，所以看板不另列負責人。</div>' : '') +
     '<div class="board' + (oneWho ? ' no-who' : '') + '" role="table" aria-label="出發看板">' +
-    '<div class="board-row board-hd" role="row"><span role="columnheader">模組</span><span role="columnheader">名稱・完成度</span><span role="columnheader">預計完工</span><span role="columnheader">目前 Gate</span><span role="columnheader">待處理最多</span><span role="columnheader">狀態' + (k ? '（' + formatDay(k.dueStr) + ' 前）' : '') + '</span></div>' +
+    '<div class="board-row board-hd" role="row"><span role="columnheader">模組</span><span role="columnheader">名稱・完成度</span><span role="columnheader">預計完工</span><span role="columnheader">各 Gate 進度</span><span role="columnheader">待處理最多</span><span role="columnheader">狀態' + (k ? '（' + formatDay(k.dueStr) + ' 前）' : '') + '</span></div>' +
     rows.map(function(r) {
       var f = r.f, gates = r.gates, cur = r.cur;
       var changed = seen[r.mod] !== undefined && seen[r.mod] !== boardSig(r);
@@ -566,9 +568,8 @@ function renderDepartureBoard(m, k) {
         '<span class="board-code" role="cell">' + flap(r.mod, 'bc-' + r.mod) + '</span>' +
         '<span class="board-name" role="cell"><b><button type="button" class="board-go"' + act('boardGo', r.mod, !!changed) + ' aria-label="' + r.mod + (name ? ' ' + escHtml(name) : '') + '：到進度填報">' + (name ? escHtml(name) : '（未命名）') + '</button></b><small>' + f.currentPct + '%・剩餘可貢獻 +' + fmtNum(r.remain) + '%</small></span>' +
         '<span class="board-date" role="cell" title="' + (f.completionDate ? f.completionDate.getFullYear() + '/' + formatDate(f.completionDate) : (f.reason || '')) + '">' + (f.completionDate ? flap(date, 'bd-' + r.mod) : '<span class="board-dim">—</span>') + '</span>' +
-        '<span class="board-gate" role="cell"><span class="gate-segs">' + gates.map(function(g, i) {
-            return '<i class="' + (i < cur ? 'd' : i === cur && started ? 'c' : '') + '" title="Gate ' + g.num + '・' + g.name + '"></i>'; }).join('') + '</span>' +
-          '<small>' + (cur >= gates.length ? '全部完成' : started ? 'Gate ' + gates[cur].num + '・' + gates[cur].name : '尚未開始') + '</small></span>' +
+        '<span class="board-gate" role="cell">' + gateSegs(gates, Views.overviewModule(calcState(), r.mod).gatePcts, 'gate-segs') +
+          '<small>' + (cur >= gates.length ? '全部 Gate 完成' : started ? '目前 Gate ' + gates[cur].num + '・' + gates[cur].name : '尚未開始') + '</small></span>' +
         '<span class="board-who" role="cell">' + (owner ? '<span class="owner-chip ' + CHIP_CLASS[owner.who] + '">' + owner.who + '</span> ' + flap(String(owner.n), 'bw-' + r.mod) : '<span class="board-dim">—</span>') + '</span>' +
         '<span class="board-status ' + st[0] + '" role="cell">' + st[1] + (changed ? '<button type="button" class="board-new"' + act('markBoardSeen', r.mod) + ' data-stop aria-label="' + r.mod + ' 有變動，標為已看過">有變動</button>' : '') + '</span>' +
       '</div>';
