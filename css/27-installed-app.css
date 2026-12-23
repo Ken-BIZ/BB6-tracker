@@ -15,3 +15,52 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 @media (max-width: 640px) {
   .tour-fab { bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
 }
+
+/* ── Phone layout (≤900px), for the installed app and the phone browser alike ──
+   One frame instead of three: the panel runs edge to edge, cards keep 16px inside. */
+@media (max-width: 900px) {
+  .panel { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
+  .board-head { padding: 18px 16px; }
+  #page-weekly .chart-card, #page-weekly .wk-card { padding: 16px; }
+  #panel #page-tracker section.tsum { padding: 18px 16px; }   /* .tsum is a <section>, so the page-section padding used to reach it */
+
+  /* the KR line is a small heading; the verdict stays the largest text */
+  #page-weekly #kr-panel-title { gap: 8px; font-size: 16px; font-weight: 600; line-height: 1.45; }
+  #page-weekly #kr-panel-title::after { display: none; }
+  .scen-label { font-size: 13px; }
+
+  /* 卡關: the figure and its sentence run as one paragraph, the button sits at the right */
+  .kr-others { display: grid; gap: 10px; }
+  .kr-other { display: flow-root; line-height: 1.6; }
+  .kr-other .kr-stuck-link { float: right; margin: 0 0 0 10px; }
+  .kr-other .kr-late-n, .kr-other .kr-other-num { margin-right: 6px; }
+  .kr-other .kr-other-cur, .kr-other .kr-other-st { margin-left: 6px; }
+
+  /* 出發看板: two compact lines per module
+     row 1  code │ name + completion        │ forecast date
+     row 2       │ gate strip               │ status            */
+  .board-row, .board.no-who .board-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "code name date" "code gate status" "code who who";
+    align-items: center; gap: 6px 12px; padding: 12px 10px;
+  }
+  .board-row > :nth-child(n+3) { grid-column: auto; }
+  .board-row .board-code { grid-area: code; align-self: start; }
+  .board-row .board-name { grid-area: name; }
+  .board-row .board-date { grid-area: date; justify-self: end; }
+  .board-row .board-gate { grid-area: gate; }
+  .board-row .board-gate small { display: none; }   /* the strip's label still names each gate for screen readers */
+  .board-row .board-gate .gate-segs { max-width: none; }
+  .board-row .board-status { grid-area: status; justify-self: end; font-size: 14px; }
+  .board-row .board-who { grid-area: who; }
+  .board-row .board-who:empty { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* scenario chips: one per line, the figure and its note side by side */
+  .scen-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .scen { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; padding: 10px 12px; }
+  .scen .scen-label { grid-column: 1 / -1; }
+  /* the 說明 button shrinks to a round ? so it covers less */
+  .tour-fab { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; border-radius: 50%; }
+}
