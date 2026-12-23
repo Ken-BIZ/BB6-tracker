@@ -257,18 +257,31 @@ document.addEventListener('mousedown', function(e) {
   if (palettePop && !palettePop.contains(e.target) && !e.target.closest('#theme-toggle')) closePalettePicker(false);
 });
 window.addEventListener('resize', function(){ closePalettePicker(false); });
-// Phone width: the sidebar becomes a menu sheet under the top bar
-function toggleSidebarMenu() {
-  var open = !document.body.classList.contains('sb-menu-open');
+// Phone width: the sidebar becomes a menu sheet under the top bar.
+// While it is open the page behind is locked: no scrolling (CSS), no taps or focus (inert), Escape or a tap outside closes it.
+function setSidebarMenu(open, refocus) {
+  // The open sheet floats (position: fixed); the closed bar's height is kept as a spacer so the page behind doesn't move
+  var sb = document.getElementById('sidebar');
+  if (open && sb) sb.parentNode.style.setProperty('--sb-bar-h', sb.offsetHeight + 'px');
   document.body.classList.toggle('sb-menu-open', open);
+  document.documentElement.classList.toggle('sb-menu-lock', open);
+  ['panel', 'tour-fab'].forEach(function(id){ var el = document.getElementById(id); if (el) el.inert = open; });
   var b = document.getElementById('sb-menu-btn');
   if (b) b.setAttribute('aria-expanded', String(open));
+  if (open) { var first = document.querySelector('#sidebar .sb-nav .sb-item'); if (first) first.focus({ preventScroll: true }); }
+  else if (refocus && b) b.focus({ preventScroll: true });
 }
-function closeSidebarMenu() {
-  document.body.classList.remove('sb-menu-open');
-  var b = document.getElementById('sb-menu-btn');
-  if (b) b.setAttribute('aria-expanded', 'false');
-}
+function toggleSidebarMenu() { setSidebarMenu(!document.body.classList.contains('sb-menu-open'), true); }
+function closeSidebarMenu() { if (document.body.classList.contains('sb-menu-open')) setSidebarMenu(false, false); }
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && document.body.classList.contains('sb-menu-open') && !palettePop) { e.preventDefault(); setSidebarMenu(false, true); }
+});
+document.addEventListener('click', function(e){
+  if (!document.body.classList.contains('sb-menu-open')) return;
+  if (e.target.closest('#sidebar') || (palettePop && palettePop.contains(e.target))) return;
+  setSidebarMenu(false, false);
+});
+window.matchMedia('(min-width: 901px)').addEventListener('change', function(m){ if (m.matches) closeSidebarMenu(); });
 applyPalette(document.documentElement.getAttribute('data-palette') || 'dark');
 // Desktop drawer: opens while the pointer rests on the rail or keyboard focus is in it, closes on the way out
 (function(){

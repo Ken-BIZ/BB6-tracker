@@ -1,0 +1,5 @@
+{
+  // Microsoft Edge Tools: "Launch Instance" opens the local mock server
+  "vscode-edge-devtools.defaultUrl": "http://localhost:5178/",
+  "vscode-edge-devtools.defaultEntrypoint": "index.html"
+}

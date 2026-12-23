@@ -1,0 +1,27 @@
+{
+  // Terminal → Run Task… → "BB6: 啟動本機伺服器" (serves the app with mock data on http://localhost:5178)
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BB6: 啟動本機伺服器",
+      "type": "shell",
+      "command": "lsof -nP -iTCP:5178 -sTCP:LISTEN >/dev/null && echo 'BB6 mock on http://localhost:5178 (已在執行)' || node tools/mock-server.js",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "bb6-mock",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "beginsPattern": ".",
+          "endsPattern": "BB6 mock on http://localhost:5178"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "BB6: 停止本機伺服器",
+      "type": "shell",
+      "command": "lsof -ti tcp:5178 -sTCP:LISTEN | xargs kill 2>/dev/null; echo '已停止'",
+      "problemMatcher": []
+    }
+  ]
+}
