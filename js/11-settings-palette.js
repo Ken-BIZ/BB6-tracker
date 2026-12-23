@@ -184,6 +184,10 @@ function applyPalette(id) {
   var p = PALETTES.find(function(x){ return x.id === id; }) || PALETTES[0];
   document.documentElement.setAttribute('data-theme', p.base);
   document.documentElement.setAttribute('data-palette', p.id);
+  // The phone's status bar (installed app, Android Chrome) takes the palette's page ground
+  var tc = document.getElementById('theme-color');
+  var ground = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (tc && ground) tc.setAttribute('content', ground);
   var label = document.getElementById('theme-toggle-label');
   if (label) label.textContent = '配色・' + p.name;
   var b = document.getElementById('theme-toggle');

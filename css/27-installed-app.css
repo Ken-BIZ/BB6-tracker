@@ -1,0 +1,17 @@
+/* ═══ Installed app (加到主畫面, 2026-12-23) ═══
+   With viewport-fit=cover the page may run under the iPhone's status bar, notch and home bar.
+   env(safe-area-inset-*) is 0 in a normal browser tab and on desktop, so these rules only move
+   things where the device actually covers them. */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+@media (max-width: 900px) {
+  .sidebar { padding-top: calc(10px + env(safe-area-inset-top)); }
+}
+@media (min-width: 901px) and (display-mode: standalone) {
+  .sidebar { padding-top: max(20px, env(safe-area-inset-top)); }
+}
+.tour-fab { bottom: calc(24px + env(safe-area-inset-bottom)); right: calc(24px + env(safe-area-inset-right)); }
+.toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+.sync-lock-toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
+@media (max-width: 640px) {
+  .tour-fab { bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
+}
