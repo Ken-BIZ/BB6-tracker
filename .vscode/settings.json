@@ -1,5 +1,9 @@
 {
-  // Microsoft Edge Tools: "Launch Instance" opens the local mock server
+  // VS Code's built-in Integrated Browser: localhost links (e.g. the mock server's ready line) open in a VS Code tab
+  "workbench.browser.openLocalhostLinks": true,
+  "workbench.browser.showInTitleBar": true,
+
+  // Microsoft Edge Tools (alternative): "Launch Instance" opens the local mock server
   "vscode-edge-devtools.defaultUrl": "http://localhost:5178/",
   "vscode-edge-devtools.defaultEntrypoint": "index.html"
 }
